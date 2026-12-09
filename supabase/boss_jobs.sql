@@ -60,7 +60,10 @@ begin
   p := pt_auth(p_id, p_pin);
   if p_job not in ('warrior','archer','mage','healer') then raise exception 'BAD_JOB'; end if;
   update players set job = p_job where id = p_id;
-  update boss_participants set job = p_job where player_id = p_id;
+  update boss_participants set job = p_job,
+    max_hp = pt_boss_maxhp(p_job, p.level),
+    hp = least(hp, pt_boss_maxhp(p_job, p.level))
+    where player_id = p_id;
   return jsonb_build_object('ok', true, 'srv', now(), 'job', p_job);
 end $$;
 

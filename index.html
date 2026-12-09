@@ -2574,6 +2574,7 @@ async function setJob(id){
     var r = await rpc('pt_set_job', py({ p_job:id }));
     applyMe({ job:r.job });
     toast('🧭 ' + ((JOBS[id] || {}).name || '직업') + '(으)로 바뀌었어요!', 'ok');
+    if(S.map === 'boss') refreshBoss();
     openMe();
   }catch(e){ toast(errText(e), 'bad'); }
 }
