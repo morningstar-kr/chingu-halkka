@@ -312,13 +312,13 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'market_listings_kind_check' and conrelid = 'admin_town.market_listings'::regclass) then
-    alter table admin_town.market_listings add constraint market_listings_kind_check CHECK ((kind = ANY (ARRAY['equip'::text, 'item'::text])));
+  if not exists (select 1 from pg_constraint where conname = 'market_listings_price_check' and conrelid = 'admin_town.market_listings'::regclass) then
+    alter table admin_town.market_listings add constraint market_listings_price_check CHECK (((price >= 10) AND (price <= 1000000)));
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'market_listings_price_check' and conrelid = 'admin_town.market_listings'::regclass) then
-    alter table admin_town.market_listings add constraint market_listings_price_check CHECK (((price >= 10) AND (price <= 1000000)));
+  if not exists (select 1 from pg_constraint where conname = 'market_listings_kind_check' and conrelid = 'admin_town.market_listings'::regclass) then
+    alter table admin_town.market_listings add constraint market_listings_kind_check CHECK ((kind = ANY (ARRAY['equip'::text, 'item'::text])));
   end if;
 end $$;
 do $$ begin
@@ -327,13 +327,13 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'player_equipments_grade_check' and conrelid = 'admin_town.player_equipments'::regclass) then
-    alter table admin_town.player_equipments add constraint player_equipments_grade_check CHECK ((grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_enh_lv_check' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_enh_lv_check CHECK (((enh_lv >= 0) AND (enh_lv <= 10)));
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'player_equipments_enh_lv_check' and conrelid = 'admin_town.player_equipments'::regclass) then
-    alter table admin_town.player_equipments add constraint player_equipments_enh_lv_check CHECK (((enh_lv >= 0) AND (enh_lv <= 10)));
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_grade_check' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_grade_check CHECK ((grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
   end if;
 end $$;
 do $$ begin
@@ -342,8 +342,8 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'players_weapon_grade_chk' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_weapon_grade_chk CHECK ((weapon_grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
+  if not exists (select 1 from pg_constraint where conname = 'players_armor_lv_check' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_armor_lv_check CHECK (((armor_lv >= 0) AND (armor_lv <= 10)));
   end if;
 end $$;
 do $$ begin
@@ -357,23 +357,23 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'players_job_chk' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_job_chk CHECK ((job = ANY (ARRAY['warrior'::text, 'archer'::text, 'mage'::text, 'healer'::text])));
-  end if;
-end $$;
-do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'players_armor_grade_chk' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_armor_grade_chk CHECK ((armor_grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
-  end if;
-end $$;
-do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'players_weapon_lv_check' and conrelid = 'admin_town.players'::regclass) then
     alter table admin_town.players add constraint players_weapon_lv_check CHECK (((weapon_lv >= 0) AND (weapon_lv <= 10)));
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'players_armor_lv_check' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_armor_lv_check CHECK (((armor_lv >= 0) AND (armor_lv <= 10)));
+  if not exists (select 1 from pg_constraint where conname = 'players_job_chk' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_job_chk CHECK ((job = ANY (ARRAY['warrior'::text, 'archer'::text, 'mage'::text, 'healer'::text])));
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'players_weapon_grade_chk' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_weapon_grade_chk CHECK ((weapon_grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'players_armor_grade_chk' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_armor_grade_chk CHECK ((armor_grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
   end if;
 end $$;
 do $$ begin
@@ -2136,9 +2136,9 @@ insert into admin_town.boss_room (id) values (1) on conflict (id) do nothing;
 
 grant execute on all functions in schema admin_town to anon, authenticated;
 -- 내부 헬퍼는 RPC 안에서만 쓰고 클라이언트 직접 호출은 막는다
-revoke execute on function admin_town.pt_equip_mirror(uuid) from anon, authenticated;
-revoke execute on function admin_town.pt_equip_ensure(uuid) from anon, authenticated;
-revoke execute on function admin_town.pt_equip_state(uuid) from anon, authenticated;
+revoke execute on function admin_town.pt_equip_mirror(uuid) from public, anon, authenticated;
+revoke execute on function admin_town.pt_equip_ensure(uuid) from public, anon, authenticated;
+revoke execute on function admin_town.pt_equip_state(uuid) from public, anon, authenticated;
 
 -- realtime: same tables the live town streams
 do $$ begin

@@ -615,5 +615,12 @@ grant execute on function admin_town.pt_grade_rank(text) to anon, authenticated;
 grant execute on function admin_town.pt_grade_atk(text) to anon, authenticated;
 grant execute on function admin_town.pt_grade_hp(text) to anon, authenticated;
 grant execute on function admin_town.pt_grade_name(text) to anon, authenticated;
--- 내부 헬퍼(pt_equip_mirror/ensure/state)는 SECURITY DEFINER RPC 안에서만 쓰이며
--- 클라이언트에 직접 노출하지 않는다(다른 사람 장비 조회 방지).
+-- 내부 헬퍼(pt_equip_mirror/ensure/state)는 SECURITY DEFINER RPC 안에서만 쓰며
+-- 클라이언트에 직접 노출하지 않는다(다른 사람 장비 조회·조작 방지).
+-- PostgreSQL 은 새 함수에 PUBLIC 실행권을 기본 부여하므로 명시적으로 회수한다.
+revoke execute on function admin_town.pt_equip_mirror(uuid) from public;
+revoke execute on function admin_town.pt_equip_ensure(uuid) from public;
+revoke execute on function admin_town.pt_equip_state(uuid) from public;
+revoke execute on function admin_town.pt_equip_mirror(uuid) from anon, authenticated;
+revoke execute on function admin_town.pt_equip_ensure(uuid) from anon, authenticated;
+revoke execute on function admin_town.pt_equip_state(uuid) from anon, authenticated;
