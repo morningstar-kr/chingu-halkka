@@ -1463,25 +1463,33 @@ function renderSocial(){
 }
 function renderDM(){
   var body = $('socialBody');
-  var p = playerInfo(S.dm.other) || {nickname:S.dm.nick, avatar:S.dm.avatar};
-  var h = '<div class="dmhead"><button class="btn xs ghost" id="dmBack">←</button>' +
-    '<div class="face" style="width:34px;height:34px;border-radius:11px;background:#FFF9F3;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px">' + esc(p.avatar || '🐰') + '</div>' +
-    '<div style="flex:1"><div style="font-size:13px;font-weight:700">' + esc(p.nickname) + '</div>' +
-    '<div class="tiny">1:1 대화 · 친구가 아니어도 OK</div></div></div>';
-  h += '<div class="card soft" style="padding:10px 9px 6px"><div class="chat" id="dmList">';
-  if(!S.dm.msgs.length){
-    h += '<div class="empty">아직 대화가 없어요<br>먼저 말을 걸어 볼까요? 💌</div>';
-  } else {
-    S.dm.msgs.forEach(function(m){ h += msgHtml(m); });
+  var p = playerInfo(S.dm.other) || { nickname:S.dm.nick, avatar:S.dm.avatar };
+  if(!$('dmShell')){
+    body.innerHTML =
+      '<div class="dmhead"><button class="btn xs ghost" id="dmBack">←</button>' +
+      '<div class="face" id="dmFace" style="width:34px;height:34px;border-radius:11px;background:#FFF9F3;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px">' + esc(p.avatar || '🐰') + '</div>' +
+      '<div style="flex:1;min-width:0"><div id="dmName" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.nickname || '친구') + '</div>' +
+      '<div class="tiny">1:1 대화 · 친구가 아니어도 OK</div></div></div>' +
+      '<div class="card soft" style="padding:10px 9px 6px">' +
+      '<div class="chatscroll" id="dmScroll" style="max-height:52vh"><div class="chat" id="dmList"></div></div>' +
+      '<div class="chatbar"><input class="input" id="dmInput" placeholder="메시지 보내기" maxlength="200" autocomplete="off"><button class="sendbtn" id="dmSend">➤</button></div></div>';
+    $('dmBack').addEventListener('click', function(){ setSub('friends'); });
+    $('dmSend').addEventListener('click', sendDM);
+    $('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
   }
-  h += '</div><div class="chatbar"><input class="input" id="dmInput" placeholder="메시지 보내기" maxlength="200"><button class="sendbtn" id="dmSend">➤</button></div></div>';
-  body.innerHTML = h;
-  $('dmBack').addEventListener('click', function(){ setSub('friends'); });
-  $('dmSend').addEventListener('click', sendDM);
-  $('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
-  setTimeout(function(){
-    var sc = $('scr-social'); if(sc) sc.scrollTop = sc.scrollHeight;
-  }, 30);
+  var nm = $('dmName'), fc = $('dmFace');
+  if(nm) nm.textContent = p.nickname || '친구';
+  if(fc) fc.textContent = p.avatar || '🐰';
+  renderDMList();
+}
+function renderDMList(){
+  var list = $('dmList');
+  if(!list) return;
+  list.innerHTML = S.dm.msgs.length
+    ? S.dm.msgs.map(msgHtml).join('')
+    : '<div class="empty">아직 대화가 없어요<br>먼저 말을 걸어 볼까요? 💌</div>';
+  var sc = $('dmScroll');
+  if(sc) sc.scrollTop = sc.scrollHeight;
 }
 async function loadFriends(){
   if(!S.me) return;
