@@ -1108,6 +1108,7 @@ function tileAt(map, tx, ty){
 }
 function drawTile(c, map, tx, ty, px, py, t){
   var k = tileAt(map, tx, ty);
+  if(k === 'void') return;
   if(k === 'boss'){
     var alt2 = ((tx + ty) % 2 === 0);
     c.fillStyle = alt2 ? '#57506A' : '#4F4862';
@@ -2003,8 +2004,8 @@ function healFxFor(id){
 async function doHeal(){
   if(!S.me) return;
   if(S.me.job !== 'healer'){ toast('힐러만 쓸 수 있어요'); return; }
-  var t = performance.now();
-  if(S.healAt && t < S.healAt){ toast('힐 쿨다운 ' + Math.ceil((S.healAt - t)/1000) + '초'); return; }
+  var tn = Date.now(), tp = performance.now();
+  if(S.healAt && tn < S.healAt){ toast('힐 쿨다운 ' + Math.ceil((S.healAt - tn)/1000) + '초'); return; }
   var amt = healAmtFor(S.me.level);
   if(S.map === 'boss' && S.boss){
     try{
@@ -2024,10 +2025,10 @@ async function doHeal(){
     }
     return;
   }
-  S.healAt = t + 8000;
+  S.healAt = tn + 8000;
   S.hp = Math.min(S.maxHp, S.hp + amt);
-  S.heals.push({ x:S.px, y:S.py - 8, t0:t });
-  S.fxs.push({ x:S.px, y:S.py - 40, text:'+' + amt, t0:t, col:'#2F8F6B' });
+  S.heals.push({ x:S.px, y:S.py - 8, t0:tp });
+  S.fxs.push({ x:S.px, y:S.py - 40, text:'+' + amt, t0:tp, col:'#2F8F6B' });
   if(chan && chan._joined && chan.state !== 'closed'){
     try{ chan.send({ type:'broadcast', event:'heal', payload:{ id:S.me.id } }); }catch(e){}
   }
@@ -2632,7 +2633,7 @@ function uiTick(){
     var isHealer = S.me.job === 'healer';
     hb.classList.toggle('show', isHealer);
     if(isHealer){
-      var left = Math.max(0, (S.healAt || 0) - performance.now());
+      var left = Math.max(0, (S.healAt || 0) - Date.now());
       hb.classList.toggle('cd', left > 0);
       var c = $('healCd'); if(c) c.textContent = left > 0 ? Math.ceil(left/1000) + '초' : '힐';
     }

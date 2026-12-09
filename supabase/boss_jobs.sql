@@ -149,7 +149,7 @@ $$;
 create or replace function public.pt_boss_prune()
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  delete from boss_participants where last_seen < now() - interval '25 seconds';
+  delete from boss_participants where last_seen < now() - interval '70 seconds';
 end $$;
 
 -- respawn + boss counterattack tick (row-locked)
