@@ -425,7 +425,7 @@ body{overflow:hidden}
     <span class="pill gold">🪙 <span id="goldTxt">0</span></span>
     <span class="pill lv">Lv.<span id="lvTxt">1</span></span>
     <button class="icobtn" id="btnPeople" title="친구">👥</button>
-    <button class="icobtn" id="btnBag" title="상점">🎀</button>
+    <button class="icobtn" id="btnShop" title="상점">🎀</button>
     <button class="icobtn" id="btnBag" title="가방">🎒</button>
     <button class="icobtn" id="btnMe" title="내 프로필">🪞</button>
   </div>
@@ -2052,7 +2052,7 @@ function boot(){
   $('chatSend').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendChat(); });
   $('btnPeople').addEventListener('click', openFriends);
-  $('btnBag').addEventListener('click', openShop);
+  $('btnShop').addEventListener('click', openShop);
   $('btnMe').addEventListener('click', openMe);
   $('btnBag').addEventListener('click', openBag);
   window.addEventListener('resize', function(){ fitCanvas(); });
