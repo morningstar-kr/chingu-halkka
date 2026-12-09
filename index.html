@@ -1392,6 +1392,13 @@ function renderPartyRoom(){
     '<div class="tiny" style="line-height:1.9">🙌 같이 잡으면 <b>보상 +20%</b>!<br>' +
     '💬 파티를 열면 광장에 자동으로 알려져요<br>' +
     '🍬 보스 HP는 모두가 함께 깎아요 (실시간)</div></div>';
+  h += '<h2 class="sec">👾 보스 도감</h2><div class="card soft" style="padding:6px 10px">' +
+    BOSSES.map(function(bb){
+      return '<div class="crow"><span class="ce">' + bb.em + '</span>' +
+        '<span class="cn">' + bb.name + '</span>' +
+        '<span class="ct">HP ' + fmtN(bb.hp) + '</span>' +
+        '<span class="cp">🪙' + fmtN(Math.round(bb.gold*1.2)) + ' <span class="tiny">(+20%)</span></span></div>';
+    }).join('') + '</div>';
   h += '</div>';
   w.innerHTML = h;
   var atk = $('partyAtk');
