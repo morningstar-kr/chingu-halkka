@@ -355,12 +355,12 @@ body{overflow:hidden}
   background:#B9E3C9;overflow:hidden}
 
 /* top HUD */
-.hud{flex:0 0 auto;height:48px;display:flex;align-items:center;gap:6px;padding:0 9px;
+.hud{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:5px;padding:0 8px;
   background:rgba(255,248,241,.94);border-bottom:2px solid #F3E2D6;z-index:6;backdrop-filter:blur(8px)}
-.hud .logo{font-family:'Jua',sans-serif;font-size:18px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC;line-height:1.2}
+.hud .logo{font-family:'Jua',sans-serif;font-size:16px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC;line-height:1.2}
 .hud .sp{flex:1}
 .hud .pill{box-shadow:0 2px 0 #EFDCD0}
-.icobtn{width:34px;height:34px;border-radius:12px;background:#fff;border:2px solid var(--line);
+.icobtn{width:31px;height:31px;border-radius:11px;font-size:15px;background:#fff;border:2px solid var(--line);
   box-shadow:0 2px 0 #EFDCD0;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0}
 .icobtn:active{transform:translateY(2px);box-shadow:none}
 
@@ -426,6 +426,7 @@ body{overflow:hidden}
     <span class="pill lv">Lv.<span id="lvTxt">1</span></span>
     <button class="icobtn" id="btnPeople" title="친구">👥</button>
     <button class="icobtn" id="btnBag" title="상점">🎀</button>
+    <button class="icobtn" id="btnBag" title="가방">🎒</button>
     <button class="icobtn" id="btnMe" title="내 프로필">🪞</button>
   </div>
 
@@ -440,7 +441,7 @@ body{overflow:hidden}
   <!-- ===== CONTROLS ===== -->
   <div class="controls">
     <div class="chatrow">
-      <input id="chatInput" placeholder="주민들과 인사해 보세요 🍃" maxlength="120" autocomplete="off">
+      <input id="chatInput" placeholder="인사하기 (🪙5) · DM은 무료" maxlength="120" autocomplete="off">
       <button class="sendbtn" id="chatSend">➤</button>
     </div>
     <div class="padrow">
@@ -497,17 +498,24 @@ var sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }
 var TILE = 30;
 
 var CROPS = [
-  { id:'strawberry', name:'딸기',     em:'🍓', seed:10, grow:15, gold:24,  xp:3  },
-  { id:'carrot',     name:'당근',     em:'🥕', seed:18, grow:30, gold:44,  xp:6  },
-  { id:'peach',      name:'복숭아',   em:'🍑', seed:30, grow:45, gold:78,  xp:10 },
-  { id:'tulip',      name:'튤립',     em:'🌷', seed:45, grow:60, gold:120, xp:15 },
-  { id:'goldapple',  name:'황금사과', em:'🍏', seed:80, grow:90, gold:240, xp:28 }
+  { id:'strawberry', name:'딸기',     em:'🍓', seed:8,  grow:15, gold:13, xp:3  },
+  { id:'carrot',     name:'당근',     em:'🥕', seed:15, grow:30, gold:23, xp:6  },
+  { id:'peach',      name:'복숭아',   em:'🍑', seed:26, grow:45, gold:38, xp:10 },
+  { id:'tulip',      name:'튤립',     em:'🌷', seed:38, grow:60, gold:56, xp:15 },
+  { id:'goldapple',  name:'황금사과', em:'🍏', seed:55, grow:90, gold:80, xp:28 }
 ];
+var ITEMS = {
+  jelly_ball:    { name:'말랑 젤리방울', em:'🍮', price:8  },
+  clover:        { name:'네잎클로버',    em:'🍀', price:15 },
+  crystal_shard: { name:'반짝 수정조각', em:'💎', price:25 },
+  star_seed:     { name:'별빛 꽃씨',     em:'✨', price:40 },
+  heart_gem:     { name:'하트 보석',     em:'💖', price:80 }
+};
 var MONSTERS = [
-  { id:'jelly',        name:'말랑 젤리',      em:'🍮', hp:100, gold:12,  exp:8,  col:'#F7B3C6' },
-  { id:'raccoon',      name:'삐죽 너구리',    em:'🦝', hp:200, gold:28,  exp:16, col:'#C9A88C' },
-  { id:'cloudgolem',   name:'졸린 구름골렘',  em:'☁️', hp:380, gold:60,  exp:34, col:'#DDEBF5' },
-  { id:'bubbledragon', name:'핑크 버블드래곤', em:'🐲', hp:700, gold:140, exp:80, col:'#F79AB6' }
+  { id:'jelly',        name:'말랑 젤리',      em:'🍮', hp:100, gold:2, exp:8,  col:'#F7B3C6' },
+  { id:'raccoon',      name:'삐죽 너구리',    em:'🦝', hp:200, gold:3, exp:16, col:'#C9A88C' },
+  { id:'cloudgolem',   name:'졸린 구름골렘',  em:'☁️', hp:380, gold:5, exp:34, col:'#DDEBF5' },
+  { id:'bubbledragon', name:'핑크 버블드래곤', em:'🐲', hp:700, gold:6, exp:80, col:'#F79AB6' }
 ];
 var AVATARS = [
   {em:'🐰',price:0},{em:'🐱',price:0},{em:'🐻',price:0},{em:'🦊',price:0},{em:'🐣',price:0},{em:'🍓',price:0},
@@ -526,6 +534,7 @@ var ERR = {
   ALREADY_PENDING:'이미 신청했어요', ALREADY_CLAIMED:'이미 보상을 받았어요', NOT_CLEARED:'아직 보스를 처치하지 못했어요',
   ROOM_CLEARED:'이미 끝난 방이에요', NO_ROOM:'방이 사라졌어요', NOT_JOINED:'방에 먼저 들어가 주세요',
   BAD_ITEM:'상점에 없는 아이템이에요', NOT_OWNED:'먼저 구매해 주세요', EMPTY:'내용을 적어 주세요',
+  NOT_ENOUGH_GOLD_CHAT:'골드가 부족해요! 농장이나 던전에서 모아 보세요 🪙', NOT_ENOUGH_ITEM:'아이템이 부족해요',
   NOT_ALLOWED:'할 수 없어요', NO_TARGET:'상대를 찾을 수 없어요'
 };
 
@@ -1503,7 +1512,13 @@ async function awardKill(m){
   try{
     var r = await rpc('pt_hunt', py({ p_monster: m.id }));
     applyMe({ gold:r.gold, level:r.level, exp:r.exp });
-    toast('💛 ' + m.name + ' 처치! 🪙 +' + r.gold_gain + ' · EXP +' + r.exp_gain, 'ok');
+    toast('💛 ' + m.name + ' 처치! 🪙 +' + r.gold_gain, 'ok');
+    var drops = r.drops || [];
+    drops.forEach(function(id, i){
+      var d = ITEMS[id] || { name:id, em:'✨' };
+      S.fxs.push({ x:m.x, y:m.y - 46 - i*10, text:d.em + ' 획득!', t0:performance.now() + 260 + i*220, col:'#C4567B' });
+      setTimeout(function(){ toast('✨ ' + d.name + ' 획득!', 'ok'); }, 320 + i*320);
+    });
   }catch(e){
     if(String(e.raw || '').indexOf('TOO_FAST') >= 0) return;
     toast(errText(e), 'bad');
@@ -1545,7 +1560,8 @@ async function sendChat(){
   var v = inp.value.trim(); if(!v) return;
   inp.value = '';
   try{
-    await rpc('pt_say', py({ p_room:'plaza', p_content: v }));
+    var r = await rpc('pt_say', py({ p_room:'plaza', p_content: v }));
+    if(r && r.gold != null) applyMe({ gold: r.gold });
     bubble(S.me.id, v);
   }catch(e){ toast(errText(e), 'bad'); inp.value = v; }
 }
@@ -1772,6 +1788,77 @@ async function sendDM(){
   try{ await rpc('pt_say', py({ p_room:room, p_content:v })); await loadDM(true); }
   catch(e){ toast(errText(e), 'bad'); inp.value = v; }
 }
+var INV = [];
+async function loadInv(){
+  var r = await sb.from('player_items').select('item_id,qty').eq('player_id', S.me.id);
+  INV = (r.data || []).filter(function(x){ return x.qty > 0; });
+  return INV;
+}
+async function openBag(){
+  await loadInv();
+  var h = '<h3>🎒 내 가방</h3>';
+  if(!INV.length){
+    h += '<div class="empty">아직 아이템이 없어요<br>던전 몬스터를 잡으면 가끔 떨어져요 ✨</div>';
+  } else {
+    var total = 0;
+    INV.forEach(function(it){
+      var d = ITEMS[it.item_id] || { name:it.item_id, em:'❔', price:0 };
+      total += d.price * it.qty;
+      h += '<div class="frow" style="margin-bottom:8px"><div class="face">' + d.em + '</div>' +
+        '<div class="info"><div class="nm">' + esc(d.name) + ' <span class="tiny">×' + it.qty + '</span></div>' +
+        '<div class="sub">개당 🪙' + d.price + '</div></div>' +
+        '<button class="btn xs pink" data-sell="' + it.item_id + '">팔기</button>' +
+        '<button class="btn xs mint" data-give="' + it.item_id + '">선물</button></div>';
+    });
+    h += '<div class="tiny" style="text-align:center;margin-top:4px">전체 팔면 🪙' + fmtN(total) + ' · 친구에게 선물할 수도 있어요</div>';
+  }
+  openSheet(h);
+  document.querySelectorAll('[data-sell]').forEach(function(b){
+    b.onclick = function(){ sellItem(b.getAttribute('data-sell')); };
+  });
+  document.querySelectorAll('[data-give]').forEach(function(b){
+    b.onclick = function(){ openGiveItem(b.getAttribute('data-give')); };
+  });
+}
+async function sellItem(itemId){
+  try{
+    var r = await rpc('pt_sell_item', py({ p_item:itemId, p_qty:1 }));
+    applyMe({ gold: r.gold });
+    toast('🪙 +' + r.gain + ' 받고 팔았어요', 'ok');
+    openBag();
+  }catch(e){ toast(errText(e), 'bad'); }
+}
+function openGiveItem(itemId){
+  var d = ITEMS[itemId] || { name:itemId, em:'❔' };
+  var cands = S.friends.slice();
+  Object.keys(S.others).forEach(function(id){
+    var o = S.others[id];
+    var has = cands.some(function(c){ return c.id === id; });
+    if(!has && o.nick) cands.push({ id:id, nickname:o.nick, avatar:o.avatar });
+  });
+  var h = '<h3>' + d.em + ' ' + esc(d.name) + ' 선물하기</h3>';
+  if(!cands.length){
+    h += '<div class="empty">선물할 친구가 없어요<br>광장에서 주민에게 다가가 친구를 맺어 보세요 🌸</div>';
+  } else {
+    cands.forEach(function(c){
+      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(c.avatar || '🐰') + '</div>' +
+        '<div class="info"><div class="nm">' + esc(c.nickname) + '</div></div>' +
+        '<button class="btn xs mint" data-giveto="' + c.id + '">보내기</button></div>';
+    });
+  }
+  h += '<button class="btn ghost wide mt10" id="sheetClose">닫기</button>';
+  openSheet(h);
+  document.querySelectorAll('[data-giveto]').forEach(function(b){
+    b.onclick = function(){ giveItem(itemId, b.getAttribute('data-giveto')); };
+  });
+}
+async function giveItem(itemId, target){
+  try{
+    var r = await rpc('pt_give_item', py({ p_target:target, p_item:itemId, p_qty:1 }));
+    toast('🎁 ' + r.to_nick + '님에게 ' + r.item + ' 선물!', 'ok');
+    openBag();
+  }catch(e){ toast(errText(e), 'bad'); }
+}
 function openShop(){
   var owned = S.me.items || [];
   var h = '<h2 class="sec">🎀 아바타</h2><div class="shopgrid">';
@@ -1967,6 +2054,7 @@ function boot(){
   $('btnPeople').addEventListener('click', openFriends);
   $('btnBag').addEventListener('click', openShop);
   $('btnMe').addEventListener('click', openMe);
+  $('btnBag').addEventListener('click', openBag);
   window.addEventListener('resize', function(){ fitCanvas(); });
   /* keyboard */
   window.addEventListener('keydown', function(e){
