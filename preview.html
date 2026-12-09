@@ -17,6 +17,7 @@
 <div class="wrap"><div class="phone"><iframe id="ph" src="./index.html"></iframe></div></div>
 <div id="err"></div>
 <script>
+  document.getElementById("ph").src = "./index.html?v=" + Date.now();
   var errBox = document.getElementById('err');
   function logErr(msg){
     errBox.style.display = 'block';
