@@ -846,7 +846,7 @@ var S = {
   bossAtkFx:null, bossHurtAt:0,
   bossTel:null, atkPoll:null, atkFxSeq:0, atkFxAt:0, blasts:[],
   equips:[], equipsAt:0,
-  market:{ tab:'buy', kind:'', grade:'', listings:[], gold:0, myCount:0,
+  market:{ tab:'buy', kind:'', grade:'', listings:[], gold:null, myCount:0,
            sellKind:'equip', sellPick:null, price:50, qty:1 }
 };
 var LS = { uid:'chingu.uid.v1', pin:'chingu.pin.v1' };
@@ -3896,7 +3896,7 @@ async function openMarket(tab){
     if(m.sellKind === 'equip') await loadEquips();
   }
   var h = '<h3>🏛️ 경매장</h3>' + marketTabBar() +
-    '<div class="tiny" style="text-align:right;margin:-4px 2px 6px">내 골드 🪙 ' + fmtN((m.gold != null ? m.gold : ((S.me && S.me.gold) || 0))) + '</div>';
+    '<div class="tiny" id="mkGold" style="text-align:right;margin:-4px 2px 6px">내 골드 🪙 ' + fmtN((m.gold != null ? m.gold : ((S.me && S.me.gold) || 0))) + '</div>';
   if(m.tab === 'sell') h += marketSellHtml();
   else h += marketFiltersHtml() + '<div id="mkList"><div class="empty">불러오는 중...</div></div>';
   openSheet(h);
@@ -3939,6 +3939,7 @@ async function refreshMarket(){
     var r = await rpc('pt_market_board', py({ p_kind:m.kind || '', p_grade:m.grade || '' }));
     m.listings = r.listings || []; m.gold = r.gold; m.myCount = r.my_count;
     var el = $('mkList'); if(el) el.innerHTML = marketListHtml();
+    var g = $('mkGold'); if(g) g.textContent = '내 골드 🪙 ' + fmtN(r.gold);
   }catch(e){
     var el2 = $('mkList'); if(el2) el2.innerHTML = '<div class="empty">' + esc(errText(e)) + '</div>';
   }

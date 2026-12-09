@@ -7,6 +7,7 @@ create sequence if not exists admin_town.couples_id_seq as bigint;
 create sequence if not exists admin_town.enhance_log_id_seq as bigint;
 create sequence if not exists admin_town.friendships_id_seq as bigint;
 create sequence if not exists admin_town.hunt_log_id_seq as bigint;
+create sequence if not exists admin_town.market_listings_id_seq as bigint;
 
 create table if not exists admin_town.players (
   id uuid default gen_random_uuid() not null,
@@ -24,7 +25,9 @@ create table if not exists admin_town.players (
   job text default 'warrior'::text not null,
   weapon_lv integer default 0 not null,
   armor_lv integer default 0 not null,
-  mission_done integer default 0 not null
+  mission_done integer default 0 not null,
+  weapon_grade text default 'normal'::text not null,
+  armor_grade text default 'normal'::text not null
 );
 
 create table if not exists admin_town.farm_plots (
@@ -121,7 +124,10 @@ create table if not exists admin_town.boss_room (
   next_hit_at timestamp with time zone default (now() + '00:00:06'::interval) not null,
   respawn_at timestamp with time zone,
   last_hit jsonb default '{}'::jsonb not null,
-  updated_at timestamp with time zone default now() not null
+  updated_at timestamp with time zone default now() not null,
+  atk_seq bigint default 0 not null,
+  atk_at timestamp with time zone,
+  atk_targets jsonb default '[]'::jsonb not null
 );
 
 create table if not exists admin_town.boss_participants (
@@ -136,7 +142,8 @@ create table if not exists admin_town.boss_participants (
   heal_ready_at timestamp with time zone,
   last_atk timestamp with time zone,
   last_seen timestamp with time zone default now() not null,
-  joined_at timestamp with time zone default now() not null
+  joined_at timestamp with time zone default now() not null,
+  last_atk_seq bigint default 0 not null
 );
 
 create table if not exists admin_town.boss_rewards (
@@ -144,7 +151,8 @@ create table if not exists admin_town.boss_rewards (
   player_id uuid not null,
   gold integer not null,
   item_id text,
-  created_at timestamp with time zone default now() not null
+  created_at timestamp with time zone default now() not null,
+  equip jsonb
 );
 
 create table if not exists admin_town.enhance_log (
@@ -157,7 +165,8 @@ create table if not exists admin_town.enhance_log (
   chance numeric not null,
   cost integer not null,
   item_id text not null,
-  created_at timestamp with time zone default now() not null
+  created_at timestamp with time zone default now() not null,
+  destroyed boolean default false not null
 );
 alter sequence admin_town.enhance_log_id_seq owned by admin_town.enhance_log.id;
 
@@ -166,6 +175,31 @@ create table if not exists admin_town.player_items (
   item_id text not null,
   qty integer default 0 not null
 );
+
+create table if not exists admin_town.player_equipments (
+  id uuid default gen_random_uuid() not null,
+  player_id uuid not null,
+  slot text not null,
+  grade text default 'normal'::text not null,
+  enh_lv integer default 0 not null,
+  equipped boolean default false not null,
+  source text,
+  created_at timestamp with time zone default now() not null
+);
+
+create table if not exists admin_town.market_listings (
+  id bigint default nextval('admin_town.market_listings_id_seq'::regclass) not null,
+  seller_id uuid not null,
+  kind text not null,
+  item_id text,
+  qty integer,
+  grade text,
+  slot text,
+  enh_lv integer,
+  price integer not null,
+  created_at timestamp with time zone default now() not null
+);
+alter sequence admin_town.market_listings_id_seq owned by admin_town.market_listings.id;
 
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'affinity_pkey' and conrelid = 'admin_town.affinity'::regclass) then
@@ -228,6 +262,16 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'market_listings_pkey' and conrelid = 'admin_town.market_listings'::regclass) then
+    alter table admin_town.market_listings add constraint market_listings_pkey PRIMARY KEY (id);
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_pkey' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_pkey PRIMARY KEY (id);
+  end if;
+end $$;
+do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'player_items_pkey' and conrelid = 'admin_town.player_items'::regclass) then
     alter table admin_town.player_items add constraint player_items_pkey PRIMARY KEY (player_id, item_id);
   end if;
@@ -268,13 +312,38 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'market_listings_kind_check' and conrelid = 'admin_town.market_listings'::regclass) then
+    alter table admin_town.market_listings add constraint market_listings_kind_check CHECK ((kind = ANY (ARRAY['equip'::text, 'item'::text])));
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'market_listings_price_check' and conrelid = 'admin_town.market_listings'::regclass) then
+    alter table admin_town.market_listings add constraint market_listings_price_check CHECK (((price >= 10) AND (price <= 1000000)));
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_slot_check' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_slot_check CHECK ((slot = ANY (ARRAY['weapon'::text, 'armor'::text])));
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_grade_check' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_grade_check CHECK ((grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_enh_lv_check' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_enh_lv_check CHECK (((enh_lv >= 0) AND (enh_lv <= 10)));
+  end if;
+end $$;
+do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'player_items_qty_check' and conrelid = 'admin_town.player_items'::regclass) then
     alter table admin_town.player_items add constraint player_items_qty_check CHECK ((qty >= 0));
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'players_nick_len' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_nick_len CHECK (((char_length(nickname) >= 2) AND (char_length(nickname) <= 12)));
+  if not exists (select 1 from pg_constraint where conname = 'players_weapon_grade_chk' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_weapon_grade_chk CHECK ((weapon_grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
   end if;
 end $$;
 do $$ begin
@@ -283,18 +352,28 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'players_nick_len' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_nick_len CHECK (((char_length(nickname) >= 2) AND (char_length(nickname) <= 12)));
+  end if;
+end $$;
+do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'players_job_chk' and conrelid = 'admin_town.players'::regclass) then
     alter table admin_town.players add constraint players_job_chk CHECK ((job = ANY (ARRAY['warrior'::text, 'archer'::text, 'mage'::text, 'healer'::text])));
   end if;
 end $$;
 do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'players_armor_grade_chk' and conrelid = 'admin_town.players'::regclass) then
+    alter table admin_town.players add constraint players_armor_grade_chk CHECK ((armor_grade = ANY (ARRAY['normal'::text, 'rare'::text, 'epic'::text, 'unique'::text, 'legendary'::text])));
+  end if;
+end $$;
+do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'players_weapon_lv_check' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_weapon_lv_check CHECK (((weapon_lv >= 0) AND (weapon_lv <= 5)));
+    alter table admin_town.players add constraint players_weapon_lv_check CHECK (((weapon_lv >= 0) AND (weapon_lv <= 10)));
   end if;
 end $$;
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'players_armor_lv_check' and conrelid = 'admin_town.players'::regclass) then
-    alter table admin_town.players add constraint players_armor_lv_check CHECK (((armor_lv >= 0) AND (armor_lv <= 5)));
+    alter table admin_town.players add constraint players_armor_lv_check CHECK (((armor_lv >= 0) AND (armor_lv <= 10)));
   end if;
 end $$;
 do $$ begin
@@ -318,13 +397,13 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'couples_a_id_fkey' and conrelid = 'admin_town.couples'::regclass) then
-    alter table admin_town.couples add constraint couples_a_id_fkey FOREIGN KEY (a_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
+  if not exists (select 1 from pg_constraint where conname = 'couples_b_id_fkey' and conrelid = 'admin_town.couples'::regclass) then
+    alter table admin_town.couples add constraint couples_b_id_fkey FOREIGN KEY (b_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
   end if;
 end $$;
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'couples_b_id_fkey' and conrelid = 'admin_town.couples'::regclass) then
-    alter table admin_town.couples add constraint couples_b_id_fkey FOREIGN KEY (b_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
+  if not exists (select 1 from pg_constraint where conname = 'couples_a_id_fkey' and conrelid = 'admin_town.couples'::regclass) then
+    alter table admin_town.couples add constraint couples_a_id_fkey FOREIGN KEY (a_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
   end if;
 end $$;
 do $$ begin
@@ -373,6 +452,16 @@ do $$ begin
   end if;
 end $$;
 do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'market_listings_seller_id_fkey' and conrelid = 'admin_town.market_listings'::regclass) then
+    alter table admin_town.market_listings add constraint market_listings_seller_id_fkey FOREIGN KEY (seller_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'player_equipments_player_id_fkey' and conrelid = 'admin_town.player_equipments'::regclass) then
+    alter table admin_town.player_equipments add constraint player_equipments_player_id_fkey FOREIGN KEY (player_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
+  end if;
+end $$;
+do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'player_items_player_id_fkey' and conrelid = 'admin_town.player_items'::regclass) then
     alter table admin_town.player_items add constraint player_items_player_id_fkey FOREIGN KEY (player_id) REFERENCES admin_town.players(id) ON DELETE CASCADE;
   end if;
@@ -383,6 +472,10 @@ CREATE INDEX IF NOT EXISTS couples_a_idx ON admin_town.couples USING btree (a_id
 CREATE INDEX IF NOT EXISTS couples_b_idx ON admin_town.couples USING btree (b_id);
 CREATE INDEX IF NOT EXISTS couples_status_idx ON admin_town.couples USING btree (status);
 CREATE INDEX IF NOT EXISTS enhance_log_player_idx ON admin_town.enhance_log USING btree (player_id, id DESC);
+CREATE INDEX IF NOT EXISTS market_listings_created_idx ON admin_town.market_listings USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS market_listings_seller_idx ON admin_town.market_listings USING btree (seller_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS player_equipments_one_equipped ON admin_town.player_equipments USING btree (player_id, slot) WHERE equipped;
+CREATE INDEX IF NOT EXISTS player_equipments_player_idx ON admin_town.player_equipments USING btree (player_id, slot, equipped DESC, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS players_nick_ci_uniq ON admin_town.players USING btree (lower(btrim(nickname)));
 
 alter table admin_town.players enable row level security;
@@ -399,6 +492,8 @@ alter table admin_town.boss_participants enable row level security;
 alter table admin_town.boss_rewards enable row level security;
 alter table admin_town.enhance_log enable row level security;
 alter table admin_town.player_items enable row level security;
+alter table admin_town.player_equipments enable row level security;
+alter table admin_town.market_listings enable row level security;
 
 drop policy if exists pt_read_boss_part on admin_town.boss_participants;
 create policy pt_read_boss_part on admin_town.boss_participants for select to anon, authenticated using (true);
@@ -435,12 +530,14 @@ revoke all on admin_town.boss_participants from anon, authenticated;
 revoke all on admin_town.boss_rewards from anon, authenticated;
 revoke all on admin_town.enhance_log from anon, authenticated;
 revoke all on admin_town.player_items from anon, authenticated;
-grant select (avatar,damage,down_until,heal_ready_at,hp,job,joined_at,last_atk,last_seen,max_hp,nick,player_id) on admin_town.boss_participants to anon;
-grant select (avatar,damage,down_until,heal_ready_at,hp,job,joined_at,last_atk,last_seen,max_hp,nick,player_id) on admin_town.boss_participants to authenticated;
-grant select (created_at,gold,item_id,kill_no,player_id) on admin_town.boss_rewards to anon;
-grant select (created_at,gold,item_id,kill_no,player_id) on admin_town.boss_rewards to authenticated;
-grant select (boss_idx,hp,id,kills,last_hit,max_hp,next_hit_at,respawn_at,status,updated_at) on admin_town.boss_room to anon;
-grant select (boss_idx,hp,id,kills,last_hit,max_hp,next_hit_at,respawn_at,status,updated_at) on admin_town.boss_room to authenticated;
+revoke all on admin_town.player_equipments from anon, authenticated;
+revoke all on admin_town.market_listings from anon, authenticated;
+grant select (avatar,damage,down_until,heal_ready_at,hp,job,joined_at,last_atk,last_atk_seq,last_seen,max_hp,nick,player_id) on admin_town.boss_participants to anon;
+grant select (avatar,damage,down_until,heal_ready_at,hp,job,joined_at,last_atk,last_atk_seq,last_seen,max_hp,nick,player_id) on admin_town.boss_participants to authenticated;
+grant select (created_at,equip,gold,item_id,kill_no,player_id) on admin_town.boss_rewards to anon;
+grant select (created_at,equip,gold,item_id,kill_no,player_id) on admin_town.boss_rewards to authenticated;
+grant select (atk_at,atk_seq,atk_targets,boss_idx,hp,id,kills,last_hit,max_hp,next_hit_at,respawn_at,status,updated_at) on admin_town.boss_room to anon;
+grant select (atk_at,atk_seq,atk_targets,boss_idx,hp,id,kills,last_hit,max_hp,next_hit_at,respawn_at,status,updated_at) on admin_town.boss_room to authenticated;
 grant select (content,created_at,id,msg_type,room,sender_avatar,sender_id,sender_nick,sender_title) on admin_town.chat_messages to anon;
 grant select (content,created_at,id,msg_type,room,sender_avatar,sender_id,sender_nick,sender_title) on admin_town.chat_messages to authenticated;
 grant select (avatar,claimed,damage,joined_at,nick,player_id,room_id) on admin_town.dungeon_participants to anon;
@@ -455,8 +552,8 @@ grant select (created_at,id,monster_id,player_id) on admin_town.hunt_log to anon
 grant select (created_at,id,monster_id,player_id) on admin_town.hunt_log to authenticated;
 grant select (item_id,player_id,qty) on admin_town.player_items to anon;
 grant select (item_id,player_id,qty) on admin_town.player_items to authenticated;
-grant select (armor_lv,avatar,bio,created_at,exp,gold,id,items,job,last_seen,level,nickname,title,weapon_lv) on admin_town.players to anon;
-grant select (armor_lv,avatar,bio,created_at,exp,gold,id,items,job,last_seen,level,nickname,title,weapon_lv) on admin_town.players to authenticated;
+grant select (armor_grade,armor_lv,avatar,bio,created_at,exp,gold,id,items,job,last_seen,level,nickname,title,weapon_grade,weapon_lv) on admin_town.players to anon;
+grant select (armor_grade,armor_lv,avatar,bio,created_at,exp,gold,id,items,job,last_seen,level,nickname,title,weapon_grade,weapon_lv) on admin_town.players to authenticated;
 
 CREATE OR REPLACE FUNCTION admin_town.pt_auth(p_id uuid, p_pin text)
  RETURNS admin_town.players
@@ -473,6 +570,34 @@ begin
   return p;
 end $function$;
 
+CREATE OR REPLACE FUNCTION admin_town.pt_boss_atk(p_id uuid, p_pin text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; r admin_town.boss_room; d record; me jsonb;
+begin
+  p := pt_auth(p_id, p_pin);
+  perform pt_boss_prune();
+  perform pt_boss_tick(true);
+  select * into r from boss_room where id = 1;
+  select * into d from pt_boss_def(r.boss_idx);
+  select jsonb_build_object('hp', hp, 'max_hp', max_hp,
+      'down', (down_until is not null and down_until > now()))
+    into me from boss_participants where player_id = p_id;
+  return jsonb_build_object('ok', true, 'srv', now(),
+    'status', r.status,
+    'attack', case when r.status = 'active' and r.atk_at is not null
+                   then jsonb_build_object('seq', r.atk_seq, 'at', r.atk_at,
+                         'targets', r.atk_targets, 'r', 68) end,
+    'next_hit_at', r.next_hit_at,
+    'last_hit', r.last_hit,
+    'boss', jsonb_build_object('idx', r.boss_idx, 'id', d.boss_id, 'name', d.boss_name,
+      'lv', d.boss_lv, 'hp', r.hp, 'max_hp', r.max_hp),
+    'me', me);
+end $function$;
+
 CREATE OR REPLACE FUNCTION admin_town.pt_boss_attack(p_id uuid, p_pin text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -481,7 +606,7 @@ CREATE OR REPLACE FUNCTION admin_town.pt_boss_attack(p_id uuid, p_pin text)
 AS $function$
 declare p admin_town.players; r admin_town.boss_room; dp admin_town.boss_participants;
   d int; bh int; kn int; g int; it text; who admin_town.boss_participants; myrw jsonb;
-  maxlv int; nxt int; k int; sel int; blv int;
+  maxlv int; nxt int; k int; sel int; blv int; eqg text; eqs text;
 begin
   p := pt_auth(p_id, p_pin);
   perform pt_boss_prune();
@@ -501,7 +626,7 @@ begin
     when 'mage'    then 16 + p.level * 3
     when 'healer'  then  8 + p.level * 2
     else 10 + p.level * 2 end;
-  d := d + p.weapon_lv * 4;              -- 무기 강화
+  d := d + p.weapon_lv * 4 + admin_town.pt_grade_atk(p.weapon_grade);   -- 무기 강화 + 등급
   d := d + floor(random() * 4)::int;
   if random() < 0.12 then d := d * 2; end if;
 
@@ -511,7 +636,7 @@ begin
   bh := r.hp - d;
   if bh <= 0 then
     kn := r.kills + 1;
-    -- 방에 있는 참여자 전원에게 한 번만 정산
+    -- 방에 있는 참여자 전원에게 한 번만 정산 (+ 등급 장비 65% 드랍)
     for who in select * from boss_participants loop
       g := 15 + floor(random() * 11)::int;
       it := null;
@@ -520,8 +645,18 @@ begin
         insert into player_items (player_id, item_id, qty) values (who.player_id, it, 1)
           on conflict (player_id, item_id) do update set qty = player_items.qty + 1;
       end if;
-      insert into boss_rewards (kill_no, player_id, gold, item_id)
-        values (kn, who.player_id, g, it)
+
+      eqg := null; eqs := null;
+      if random() < 0.65 then
+        eqg := (array['rare','epic','unique','legendary'])[least(greatest(r.boss_idx,0),3) + 1];
+        eqs := case when random() < 0.5 then 'weapon' else 'armor' end;
+        insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
+          values (who.player_id, eqs, eqg, 0, false, 'boss:' || r.boss_idx);
+      end if;
+
+      insert into boss_rewards (kill_no, player_id, gold, item_id, equip)
+        values (kn, who.player_id, g, it,
+          case when eqg is null then null else jsonb_build_object('grade', eqg, 'slot', eqs) end)
         on conflict (kill_no, player_id) do nothing;
       update players set gold = gold + g where id = who.player_id;
     end loop;
@@ -544,7 +679,7 @@ begin
       boss_idx = nxt, respawn_at = now() + interval '10 seconds',
       last_hit = '{}'::jsonb, updated_at = now()
       where id = 1;
-    select jsonb_build_object('gold', gold, 'item', item_id) into myrw
+    select jsonb_build_object('gold', gold, 'item', item_id, 'equip', equip) into myrw
       from boss_rewards where kill_no = kn and player_id = p_id;
     return jsonb_build_object('ok', true, 'srv', now(), 'dmg', d, 'hp', 0,
       'status', 'dead', 'kill_no', kn, 'reward', myrw, 'next_boss', nxt);
@@ -591,7 +726,7 @@ begin
   perform pt_boss_prune();
   select * into ex from boss_participants where player_id = p_id;
   if found then
-    mx := pt_boss_maxhp(p.job, p.level, p.armor_lv);
+    mx := pt_boss_maxhp(p.job, p.level, p.armor_lv, p.armor_grade);
     update boss_participants
       set last_seen = now(), nick = p.nickname, avatar = p.avatar, job = p.job,
           max_hp = mx, hp = least(mx, ex.hp + greatest(0, mx - ex.max_hp))
@@ -599,7 +734,7 @@ begin
   else
     select count(*) into cnt from boss_participants;
     if cnt >= 4 then raise exception 'BOSS_FULL'; end if;
-    mx := pt_boss_maxhp(p.job, p.level, p.armor_lv);
+    mx := pt_boss_maxhp(p.job, p.level, p.armor_lv, p.armor_grade);
     insert into boss_participants (player_id, nick, avatar, job, hp, max_hp)
       values (p_id, p.nickname, p.avatar, p.job, mx, mx);
   end if;
@@ -621,7 +756,7 @@ begin
   if not found then raise exception 'NOT_JOINED'; end if;
   if p.job <> 'healer' then raise exception 'NOT_HEALER'; end if;
   if dp.heal_ready_at is not null and dp.heal_ready_at > now() then raise exception 'HEAL_COOLDOWN'; end if;
-  amt := 22 + p.level * 2 + p.weapon_lv * 4;   -- 무기 강화 = 힐량
+  amt := 22 + p.level * 2 + p.weapon_lv * 4 + admin_town.pt_grade_atk(p.weapon_grade);   -- 무기 등급·강화 = 힐량
   for who in select * from boss_participants where down_until is null loop
     gain := least(amt, who.max_hp - who.hp);
     if gain > 0 then
@@ -646,7 +781,7 @@ begin
   return jsonb_build_object('ok', true, 'srv', now());
 end $function$;
 
-CREATE OR REPLACE FUNCTION admin_town.pt_boss_maxhp(p_job text, p_level integer, p_armor_lv integer DEFAULT 0)
+CREATE OR REPLACE FUNCTION admin_town.pt_boss_maxhp(p_job text, p_level integer, p_armor_lv integer DEFAULT 0, p_armor_grade text DEFAULT 'normal'::text)
  RETURNS integer
  LANGUAGE sql
  IMMUTABLE
@@ -656,7 +791,9 @@ AS $function$
     when 'archer'  then 100 + p_level * 10
     when 'mage'    then  90 + p_level * 9
     when 'healer'  then 105 + p_level * 10
-    else 100 + p_level * 10 end) + greatest(0, least(5, coalesce(p_armor_lv,0))) * 15
+    else 100 + p_level * 10 end)
+    + greatest(0, least(10, coalesce(p_armor_lv,0))) * 15
+    + admin_town.pt_grade_hp(coalesce(p_armor_grade,'normal'))
 $function$;
 
 CREATE OR REPLACE FUNCTION admin_town.pt_boss_prune()
@@ -692,13 +829,62 @@ begin
   select jsonb_build_object('hp', hp, 'max_hp', max_hp, 'job', job, 'joined', true,
       'heal_ready_at', heal_ready_at, 'down', (down_until is not null and down_until > now()))
     into me from boss_participants where player_id = p_id;
-  select jsonb_build_object('gold', gold, 'item', item_id)
+  select jsonb_build_object('gold', gold, 'item', item_id, 'equip', equip)
     into rw from boss_rewards where kill_no = r.kills and player_id = p_id;
   return jsonb_build_object('ok', true, 'srv', now(),
     'boss', jsonb_build_object('idx', r.boss_idx, 'id', d.boss_id, 'name', d.boss_name,
       'lv', d.boss_lv, 'hp', r.hp, 'max_hp', r.max_hp, 'status', r.status, 'kills', r.kills,
-      'respawn_at', r.respawn_at, 'next_hit_at', r.next_hit_at, 'last_hit', r.last_hit),
+      'respawn_at', r.respawn_at, 'next_hit_at', r.next_hit_at, 'last_hit', r.last_hit,
+      'atk_seq', r.atk_seq, 'atk_at', r.atk_at, 'atk_targets', r.atk_targets),
     'count', cnt, 'players', j, 'me', me, 'reward', rw);
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_boss_take_hit(p_id uuid, p_pin text, p_seq bigint)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; r admin_town.boss_room; dp admin_town.boss_participants;
+  dmg int; cut int; at timestamptz; hp_after int; downed boolean; mx int;
+begin
+  p := pt_auth(p_id, p_pin);
+  select * into r from boss_room where id = 1 for update;
+  select * into dp from boss_participants where player_id = p_id;
+  if not found then raise exception 'NOT_JOINED'; end if;
+  if r.status <> 'active' then raise exception 'BOSS_DEAD'; end if;
+  if p_seq is null or p_seq <> r.atk_seq then raise exception 'STALE_ATTACK'; end if;
+  if r.atk_at is null or now() > r.atk_at + interval '3 seconds' then raise exception 'STALE_ATTACK'; end if;
+  if dp.last_atk_seq >= p_seq then raise exception 'ALREADY_HIT'; end if;
+  if dp.down_until is not null and dp.down_until > now() then raise exception 'DOWNED'; end if;
+  if not exists (
+      select 1 from jsonb_array_elements(r.atk_targets) e
+       where (e->>'id')::uuid = p_id) then
+    raise exception 'NOT_TARGET';
+  end if;
+
+  -- 보스 단계별 피해(16~24 / 24~34 / 32~44 / 42~58) − 방어구 강화 1당 1
+  dmg := (array[16,24,32,42])[least(greatest(r.boss_idx,0),3) + 1]
+       + floor(random() * ((array[8,10,12,16])[least(greatest(r.boss_idx,0),3) + 1] + 1))::int;
+  select coalesce(armor_lv, 0) into cut from players where id = p_id;
+  dmg := greatest(1, dmg - coalesce(cut, 0));
+
+  update boss_participants
+    set hp = greatest(0, hp - dmg),
+        down_until = case when hp - dmg <= 0 then now() + interval '7 seconds' else down_until end,
+        last_atk_seq = p_seq,
+        last_seen = now()
+    where player_id = p_id
+    returning hp, max_hp, (down_until is not null and down_until > now()) into hp_after, mx, downed;
+
+  at := now();
+  update boss_room set
+      last_hit = jsonb_build_object('id', p_id, 'nick', dp.nick, 'dmg', dmg, 'at', at, 'seq', p_seq),
+      updated_at = now()
+    where id = 1;
+
+  return jsonb_build_object('ok', true, 'srv', now(), 'dmg', dmg, 'hp', hp_after,
+    'max_hp', mx, 'down', downed, 'at', at, 'seq', p_seq);
 end $function$;
 
 CREATE OR REPLACE FUNCTION admin_town.pt_boss_tick(p_lock boolean DEFAULT true)
@@ -707,7 +893,7 @@ CREATE OR REPLACE FUNCTION admin_town.pt_boss_tick(p_lock boolean DEFAULT true)
  SECURITY DEFINER
  SET search_path TO 'admin_town'
 AS $function$
-declare r admin_town.boss_room; d record; tgt admin_town.boss_participants; dmg int; cut int;
+declare r admin_town.boss_room; d record; tgt record; alives int; n int; tl jsonb;
 begin
   if p_lock then
     select * into r from boss_room where id = 1 for update;
@@ -725,34 +911,42 @@ begin
     if r.respawn_at is not null and r.respawn_at <= now() then
       select * into d from pt_boss_def(r.boss_idx);
       update boss_room set status = 'active', hp = d.boss_hp, max_hp = d.boss_hp,
-        next_hit_at = now() + interval '6 seconds', last_hit = '{}'::jsonb, respawn_at = null,
-        updated_at = now()
+        next_hit_at = now() + interval '4 seconds', last_hit = '{}'::jsonb,
+        atk_at = null, atk_targets = '[]'::jsonb, respawn_at = null, updated_at = now()
         where id = 1;
-      update boss_participants set hp = max_hp, damage = 0, down_until = null where true;
+      update boss_participants set hp = max_hp, damage = 0, down_until = null, last_atk_seq = 0
+        where true;
     end if;
     return;
   end if;
 
-  -- 보스 반격: 6초마다 살아있는 참가자 한 명에게 피해 (단계별 16~24 / 24~34 / 32~44 / 42~58)
+  -- 보스 반격: 4.5~5.5초마다 장판을 1.2초 예고한 뒤 폭발.
+  --   · 대상은 지금 살아있는 참여자 중 1명(2명 이상이면 55% 확률로 2명)
+  --   · 실제 피해는 폭발 순간 클라이언트 위치 판정 후 pt_boss_take_hit 으로만 들어온다
   if now() >= r.next_hit_at then
-    select * into tgt from boss_participants where down_until is null
-      order by random() limit 1;
-    if found then
-      dmg := (array[16,24,32,42])[least(greatest(r.boss_idx,0),3) + 1]
-           + floor(random() * ((array[8,10,12,16])[least(greatest(r.boss_idx,0),3) + 1] + 1))::int;
-      select coalesce(armor_lv, 0) into cut from players where id = tgt.player_id;
-      dmg := greatest(1, dmg - coalesce(cut, 0));
-      update boss_participants
-        set hp = greatest(0, hp - dmg),
-            down_until = case when hp - dmg <= 0 then now() + interval '7 seconds' else down_until end
-        where player_id = tgt.player_id;
-      update boss_room set last_hit = jsonb_build_object(
-          'id', tgt.player_id, 'nick', tgt.nick, 'dmg', dmg, 'at', now()),
-        next_hit_at = now() + interval '6 seconds', updated_at = now()
+    select count(*) into alives from boss_participants where down_until is null;
+    if alives = 0 then
+      update boss_room set next_hit_at = now() + interval '2 seconds',
+        atk_at = null, atk_targets = '[]'::jsonb, updated_at = now()
         where id = 1;
-    else
-      update boss_room set next_hit_at = now() + interval '6 seconds' where id = 1;
+      return;
     end if;
+
+    n := case when alives >= 2 and random() < 0.55 then 2 else 1 end;
+    tl := '[]'::jsonb;
+    for tgt in select player_id, nick from boss_participants
+                 where down_until is null order by random() limit n loop
+      tl := tl || jsonb_build_array(jsonb_build_object('id', tgt.player_id, 'nick', tgt.nick));
+    end loop;
+
+    update boss_room set
+      atk_seq     = r.atk_seq + 1,
+      atk_at      = now() + interval '1.2 seconds',
+      atk_targets = tl,
+      last_hit    = '{}'::jsonb,
+      next_hit_at = now() + interval '1.2 seconds' + ((3.3 + random()) * interval '1 second'),
+      updated_at  = now()
+      where id = 1;
   end if;
 end $function$;
 
@@ -899,75 +1093,209 @@ begin
   return jsonb_build_object('ok', true, 'srv', now(), 'messages', j);
 end $function$;
 
-CREATE OR REPLACE FUNCTION admin_town.pt_enhance(p_id uuid, p_pin text, p_slot text)
+CREATE OR REPLACE FUNCTION admin_town.pt_enhance(p_id uuid, p_pin text, p_equip_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'admin_town'
 AS $function$
-declare p admin_town.players; cur int; cost int; item text; chance numeric; have int;
-  ok boolean; nxt int; mx int; log_id bigint; used_item text;
+declare p admin_town.players; e admin_town.player_equipments; e2 admin_town.player_equipments;
+  cur int; cost int; used_item text; chance numeric; destroy numeric; have int;
+  ok boolean; destroyed boolean; nxt int; log_id bigint; fb jsonb; mx int;
 begin
   p := pt_auth(p_id, p_pin);
-  if p_slot not in ('weapon','armor') then raise exception 'BAD_SLOT'; end if;
-
   select * into p from players where id = p_id for update;
-  cur := case p_slot when 'weapon' then p.weapon_lv else p.armor_lv end;
-  if cur >= 5 then raise exception 'MAX_LEVEL'; end if;
 
-  select t.cost, t.item, t.chance into cost, used_item, chance
+  select * into e from player_equipments
+    where id = p_equip_id and player_id = p_id for update;
+  if not found then raise exception 'NO_EQUIP'; end if;
+
+  cur := e.enh_lv;
+  if cur >= 10 then raise exception 'MAX_LEVEL'; end if;
+
+  select t.cost, t.item, t.chance, t.destroy into cost, used_item, chance, destroy
     from (values
-      (0, 15, 'jelly_ball',    0.85),
-      (1, 25, 'clover',        0.70),
-      (2, 40, 'crystal_shard', 0.55),
-      (3, 60, 'star_seed',     0.40),
-      (4, 90, 'heart_gem',     0.25)
-    ) as t(lv, cost, item, chance) where t.lv = cur;
+      (0,  15, 'jelly_ball',    0.85, 0.00),
+      (1,  25, 'clover',        0.70, 0.00),
+      (2,  40, 'crystal_shard', 0.55, 0.00),
+      (3,  60, 'star_seed',     0.40, 0.00),
+      (4,  90, 'heart_gem',     0.25, 0.00),
+      (5, 120, 'heart_gem',     0.22, 0.25),
+      (6, 160, 'heart_gem',     0.18, 0.35),
+      (7, 220, 'heart_gem',     0.14, 0.45),
+      (8, 300, 'heart_gem',     0.10, 0.55),
+      (9, 420, 'heart_gem',     0.07, 0.65)
+    ) as t(lv, cost, item, chance, destroy) where t.lv = cur;
   if cost is null then raise exception 'MAX_LEVEL'; end if;
 
   if p.gold < cost then raise exception 'NOT_ENOUGH_GOLD'; end if;
   select qty into have from player_items where player_id = p_id and item_id = used_item for update;
   if coalesce(have, 0) < 1 then raise exception 'NOT_ENOUGH_ITEM'; end if;
 
-  -- 재화는 성공·실패와 무관하게 소모된다
+  -- 재화는 성공·실패·파괴와 무관하게 소모된다
   update players set gold = gold - cost where id = p_id;
   update player_items set qty = qty - 1 where player_id = p_id and item_id = used_item;
+  delete from player_items where player_id = p_id and item_id = used_item and qty <= 0;
 
   ok := random() < chance;
+  destroyed := false;
   if ok then
     nxt := cur + 1;
   elsif cur = 0 then
-    nxt := 0;            -- 0강은 실패해도 그대로
+    nxt := 0;                                  -- 0강은 실패해도 그대로
+  elsif destroy > 0 and random() < destroy then
+    destroyed := true; nxt := 0;               -- +6 도전부터 파괴
   else
-    nxt := cur - 1;      -- 실패 시 1단계 하락
+    nxt := cur - 1;                            -- 실패 시 1단계 하락
   end if;
 
-  if p_slot = 'weapon' then
-    update players set weapon_lv = nxt where id = p_id;
+  fb := null;
+  if destroyed then
+    delete from player_equipments where id = e.id;
+    if e.equipped then
+      -- 남은 장비 중 가장 좋은 것을 자동 장착, 없으면 기본 일반 +0 지급
+      select * into e2 from player_equipments
+        where player_id = p_id and slot = e.slot
+        order by admin_town.pt_grade_rank(grade) desc, enh_lv desc, created_at desc limit 1;
+      if found then
+        update player_equipments set equipped = true where id = e2.id;
+        fb := jsonb_build_object('slot', e.slot, 'grade', e2.grade, 'enh_lv', e2.enh_lv, 'granted', false);
+      else
+        insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
+          values (p_id, e.slot, 'normal', 0, true, 'fallback')
+          returning * into e2;
+        fb := jsonb_build_object('slot', e.slot, 'grade', 'normal', 'enh_lv', 0, 'granted', true);
+      end if;
+    end if;
+    perform admin_town.pt_equip_mirror(p_id);
   else
-    update players set armor_lv = nxt where id = p_id;
+    update player_equipments set enh_lv = nxt where id = e.id;
+    if e.equipped then perform admin_town.pt_equip_mirror(p_id); end if;
   end if;
 
-  -- 방어구 강화는 보스방 최대 HP에도 즉시 반영
-  if p_slot = 'armor' then
-    select * into p from players where id = p_id;
-    mx := pt_boss_maxhp(p.job, p.level, p.armor_lv);
-    update boss_participants
-      set max_hp = mx, hp = least(mx, greatest(1, hp + (mx - max_hp)))
-      where player_id = p_id;
-  end if;
-
-  insert into enhance_log (player_id, slot, from_lv, to_lv, success, chance, cost, item_id)
-    values (p_id, p_slot, cur, nxt, ok, chance, cost, used_item)
+  insert into enhance_log (player_id, slot, from_lv, to_lv, success, chance, cost, item_id, destroyed)
+    values (p_id, e.slot, cur, nxt, ok, chance, cost, used_item, destroyed)
     returning id into log_id;
 
   select * into p from players where id = p_id;
   return jsonb_build_object('ok', true, 'srv', now(), 'log_id', log_id,
-    'slot', p_slot, 'success', ok, 'from_lv', cur, 'to_lv', nxt, 'max', 5,
-    'chance', chance, 'cost', cost, 'item', used_item, 'gold', p.gold,
+    'equip_id', e.id, 'slot', e.slot, 'success', ok, 'destroyed', destroyed,
+    'from_lv', cur, 'to_lv', nxt, 'max', 10,
+    'chance', chance, 'destroy_chance', destroy, 'cost', cost, 'item', used_item,
+    'gold', p.gold,
     'item_qty', coalesce((select qty from player_items where player_id = p_id and item_id = used_item), 0),
-    'weapon_lv', p.weapon_lv, 'armor_lv', p.armor_lv,
-    'me', pt_me(p));
+    'fallback', fb, 'me', admin_town.pt_me(p))
+    || admin_town.pt_equip_state(p_id);
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_equip_ensure(p_player uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare w int; a int; e admin_town.player_equipments;
+begin
+  select weapon_lv, armor_lv into w, a from players where id = p_player;
+  if not exists (select 1 from player_equipments where player_id = p_player and slot = 'weapon') then
+    insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
+      values (p_player, 'weapon', 'normal', greatest(0, least(10, coalesce(w,0))), true, 'starter');
+  end if;
+  if not exists (select 1 from player_equipments where player_id = p_player and slot = 'armor') then
+    insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
+      values (p_player, 'armor', 'normal', greatest(0, least(10, coalesce(a,0))), true, 'starter');
+  end if;
+  -- 행은 있는데 장착된 것이 없으면 가장 좋은 장비를 장착
+  if not exists (select 1 from player_equipments where player_id = p_player and slot = 'weapon' and equipped) then
+    update player_equipments set equipped = true where id = (
+      select id from player_equipments where player_id = p_player and slot = 'weapon'
+        order by admin_town.pt_grade_rank(grade) desc, enh_lv desc, created_at desc limit 1);
+  end if;
+  if not exists (select 1 from player_equipments where player_id = p_player and slot = 'armor' and equipped) then
+    update player_equipments set equipped = true where id = (
+      select id from player_equipments where player_id = p_player and slot = 'armor'
+        order by admin_town.pt_grade_rank(grade) desc, enh_lv desc, created_at desc limit 1);
+  end if;
+  perform admin_town.pt_equip_mirror(p_player);
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_equip_list(p_id uuid, p_pin text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players;
+begin
+  p := pt_auth(p_id, p_pin);
+  perform admin_town.pt_equip_ensure(p_id);
+  return admin_town.pt_equip_state(p_id);
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_equip_mirror(p_player uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; mx int;
+begin
+  update players pl set
+    weapon_lv    = coalesce((select e.enh_lv from player_equipments e
+                              where e.player_id = p_player and e.slot = 'weapon' and e.equipped limit 1), pl.weapon_lv),
+    weapon_grade = coalesce((select e.grade from player_equipments e
+                              where e.player_id = p_player and e.slot = 'weapon' and e.equipped limit 1), pl.weapon_grade),
+    armor_lv     = coalesce((select e.enh_lv from player_equipments e
+                              where e.player_id = p_player and e.slot = 'armor' and e.equipped limit 1), pl.armor_lv),
+    armor_grade  = coalesce((select e.grade from player_equipments e
+                              where e.player_id = p_player and e.slot = 'armor' and e.equipped limit 1), pl.armor_grade)
+    where pl.id = p_player;
+
+  select * into p from players where id = p_player;
+  if found then
+    mx := admin_town.pt_boss_maxhp(p.job, p.level, p.armor_lv, p.armor_grade);
+    update boss_participants
+      set max_hp = mx, hp = least(mx, greatest(1, hp + (mx - max_hp)))
+      where player_id = p_player;
+  end if;
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_equip_state(p_player uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; jj jsonb;
+begin
+  select * into p from players where id = p_player;
+  if not found then raise exception 'NO_PLAYER'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', e.id, 'slot', e.slot, 'grade', e.grade, 'enh_lv', e.enh_lv, 'equipped', e.equipped,
+      'rank', admin_town.pt_grade_rank(e.grade),
+      'atk', admin_town.pt_grade_atk(e.grade) + e.enh_lv * 4,
+      'hp',  admin_town.pt_grade_hp(e.grade) + e.enh_lv * 15,
+      'created_at', e.created_at
+    ) order by e.equipped desc, admin_town.pt_grade_rank(e.grade) desc, e.enh_lv desc, e.created_at desc), '[]'::jsonb)
+    into jj from player_equipments e where e.player_id = p_player;
+  return jsonb_build_object('ok', true, 'srv', now(), 'equips', jj, 'me', admin_town.pt_me(p));
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_equip_wear(p_id uuid, p_pin text, p_equip_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; e admin_town.player_equipments;
+begin
+  p := pt_auth(p_id, p_pin);
+  select * into e from player_equipments where id = p_equip_id and player_id = p_id for update;
+  if not found then raise exception 'NO_EQUIP'; end if;
+  update player_equipments set equipped = false where player_id = p_id and slot = e.slot;
+  update player_equipments set equipped = true where id = e.id;
+  perform admin_town.pt_equip_mirror(p_id);
+  return admin_town.pt_equip_state(p_id);
 end $function$;
 
 CREATE OR REPLACE FUNCTION admin_town.pt_friend_request(p_id uuid, p_pin text, p_target uuid)
@@ -1082,6 +1410,43 @@ begin
       jsonb_build_object('item', nm, 'qty', p_qty, 'to_nick', t.nickname)::text, 'gift');
   return jsonb_build_object('ok', true, 'srv', now(), 'to_nick', t.nickname, 'item', nm);
 end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_grade_atk(p_grade text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case lower(coalesce(p_grade,'normal'))
+    when 'rare' then 6 when 'epic' then 14 when 'unique' then 24 when 'legendary' then 38 else 0 end
+$function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_grade_hp(p_grade text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case lower(coalesce(p_grade,'normal'))
+    when 'rare' then 24 when 'epic' then 55 when 'unique' then 95 when 'legendary' then 150 else 0 end
+$function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_grade_name(p_grade text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case lower(coalesce(p_grade,'normal'))
+    when 'rare' then '레어' when 'epic' then '에픽' when 'unique' then '유니크'
+    when 'legendary' then '전설' else '일반' end
+$function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_grade_rank(p_grade text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case lower(coalesce(p_grade,'normal'))
+    when 'rare' then 1 when 'epic' then 2 when 'unique' then 3 when 'legendary' then 4 else 0 end
+$function$;
 
 CREATE OR REPLACE FUNCTION admin_town.pt_harvest(p_id uuid, p_pin text, p_plot integer)
  RETURNS jsonb
@@ -1270,6 +1635,129 @@ begin
   end loop;
 end $function$;
 
+CREATE OR REPLACE FUNCTION admin_town.pt_market_board(p_id uuid, p_pin text, p_kind text DEFAULT NULL::text, p_grade text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; jj jsonb; mc int;
+begin
+  p := pt_auth(p_id, p_pin);
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', l.id, 'kind', l.kind, 'item_id', l.item_id, 'qty', l.qty,
+      'grade', l.grade, 'slot', l.slot, 'enh_lv', l.enh_lv, 'price', l.price,
+      'seller_id', l.seller_id, 'seller_nick', s.nickname, 'seller_avatar', s.avatar,
+      'mine', (l.seller_id = p_id), 'created_at', l.created_at
+    ) order by l.created_at desc, l.id desc), '[]'::jsonb)
+    into jj
+    from market_listings l join players s on s.id = l.seller_id
+    where (p_kind is null or p_kind = '' or l.kind = p_kind)
+      and (p_grade is null or p_grade = '' or l.grade = p_grade);
+  select count(*) into mc from market_listings where seller_id = p_id;
+  return jsonb_build_object('ok', true, 'srv', now(), 'gold', p.gold,
+    'listings', jj, 'my_count', mc, 'me', admin_town.pt_me(p));
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_market_buy(p_id uuid, p_pin text, p_listing_id bigint)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; l admin_town.market_listings; bought jsonb;
+begin
+  p := pt_auth(p_id, p_pin);
+  select * into l from market_listings where id = p_listing_id for update;
+  if not found then raise exception 'NO_LISTING'; end if;
+  if l.seller_id = p_id then raise exception 'OWN_LISTING'; end if;
+
+  select * into p from players where id = p_id for update;
+  if p.gold < l.price then raise exception 'NOT_ENOUGH_GOLD'; end if;
+
+  update players set gold = gold - l.price where id = p_id;
+  update players set gold = gold + l.price where id = l.seller_id;
+
+  if l.kind = 'equip' then
+    insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
+      values (p_id, l.slot, l.grade, l.enh_lv, false, 'market');
+    bought := jsonb_build_object('kind', 'equip', 'grade', l.grade, 'slot', l.slot, 'enh_lv', l.enh_lv);
+  else
+    insert into player_items (player_id, item_id, qty) values (p_id, l.item_id, l.qty)
+      on conflict (player_id, item_id) do update set qty = player_items.qty + excluded.qty;
+    bought := jsonb_build_object('kind', 'item', 'item_id', l.item_id, 'qty', l.qty);
+  end if;
+
+  delete from market_listings where id = l.id;
+  select * into p from players where id = p_id;
+  return admin_town.pt_market_board(p_id, p_pin, null, null)
+    || jsonb_build_object('price', l.price, 'bought', bought, 'gold', p.gold, 'me', admin_town.pt_me(p));
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_market_cancel(p_id uuid, p_pin text, p_listing_id bigint)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; l admin_town.market_listings;
+begin
+  p := pt_auth(p_id, p_pin);
+  select * into l from market_listings where id = p_listing_id for update;
+  if not found then raise exception 'NO_LISTING'; end if;
+  if l.seller_id <> p_id then raise exception 'NOT_MINE'; end if;
+
+  if l.kind = 'equip' then
+    insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
+      values (p_id, l.slot, l.grade, l.enh_lv, false, 'market-cancel');
+  else
+    insert into player_items (player_id, item_id, qty) values (p_id, l.item_id, l.qty)
+      on conflict (player_id, item_id) do update set qty = player_items.qty + excluded.qty;
+  end if;
+
+  delete from market_listings where id = l.id;
+  return admin_town.pt_market_board(p_id, p_pin, null, null) || jsonb_build_object('cancelled', l.id);
+end $function$;
+
+CREATE OR REPLACE FUNCTION admin_town.pt_market_list(p_id uuid, p_pin text, p_kind text, p_equip_id uuid DEFAULT NULL::uuid, p_item_id text DEFAULT NULL::text, p_qty integer DEFAULT 1, p_price integer DEFAULT 0)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'admin_town'
+AS $function$
+declare p admin_town.players; e admin_town.player_equipments; q int; have int; lid bigint;
+begin
+  p := pt_auth(p_id, p_pin);
+  if p_price is null or p_price < 10 then raise exception 'BAD_PRICE'; end if;
+  if p_price > 1000000 then raise exception 'BAD_PRICE'; end if;
+
+  if p_kind = 'equip' then
+    select * into e from player_equipments
+      where id = p_equip_id and player_id = p_id for update;
+    if not found then raise exception 'NO_EQUIP'; end if;
+    if e.equipped then raise exception 'EQUIPPED'; end if;
+    insert into market_listings (seller_id, kind, grade, slot, enh_lv, price)
+      values (p_id, 'equip', e.grade, e.slot, e.enh_lv, p_price)
+      returning id into lid;
+    delete from player_equipments where id = e.id;
+
+  elsif p_kind = 'item' then
+    if pt_item_price(p_item_id) is null then raise exception 'BAD_ITEM'; end if;
+    q := greatest(1, least(999, coalesce(p_qty, 1)));
+    select qty into have from player_items where player_id = p_id and item_id = p_item_id for update;
+    if coalesce(have, 0) < q then raise exception 'NOT_ENOUGH_ITEM'; end if;
+    update player_items set qty = qty - q where player_id = p_id and item_id = p_item_id;
+    delete from player_items where player_id = p_id and item_id = p_item_id and qty <= 0;
+    insert into market_listings (seller_id, kind, item_id, qty, price)
+      values (p_id, 'item', p_item_id, q, p_price)
+      returning id into lid;
+  else
+    raise exception 'BAD_KIND';
+  end if;
+
+  return admin_town.pt_market_board(p_id, p_pin, null, null) || jsonb_build_object('listed', lid);
+end $function$;
+
 CREATE OR REPLACE FUNCTION admin_town.pt_me(p admin_town.players)
  RETURNS jsonb
  LANGUAGE sql
@@ -1278,7 +1766,10 @@ AS $function$
   select jsonb_build_object('id',p.id,'nickname',p.nickname,'gold',p.gold,'level',p.level,
     'exp',p.exp,'avatar',p.avatar,'title',p.title,'bio',p.bio,'items',to_jsonb(p.items),
     'job',p.job,'weapon_lv',p.weapon_lv,'armor_lv',p.armor_lv,
-    'atk_bonus',p.weapon_lv * 4,'hp_bonus',p.armor_lv * 15,'dmg_cut',p.armor_lv,
+    'weapon_grade',coalesce(p.weapon_grade,'normal'),'armor_grade',coalesce(p.armor_grade,'normal'),
+    'atk_bonus', p.weapon_lv * 4 + admin_town.pt_grade_atk(coalesce(p.weapon_grade,'normal')),
+    'hp_bonus',  p.armor_lv * 15 + admin_town.pt_grade_hp(coalesce(p.armor_grade,'normal')),
+    'dmg_cut',p.armor_lv,
     'mission_done',coalesce(p.mission_done,0))
 $function$;
 
@@ -1561,7 +2052,7 @@ begin
   p := pt_auth(p_id, p_pin);
   if p_job not in ('warrior','archer','mage','healer') then raise exception 'BAD_JOB'; end if;
   update players set job = p_job where id = p_id;
-  mx := pt_boss_maxhp(p_job, p.level, p.armor_lv);
+  mx := pt_boss_maxhp(p_job, p.level, p.armor_lv, p.armor_grade);
   update boss_participants
     set job = p_job, max_hp = mx, hp = least(hp, mx)
     where player_id = p_id;
@@ -1644,6 +2135,10 @@ end $function$;
 insert into admin_town.boss_room (id) values (1) on conflict (id) do nothing;
 
 grant execute on all functions in schema admin_town to anon, authenticated;
+-- 내부 헬퍼는 RPC 안에서만 쓰고 클라이언트 직접 호출은 막는다
+revoke execute on function admin_town.pt_equip_mirror(uuid) from anon, authenticated;
+revoke execute on function admin_town.pt_equip_ensure(uuid) from anon, authenticated;
+revoke execute on function admin_town.pt_equip_state(uuid) from anon, authenticated;
 
 -- realtime: same tables the live town streams
 do $$ begin
@@ -1690,182 +2185,4 @@ grant execute on function admin_town.pt_sandbox_grant(uuid, int, int) to anon, a
 -- alter role authenticator set pgrst.db_schemas = 'public, graphql_public, admin_town';
 -- notify pgrst, 'reload config';
 -- ============================================================
-
--- ============================================================
--- 보스 공격 예고(장판) + 회피 판정 (2026-12-10, supabase/boss_dodge_admin.sql 과 동일)
--- ============================================================
-
--- ---------- 1. 예고 장판 상태 ----------
-alter table admin_town.boss_room add column if not exists atk_seq bigint not null default 0;
-alter table admin_town.boss_room add column if not exists atk_at timestamptz;
-alter table admin_town.boss_room add column if not exists atk_targets jsonb not null default '[]'::jsonb;
-alter table admin_town.boss_participants add column if not exists last_atk_seq bigint not null default 0;
-
-grant select (atk_seq, atk_at, atk_targets) on admin_town.boss_room to anon, authenticated;
-grant select (last_atk_seq) on admin_town.boss_participants to anon, authenticated;
-
--- ---------- 2. tick: 확정 피해 제거 → 예고 장판 예약만 ----------
-create or replace function admin_town.pt_boss_tick(p_lock boolean default true)
-returns void language plpgsql security definer set search_path = admin_town as $$
-declare r admin_town.boss_room; d record; tgt record; alives int; n int; tl jsonb;
-begin
-  if p_lock then
-    select * into r from boss_room where id = 1 for update;
-  else
-    select * into r from boss_room where id = 1;
-  end if;
-  if not found then return; end if;
-
-  -- 쓰러진 사람 7초 뒤 50% 체력으로 일어남
-  update boss_participants
-    set hp = greatest(1, round(max_hp * 0.5)::int), down_until = null
-    where down_until is not null and down_until <= now();
-
-  if r.status = 'dead' then
-    if r.respawn_at is not null and r.respawn_at <= now() then
-      select * into d from pt_boss_def(r.boss_idx);
-      update boss_room set status = 'active', hp = d.boss_hp, max_hp = d.boss_hp,
-        next_hit_at = now() + interval '4 seconds', last_hit = '{}'::jsonb,
-        atk_at = null, atk_targets = '[]'::jsonb, respawn_at = null, updated_at = now()
-        where id = 1;
-      update boss_participants set hp = max_hp, damage = 0, down_until = null, last_atk_seq = 0
-        where true;
-    end if;
-    return;
-  end if;
-
-  -- 보스 반격: 4.5~5.5초마다 장판을 1.2초 예고한 뒤 폭발.
-  --   · 대상은 지금 살아있는 참여자 중 1명(2명 이상이면 55% 확률로 2명)
-  --   · 실제 피해는 폭발 순간 클라이언트 위치 판정 후 pt_boss_take_hit 으로만 들어온다
-  if now() >= r.next_hit_at then
-    select count(*) into alives from boss_participants where down_until is null;
-    if alives = 0 then
-      update boss_room set next_hit_at = now() + interval '2 seconds',
-        atk_at = null, atk_targets = '[]'::jsonb, updated_at = now()
-        where id = 1;
-      return;
-    end if;
-
-    n := case when alives >= 2 and random() < 0.55 then 2 else 1 end;
-    tl := '[]'::jsonb;
-    for tgt in select player_id, nick from boss_participants
-                 where down_until is null order by random() limit n loop
-      tl := tl || jsonb_build_array(jsonb_build_object('id', tgt.player_id, 'nick', tgt.nick));
-    end loop;
-
-    update boss_room set
-      atk_seq     = r.atk_seq + 1,
-      atk_at      = now() + interval '1.2 seconds',
-      atk_targets = tl,
-      last_hit    = '{}'::jsonb,
-      next_hit_at = now() + interval '1.2 seconds' + ((3.3 + random()) * interval '1 second'),
-      updated_at  = now()
-      where id = 1;
-  end if;
-end $$;
-
--- ---------- 3. 폭발 순간 피격 RPC (장판 안에 있던 클라이언트만 호출) ----------
---   p_seq 는 화면에 보이던 예고 순번(atk_seq). 서버가 대상·순번·시간을 검증한다.
-create or replace function admin_town.pt_boss_take_hit(p_id uuid, p_pin text, p_seq bigint)
-returns jsonb language plpgsql security definer set search_path = admin_town as $$
-declare p admin_town.players; r admin_town.boss_room; dp admin_town.boss_participants;
-  dmg int; cut int; at timestamptz; hp_after int; downed boolean; mx int;
-begin
-  p := pt_auth(p_id, p_pin);
-  select * into r from boss_room where id = 1 for update;
-  select * into dp from boss_participants where player_id = p_id;
-  if not found then raise exception 'NOT_JOINED'; end if;
-  if r.status <> 'active' then raise exception 'BOSS_DEAD'; end if;
-  if p_seq is null or p_seq <> r.atk_seq then raise exception 'STALE_ATTACK'; end if;
-  if r.atk_at is null or now() > r.atk_at + interval '3 seconds' then raise exception 'STALE_ATTACK'; end if;
-  if dp.last_atk_seq >= p_seq then raise exception 'ALREADY_HIT'; end if;
-  if dp.down_until is not null and dp.down_until > now() then raise exception 'DOWNED'; end if;
-  if not exists (
-      select 1 from jsonb_array_elements(r.atk_targets) e
-       where (e->>'id')::uuid = p_id) then
-    raise exception 'NOT_TARGET';
-  end if;
-
-  -- 보스 단계별 피해(16~24 / 24~34 / 32~44 / 42~58) − 방어구 강화 1당 1
-  dmg := (array[16,24,32,42])[least(greatest(r.boss_idx,0),3) + 1]
-       + floor(random() * ((array[8,10,12,16])[least(greatest(r.boss_idx,0),3) + 1] + 1))::int;
-  select coalesce(armor_lv, 0) into cut from players where id = p_id;
-  dmg := greatest(1, dmg - coalesce(cut, 0));
-
-  update boss_participants
-    set hp = greatest(0, hp - dmg),
-        down_until = case when hp - dmg <= 0 then now() + interval '7 seconds' else down_until end,
-        last_atk_seq = p_seq,
-        last_seen = now()
-    where player_id = p_id
-    returning hp, max_hp, (down_until is not null and down_until > now()) into hp_after, mx, downed;
-
-  at := now();
-  update boss_room set
-      last_hit = jsonb_build_object('id', p_id, 'nick', dp.nick, 'dmg', dmg, 'at', at, 'seq', p_seq),
-      updated_at = now()
-    where id = 1;
-
-  return jsonb_build_object('ok', true, 'srv', now(), 'dmg', dmg, 'hp', hp_after,
-    'max_hp', mx, 'down', downed, 'at', at, 'seq', p_seq);
-end $$;
-
--- ---------- 4. 예고 장판 폴링 RPC (보스방에 있는 동안 1초 간격) ----------
-create or replace function admin_town.pt_boss_atk(p_id uuid, p_pin text)
-returns jsonb language plpgsql security definer set search_path = admin_town as $$
-declare p admin_town.players; r admin_town.boss_room; d record; me jsonb;
-begin
-  p := pt_auth(p_id, p_pin);
-  perform pt_boss_prune();
-  perform pt_boss_tick(true);
-  select * into r from boss_room where id = 1;
-  select * into d from pt_boss_def(r.boss_idx);
-  select jsonb_build_object('hp', hp, 'max_hp', max_hp,
-      'down', (down_until is not null and down_until > now()))
-    into me from boss_participants where player_id = p_id;
-  return jsonb_build_object('ok', true, 'srv', now(),
-    'status', r.status,
-    'attack', case when r.status = 'active' and r.atk_at is not null
-                   then jsonb_build_object('seq', r.atk_seq, 'at', r.atk_at,
-                         'targets', r.atk_targets, 'r', 68) end,
-    'next_hit_at', r.next_hit_at,
-    'last_hit', r.last_hit,
-    'boss', jsonb_build_object('idx', r.boss_idx, 'id', d.boss_id, 'name', d.boss_name,
-      'lv', d.boss_lv, 'hp', r.hp, 'max_hp', r.max_hp),
-    'me', me);
-end $$;
-
--- ---------- 5. state 에도 예고 정보 포함 (입장·새로고침·비트) ----------
-create or replace function admin_town.pt_boss_state(p_id uuid, p_pin text)
-returns jsonb
-language plpgsql security definer set search_path = admin_town as $$
-declare p admin_town.players; r admin_town.boss_room; d record; j jsonb; me jsonb; rw jsonb; cnt int;
-begin
-  p := pt_auth(p_id, p_pin);
-  perform pt_boss_prune();
-  perform pt_boss_tick(true);
-  select * into r from boss_room where id = 1;
-  select * into d from pt_boss_def(r.boss_idx);
-  select coalesce(jsonb_agg(jsonb_build_object(
-      'id', player_id, 'nick', nick, 'avatar', avatar, 'job', job,
-      'hp', hp, 'max_hp', max_hp, 'damage', damage,
-      'down', (down_until is not null and down_until > now())
-    ) order by want_dmg desc), '[]'::jsonb)
-    into j from (select *, damage as want_dmg from boss_participants) s;
-  select count(*) into cnt from boss_participants;
-  select jsonb_build_object('hp', hp, 'max_hp', max_hp, 'job', job, 'joined', true,
-      'heal_ready_at', heal_ready_at, 'down', (down_until is not null and down_until > now()))
-    into me from boss_participants where player_id = p_id;
-  select jsonb_build_object('gold', gold, 'item', item_id)
-    into rw from boss_rewards where kill_no = r.kills and player_id = p_id;
-  return jsonb_build_object('ok', true, 'srv', now(),
-    'boss', jsonb_build_object('idx', r.boss_idx, 'id', d.boss_id, 'name', d.boss_name,
-      'lv', d.boss_lv, 'hp', r.hp, 'max_hp', r.max_hp, 'status', r.status, 'kills', r.kills,
-      'respawn_at', r.respawn_at, 'next_hit_at', r.next_hit_at, 'last_hit', r.last_hit,
-      'atk_seq', r.atk_seq, 'atk_at', r.atk_at, 'atk_targets', r.atk_targets),
-    'count', cnt, 'players', j, 'me', me, 'reward', rw);
-end $$;
-
-grant execute on function admin_town.pt_boss_take_hit(uuid, text, bigint) to anon, authenticated;
-grant execute on function admin_town.pt_boss_atk(uuid, text) to anon, authenticated;
 
