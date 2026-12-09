@@ -3673,15 +3673,13 @@ function openDungeonSelect(){
     '<div class="tiergrid">';
   DUNGEONS.forEach(function(d){
     var mine = (S.tier === d.tier);
-    var mons = dungeonMonList(d);
-    var ems = mons.map(function(x){ return x.em; }).join(' ');
     h += '<button class="tierrow t' + d.tier + (mine ? ' mine' : '') + '" data-tier="' + d.tier + '">' +
       '<span class="em">' + d.em + '</span>' +
       '<span class="info"><span class="nm">' + d.name + ' <span class="tiny">' + d.lv + '</span></span>' +
       '<span class="sub">' + d.desc + '</span>' +
       '<span class="tags"><span class="tg" style="color:' + d.col + ';background:#fff;border-color:' + d.col + '">' + d.mult + '</span>' +
       '<span class="tg" style="color:#8A6D3B;background:#FFF6E5;border-color:#EBD6A8">' + d.drops + '</span></span></span>' +
-      '<span class="go">' + ems + '<br>' + (mine ? '지금' : '입장') + ' ▶</span></button>';
+      '<span class="go">' + (mine ? '지금' : '입장') + '<br>▶</span></button>';
   });
   h += '</div>' +
     '<div class="card soft mt10"><div class="tiny">💡 내 레벨 Lv.' + lv + ' · 보스 포탈(👑)은 어느 단계든 같은 4종 보스 선택으로 이어져요</div></div>' +
