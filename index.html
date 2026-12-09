@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#FFF8F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>친구할까 — 말랑 픽셀 타운</title>
-<meta name="description" content="말랑 픽셀 타운에서 친구 만들고, 농사짓고, 같이 사냥하는 2D 온라인 마을. 이메일 없이 닉네임과 4자리 PIN으로 3초 만에 입장!">
+<meta name="description" content="말랑 픽셀 타운에서 친구·연인 만들고, 농사짓고, 같이 사냥하는 2D 온라인 마을. 호감도·고백·커플과 오늘의 인연까지. 이메일 없이 닉네임과 4자리 PIN으로 3초 만에 입장!">
 <meta property="og:title" content="친구할까 — 말랑 픽셀 타운">
-<meta property="og:description" content="방향키로 걸어다니며 친구 만나고 농사짓고 몬스터를 잡는 힐링 소셜 RPG">
+<meta property="og:description" content="말랑 픽셀 타운에서 친구·연인 만들고 농사짓고 같이 사냥해요. 하트로 마음을 전하고 오늘의 인연을 만나 보세요">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -394,7 +394,7 @@ h2.sec:first-child{margin-top:2px}
 /* ===== 친구할까 — 2D 탑다운 게임 화면 ===== */
 body{overflow:hidden}
 .gameapp{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;
-  background:#B9E3C9;overflow:hidden}
+  background:#A9D9BC;overflow:hidden}
 
 /* top HUD */
 .hud{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:5px;padding:0 8px;
@@ -407,7 +407,7 @@ body{overflow:hidden}
 .icobtn:active{transform:translateY(2px);box-shadow:none}
 
 /* world */
-.world{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#AEDFC0;touch-action:none}
+.world{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#A9D9BC;touch-action:none}
 .world canvas{display:block;width:100%;height:100%}
 .mapname{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);
   border:1.5px solid #fff;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700;color:#7A625D;
@@ -419,7 +419,7 @@ body{overflow:hidden}
   animation:lg .25s ease}
 .chatlog>div b{color:#C4567B}
 @keyframes lg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hint{position:absolute;left:50%;top:40px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
+.hint{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
   font-size:11.5px;font-weight:700;padding:6px 14px;border-radius:999px;z-index:4;pointer-events:none;
   animation:hintp 1.6s ease infinite;white-space:nowrap}
 @keyframes hintp{0%,100%{opacity:.85}50%{opacity:1}}
@@ -497,6 +497,50 @@ body{overflow:hidden}
   text-shadow:0 3px 0 #E2768F,0 0 18px rgba(255,255,255,.9);transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}
 .killbanner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
+/* ===== 초보 미션 바 ===== */
+.missionbar{position:absolute;left:8px;right:8px;top:30px;z-index:4;display:none;align-items:center;gap:6px;
+  height:27px;padding:0 8px 0 4px;border-radius:999px;background:rgba(255,251,247,.95);
+  border:1.5px solid #fff;box-shadow:0 2px 9px rgba(150,120,110,.2);pointer-events:none;
+  transition:opacity .4s,transform .4s}
+.missionbar.on{display:flex}
+.missionbar.done{background:linear-gradient(90deg,#E9FBF2,#FFF6DC)}
+.missionbar.hide{opacity:0;transform:translateY(-6px)}
+.missionbar .mchip{flex:0 0 auto;font-family:'Jua',sans-serif;font-size:10.5px;color:#fff;line-height:1;
+  background:linear-gradient(180deg,#FFB3C9,#F08FB0);border-radius:999px;padding:4px 8px 5px;box-shadow:0 1px 0 #E07D9D}
+.missionbar .mtxt{flex:1;min-width:0;font-size:11px;font-weight:700;color:#7A625D;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.missionbar .mtxt b{color:#C4567B}
+.missionbar .mtxt .ok{color:#2F8F6B}
+.missionbar .mdots{display:flex;gap:3px;flex:0 0 auto}
+.missionbar .mdots i{width:7px;height:7px;border-radius:50%;background:#EFE0E6;display:block}
+.missionbar .mdots i.on{background:#8FD9BC}
+.missionbar .mdots i.now{background:#FFB3C9;box-shadow:0 0 0 2px rgba(255,179,201,.4)}
+
+/* ===== 호감도 · 커플 · 오늘의 인연 ===== */
+.affbox{margin-top:10px;background:linear-gradient(180deg,#FFF8FB,#FFF2F7);border:2px solid #FFE0EA;
+  border-radius:16px;padding:9px 10px 10px}
+.affrow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#7A625D}
+.affrow .lv{font-family:'Jua',sans-serif;font-size:11.5px;color:#fff;line-height:1;
+  background:linear-gradient(180deg,#FFB3C9,#F290B4);border-radius:999px;padding:2px 8px 3px;box-shadow:0 1px 0 #E07D9D}
+.affrow .num{margin-left:auto;font-size:10.5px;color:var(--ink2);font-weight:700}
+.affbar{height:9px;border-radius:999px;background:#FBE6EE;overflow:hidden;margin-top:7px;border:2px solid #fff}
+.affbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFC6D8,#FF8FB0);transition:width .35s}
+.affnote{font-size:10.5px;color:var(--ink2);margin-top:5px;line-height:1.5;text-align:center}
+.heartbtn{background:linear-gradient(180deg,#FFD7E5,#FFB3CC);box-shadow:0 3px 0 #F08FB0}
+.couplechip{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#B8446A;
+  background:linear-gradient(180deg,#FFE7F0,#FFD5E4);border-radius:999px;padding:1px 7px 2px;border:1.5px solid #fff}
+.destiny{background:linear-gradient(135deg,#FFF0F6,#F1EAFF 55%,#EAF7FF);border:2px solid #FFDCE8;
+  border-radius:18px;padding:11px;box-shadow:0 3px 0 #F5DFE8;margin-bottom:10px}
+.destiny .dh{display:flex;align-items:center;gap:5px;font-family:'Jua',sans-serif;font-size:13px;color:#C4567B;margin-bottom:8px}
+.destiny .dbody{display:flex;align-items:center;gap:10px}
+.destiny .dface{width:50px;height:50px;border-radius:16px;background:#fff;border:2px solid #fff;
+  box-shadow:0 3px 0 #F0DCE6;display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto}
+.destiny .dname{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.destiny .dsub{font-size:10.5px;color:#8B7270;line-height:1.5;margin-top:2px}
+.confesscard{background:linear-gradient(135deg,#FFF0F6,#FFE8F2);border:2px solid #FFC9DD;border-radius:18px;
+  padding:10px 11px;box-shadow:0 3px 0 #F3D6E2;margin-bottom:9px}
+.confesscard .ct{font-size:12.5px;font-weight:700;line-height:1.5;color:#9C4368}
+
 /* join overlay */
 .joinview{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:center;gap:10px;
   padding:16px 14px 20px;overflow-y:auto;background:
@@ -527,6 +571,11 @@ body{overflow:hidden}
   <div class="world" id="world">
     <canvas id="cv"></canvas>
     <div class="mapname" id="mapName">마을 광장</div>
+    <div class="missionbar" id="missionBar">
+      <span class="mchip">초보 미션</span>
+      <span class="mtxt" id="missionTxt"></span>
+      <span class="mdots" id="missionDots"><i></i><i></i><i></i></span>
+    </div>
     <div class="hint" id="hint" style="display:none">A 버튼을 눌러요</div>
     <div class="bosshud" id="bossHud" style="display:none">
       <div class="brow"><span class="bname" id="bossName">왕 젤리 슬라임</span><span class="bcount" id="bossCount">0/4명</span></div>
@@ -562,7 +611,8 @@ body{overflow:hidden}
     <div class="joincard">
       <div style="text-align:center;margin-bottom:2px">
         <div style="font-family:Jua,sans-serif;font-size:30px;color:#E2768F;text-shadow:0 3px 0 #fff;line-height:1.1">친구할까</div>
-        <div class="tiny mt6">말랑 픽셀 타운에서 친구 만들고 농사짓고 같이 사냥해요</div>
+        <div class="tiny mt6">말랑 픽셀 타운에서 친구·연인 만들고 농사짓고 같이 사냥해요</div>
+        <div class="tiny" style="margin-top:3px;color:#C4567B;font-weight:700">💘 매일 ‘오늘의 인연’이 찾아와요 · 하트로 마음을 전해 보세요</div>
       </div>
       <div class="subtabs" id="joinMode" style="margin:2px 0 2px">
         <button class="on" data-jmode="new">🌱 새로 시작</button>
@@ -684,7 +734,13 @@ var ERR = {
   DOWNED:'쓰러져서 공격할 수 없어요', NOT_HEALER:'힐러만 쓸 수 있어요',
   HEAL_COOLDOWN:'힐 쿨다운 중이에요', BAD_JOB:'알 수 없는 직업이에요',
   MAX_LEVEL:'이미 +5 MAX예요 ✨', NOT_ENOUGH_ITEM:'재료가 부족해요', BAD_SLOT:'알 수 없는 장비예요',
-  NICK_TAKEN:'이미 사용 중인 아이디예요!', BAD_MODE:'입장 방식을 다시 선택해 주세요'
+  NICK_TAKEN:'이미 사용 중인 아이디예요!', BAD_MODE:'입장 방식을 다시 선택해 주세요',
+  BAD_STEP:'미션 단계를 다시 확인해 주세요', SELF_HEART:'나에게는 보낼 수 없어요',
+  HEARTS_FULL:'오늘 보낼 수 있는 하트를 다 보냈어요 💗 내일 또 만나요',
+  NOT_ENOUGH_AFFINITY:'호감도가 25는 되어야 고백할 수 있어요 💗',
+  ALREADY_CONFESSED:'이미 고백을 보냈어요 · 답을 기다리는 중이에요',
+  ALREADY_COUPLE:'이미 커플이에요 💞', ALREADY_COUPLED:'이미 다른 인연이 있어요 💞',
+  TARGET_COUPLED:'상대에게 이미 인연이 있어요', NO_REQUEST:'이미 처리된 고백이에요', SELF:'나에게는 할 수 없어요'
 };
 
 var S = {
@@ -695,6 +751,7 @@ var S = {
   dm:{other:null, nick:null, avatar:null, msgs:[], timer:null},
   joinAv:'🐰', joinJob:'warrior', joinMode:'new', target:null, party:null, cd:{},
   hp:100, maxHp:100, shots:[], swings:[], heals:[], healAt:0, hurtAt:0,
+  npcs:[], mission:0, missionDoneAt:0, social:null, couples:{}, socialAt:0,
   boss:null, bossChan:null, beatTimer:null, lastHitAt:'', lastBossStatus:'', lastRewardKill:0, lastBossKill:0, bossAtkAt:0
 };
 var LS = { uid:'chingu.uid.v1', pin:'chingu.pin.v1' };
@@ -797,6 +854,53 @@ function solidAt(key, tx, ty){
   return !!g[ty][tx];
 }
 Object.keys(MAPS).forEach(buildSolid);
+
+/* ---------- AI 주민 NPC (광장을 걷는 마을 사람들) ---------- */
+var NPC_DEFS = [
+  { id:'npc_bunny', name:'토끼 수호자', em:'🐰', tag:'마을 경비',
+    look:{ hair:'#F1E3DC', shirt:'#A8DCC0', skin:'#FFE1C9', av:'🐰', job:'warrior' },
+    home:{ x:3.4, y:7.2 },
+    lines:{ hi:['광장에 온 걸 환영해요! 🐰', '오늘도 마을은 평화롭답니다', '낯선 얼굴이네요, 반가워요!'],
+            tip:['던전은 광장 아래쪽 보라색 포털로 가요', '몬스터를 잡으면 골드와 경험치를 받아요', '농장은 왼쪽 초록 포털이에요'],
+            love:['이 마을에선 누구든 금방 친구가 돼요 💗', '마음에 드는 주민에게 하트를 보내 보세요'] } },
+  { id:'npc_farmer', name:'딸기 농부', em:'🍓', tag:'농장 주인',
+    look:{ hair:'#7A5548', shirt:'#FFB3C7', skin:'#FFE1C9', av:'🍓', job:'archer' },
+    home:{ x:2.2, y:9.4 },
+    lines:{ hi:['어서 와요, 햇살이 좋죠? 🍓', '딸기 심었어요? 금방 자라요!'],
+            tip:['씨앗은 8골드부터, 15초면 수확할 수 있어요', '밭 6칸을 다 채우면 골드가 쌓여요'],
+            love:['같이 농사지으면 더 즐거워요 🌱', '수확한 딸기로 마음을 전해 보는 건 어때요?'] } },
+  { id:'npc_mage', name:'수줍은 마법사', em:'🐱', tag:'별빛 연구',
+    look:{ hair:'#C9B6F5', shirt:'#C9B6F5', skin:'#FFE1C9', av:'🐱', job:'mage' },
+    home:{ x:10.1, y:9.4 },
+    lines:{ hi:['…안녕하세요. 반가워요 🔮', '마법책 읽다가 당신을 봤어요'],
+            tip:['장비를 +5까지 강화하면 공격력이 20 올라가요', '가방 탭에서 장비와 강화를 볼 수 있어요'],
+            love:['별빛이 당신 쪽으로 기울었어요… ✨', '고백은 호감도 25부터 할 수 있어요'] } },
+  { id:'npc_cupid', name:'사랑의 큐피드', em:'💘', tag:'인연 담당',
+    look:{ hair:'#E7B7C8', shirt:'#FFD98A', skin:'#FFE1C9', av:'🐼', job:'healer' },
+    home:{ x:8.8, y:13.4 },
+    lines:{ hi:['당신의 인연을 찾아 왔어요 💘', '오늘의 인연을 확인해 보세요!'],
+            tip:['친구 메뉴 위쪽에 오늘의 인연이 있어요', '하트는 하루 1번 무료, 그 뒤엔 5골드예요'],
+            love:['마음을 전하면 별빛이 반짝여요 💗', '고백이 수락되면 이름 옆에 💞가 붙어요'] } }
+];
+function spawnNpcs(key){
+  S.npcs = [];
+  if(key !== 'town') return;
+  NPC_DEFS.forEach(function(d){
+    S.npcs.push({
+      id:d.id, name:d.name, em:d.em, tag:d.tag, look:d.look, lines:d.lines,
+      hx:(d.home.x + 0.5)*TILE, hy:(d.home.y + 0.5)*TILE,
+      x:(d.home.x + 0.5)*TILE, y:(d.home.y + 0.5)*TILE,
+      tx:(d.home.x + 0.5)*TILE, ty:(d.home.y + 0.5)*TILE,
+      dir:'down', moving:false, step:0, timer:1 + Math.random()*3,
+      bubble:'', bubbleUntil:0, nextSay: 3 + Math.random()*6, talk:0
+    });
+  });
+}
+function npcSay(n, kind, force){
+  var pool = n.lines[kind] || n.lines.hi || [];
+  if(!pool.length) return '';
+  return force ? pool[n.talk % pool.length] : pick(pool);
+}
 
 /* ---------- look / sprites ---------- */
 var HAIRS = ['#7A5548','#C98A5E','#4A3B36','#E0B77A','#B26A8A','#6D7FB5'];
@@ -1573,6 +1677,85 @@ function drawBubble(c, x, y, text, w){
   c.fillStyle = '#5F4B47'; c.textAlign = 'left'; c.textBaseline = 'top';
   for(i2=0;i2<lines.length;i2++) c.fillText(lines[i2], bx + 6, by + 5 + i2*lh);
 }
+/* ---------- NPC 이름표 / 마을 밖 풍경 ---------- */
+function drawNpcTag(c, x, y, n){
+  var label = n.em + ' ' + n.name;
+  c.font = '9px "Gowun Dodum",sans-serif';
+  var tw = c.measureText(label).width;
+  var cw = 18, bw = tw + cw + 12, bh = 13;
+  var bx = clamp(x - bw/2, 3, (CV._w || 400) - bw - 3), by = y - 63;
+  c.fillStyle = 'rgba(255,255,255,.95)';
+  rrPath(c, bx, by, bw, bh, 6); c.fill();
+  c.strokeStyle = 'rgba(201,182,245,.85)'; c.lineWidth = 1;
+  rrPath(c, bx + .5, by + .5, bw - 1, bh - 1, 6); c.stroke();
+  c.fillStyle = '#6B5450'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(label, bx + 5, by + bh/2 + .5);
+  c.fillStyle = '#C9B6F5';
+  rrPath(c, bx + bw - cw - 4, by + 2.5, cw, 8, 4); c.fill();
+  c.fillStyle = '#5B4A8A'; c.font = 'bold 6.3px "Gowun Dodum",sans-serif';
+  c.fillText('NPC', bx + bw - cw - .5, by + 6.8);
+}
+function drawMeadowTile(c, tx, ty, px, py, stone){
+  if(stone){
+    var alt = ((tx + ty) % 2 === 0);
+    c.fillStyle = alt ? '#B6ABA4' : '#AFA49D';
+    c.fillRect(px, py, TILE, TILE);
+    c.fillStyle = 'rgba(255,255,255,.05)';
+    c.fillRect(px, py, TILE, 1); c.fillRect(px, py, 1, TILE);
+    if((tx * 5 + ty * 3) % 9 === 0){
+      c.fillStyle = 'rgba(120,108,100,.35)';
+      c.fillRect(px + 9, py + 14, 5, 3);
+    }
+    return;
+  }
+  var h = (tx * 73 + ty * 131) % 17;
+  c.fillStyle = h % 2 ? '#A5D5B8' : '#A9D9BC';
+  c.fillRect(px, py, TILE, TILE);
+  if(h < 3){
+    c.fillStyle = 'rgba(126,190,150,.45)';
+    c.fillRect(px + 9, py + 13, 4, 2); c.fillRect(px + 19, py + 23, 3, 2);
+  } else if(h === 5 || h === 11){
+    c.fillStyle = '#93C9A9';
+    c.beginPath(); c.arc(px + 14, py + 17, 6.5, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(px + 21, py + 19, 4.5, 0, 6.3); c.fill();
+  } else if((tx * 13 + ty * 7) % 13 === 0){
+    c.fillStyle = '#CBE8D7';
+    c.fillRect(px + 12, py + 11, 3, 3);
+  }
+}
+/* 마을 밖 여백을 민트 빈칸 대신 ‘울타리 밖 들판’으로 채운다 */
+function drawOutskirts(c, map, vw, vh, t){
+  var mw = map.w*TILE, mh = map.h*TILE;
+  var stone = (map.kind === 'stone');
+  c.fillStyle = stone ? '#AFA49D' : '#A9D9BC';
+  c.fillRect(0, 0, vw, vh);
+  var x0 = Math.floor(CAM.x/TILE) - 1, y0 = Math.floor(CAM.y/TILE) - 1;
+  var x1 = Math.ceil((CAM.x+vw)/TILE) + 1, y1 = Math.ceil((CAM.y+vh)/TILE) + 1;
+  for(var ty = y0; ty <= y1; ty++){
+    for(var tx = x0; tx <= x1; tx++){
+      if(tx >= 0 && ty >= 0 && tx < map.w && ty < map.h) continue;
+      drawMeadowTile(c, tx, ty, Math.round(tx*TILE - CAM.x), Math.round(ty*TILE - CAM.y), stone);
+    }
+  }
+  /* 울타리 밖 먼 나무들 (화면 밖이면 그리지 않음) */
+  if(!stone){
+    var offs = [[-52,-30],[-52,mh*0.35],[-52,mh*0.72],[-52,mh+26],
+                [mw+52,-30],[mw+52,mh*0.3],[mw+52,mh*0.7],[mw+52,mh+26],
+                [-30,mh+44],[mw*0.35,mh+46],[mw*0.7,mh+46],[-30,-40],[mw*0.4,-42],[mw*0.75,-42]];
+    offs.forEach(function(o, i){
+      var sx = o[0] - CAM.x, sy = o[1] - CAM.y;
+      if(sx < -30 || sy < -40 || sx > vw + 30 || sy > vh + 40) return;
+      drawTree(c, sx, sy, 0.8 + (i % 3) * 0.07);
+    });
+  }
+  /* 마을 경계 그림자 — 마을이 들판에 놓인 느낌 */
+  c.save();
+  c.shadowColor = stone ? 'rgba(60,50,45,.35)' : 'rgba(52,92,70,.3)';
+  c.shadowBlur = 14;
+  c.fillStyle = 'rgba(0,0,0,.01)';
+  c.fillRect(CAM.x, CAM.y, mw, mh);
+  c.restore();
+}
 function renderWorld(t){
   var c = CVX; if(!c) return;
   var vw = CV._w, vh = CV._h;
@@ -1593,8 +1776,7 @@ function renderWorld(t){
       c.beginPath(); c.arc(sx, sy, 0.9 + (si % 3) * 0.7, 0, 6.3); c.fill();
     }
   } else {
-    c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : '#AEDFC0';
-    c.fillRect(0,0,vw,vh);
+    drawOutskirts(c, map, vw, vh, t);
   }
 
   var x0 = Math.floor(CAM.x/TILE), y0 = Math.floor(CAM.y/TILE);
@@ -1644,6 +1826,20 @@ function renderWorld(t){
     if(m.screenX < -60 || m.screenY < -80 || m.screenX > vw+60 || m.screenY > vh+80) return;
     drawMonster(c, m, t);
   });
+  /* AI 주민 NPC */
+  if(S.map === 'town'){
+    (S.npcs || []).forEach(function(n){
+      var nx = n.x - CAM.x, ny = n.y - CAM.y;
+      if(nx < -60 || ny < -80 || nx > vw + 60 || ny > vh + 80) return;
+      drawChar(c, nx, ny, n.dir, Math.floor(n.step), n.look, n.moving);
+      if(n.id === (S.talkNpc || '')){
+        c.fillStyle = 'rgba(255,143,176,.9)';
+        c.beginPath(); c.ellipse(nx, ny + 1, 13, 6, 0, 0, 6.3); c.fill();
+      }
+      drawNpcTag(c, nx, ny, n);
+      if(n.bubble && n.bubbleUntil > Date.now()) drawBubble(c, nx, ny - 20, n.bubble, vw);
+    });
+  }
   /* target ring */
   if(S.target && S.target.kind === 'boss' && S.map === 'boss' && S.boss && S.boss.boss.status !== 'dead'){
     var bpp = bossPos(), bx2 = bpp.x - CAM.x, by2 = bpp.y - CAM.y;
@@ -1681,7 +1877,7 @@ function renderWorld(t){
     var lk = lookFor(o);
     if(o.nick){
       var jem = (JOBS[o.job] || {}).em || '';
-      var label = (jem ? jem + ' ' : '') + o.nick;
+      var label = (S.couples[o.id] ? '💞 ' : '') + (jem ? jem + ' ' : '') + o.nick;
       c.font = '9px "Gowun Dodum",sans-serif';
       var tw = c.measureText(label).width;
       c.fillStyle = 'rgba(255,255,255,.92)';
@@ -1743,15 +1939,15 @@ function downSelf(){
   toast('💫 정신을 차렸어요… 잠시 쉬었어요', 'bad');
   updateHpHud();
 }
-function blockedAt(x, y){
-  var map = MAPS[S.map];
+function solidPx(key, x, y){
   var pts = [[x-8, y-2],[x+8, y-2],[x-8, y+5],[x+8, y+5]];
   for(var i=0;i<pts.length;i++){
     var tx = Math.floor(pts[i][0]/TILE), ty = Math.floor(pts[i][1]/TILE);
-    if(solidAt(S.map, tx, ty)) return true;
+    if(solidAt(key, tx, ty)) return true;
   }
   return false;
 }
+function blockedAt(x, y){ return solidPx(S.map, x, y); }
 function updateWorld(dt){
   var dx = 0, dy = 0;
   if(KS.left) dx -= 1;
@@ -1780,6 +1976,35 @@ function updateWorld(dt){
     var ddx = m.tx - m.x, ddy = m.ty - m.y, d = Math.hypot(ddx, ddy) || 1;
     if(d > 4 && !(m.hurt > 0)){ m.x += ddx/d * 16 * dt; m.y += ddy/d * 16 * dt; }
     if(m.hurt > 0) m.hurt -= dt;
+  }
+  /* AI 주민 NPC: 광장을 걷고 가끔 말을 건다 */
+  if(S.map === 'town' && S.npcs.length){
+    var tn = Date.now();
+    for(var ni=0; ni<S.npcs.length; ni++){
+      var n = S.npcs[ni];
+      n.timer -= dt;
+      if(n.timer <= 0){
+        n.timer = 2.6 + Math.random()*4;
+        n.tx = n.hx + (Math.random()-0.5)*88;
+        n.ty = n.hy + (Math.random()-0.5)*72;
+      }
+      var ndx = n.tx - n.x, ndy = n.ty - n.y, nd = Math.hypot(ndx, ndy) || 1;
+      if(nd > 5){
+        var nxx = n.x + ndx/nd*15*dt, nyy = n.y + ndy/nd*15*dt, moved2 = false;
+        if(!solidPx('town', nxx, n.y)){ n.x = nxx; moved2 = true; }
+        if(!solidPx('town', n.x, nyy)){ n.y = nyy; moved2 = true; }
+        if(moved2){
+          n.dir = Math.abs(ndx) > Math.abs(ndy) ? (ndx < 0 ? 'left' : 'right') : (ndy < 0 ? 'up' : 'down');
+          n.moving = true; n.step += dt*7;
+        } else { n.timer = 0.5; n.moving = false; }
+      } else n.moving = false;
+      n.nextSay -= dt;
+      if(n.nextSay <= 0 && !(n.bubbleUntil > tn)){
+        n.nextSay = 7 + Math.random()*8;
+        n.bubble = npcSay(n, pick(['hi','hi','tip','love']));
+        n.bubbleUntil = tn + 4200;
+      }
+    }
   }
   /* 발사체 */
   updateShots(dt);
@@ -1872,6 +2097,15 @@ function nearestPlot(){
   });
   return best;
 }
+function nearestNpc(){
+  if(S.map !== 'town') return null;
+  var best = null, bd = 58;
+  (S.npcs || []).forEach(function(n){
+    var d = Math.hypot(n.x - S.px, n.y - S.py);
+    if(d < bd){ bd = d; best = n; }
+  });
+  return best;
+}
 function nearestPlayer(){
   var best = null, bd = 56;
   Object.keys(S.others).forEach(function(id){
@@ -1905,8 +2139,17 @@ function updateTarget(){
     }
     return;
   }
-  var o = nearestPlayer();
-  if(o){ S.target = { kind:'player', o:o }; setHint('프로필 · ' + (o.nick || '주민')); return; }
+  var o = nearestPlayer(), np = nearestNpc();
+  if(o && o.map === S.map){
+    var dop = Math.hypot(o.x - S.px, o.y - S.py);
+    var dnp = np ? Math.hypot(np.x - S.px, np.y - S.py) : 999;
+    if(dnp < dop){
+      S.talkNpc = np.id; S.target = { kind:'npc', n:np }; setHint('인사 · ' + np.name); return;
+    }
+    S.talkNpc = ''; S.target = { kind:'player', o:o }; setHint('프로필 · ' + (o.nick || '주민')); return;
+  }
+  if(np){ S.talkNpc = np.id; S.target = { kind:'npc', n:np }; setHint('인사 · ' + np.name); return; }
+  S.talkNpc = '';
   S.target = null;
   setHint('');
 }
@@ -1928,7 +2171,8 @@ function doAction(){
   if(t.kind === 'boss'){ attackBoss(); return; }
   if(t.kind === 'monster'){ attackMonster(t.m); return; }
   if(t.kind === 'plot'){ tapPlot(t.i); return; }
-  if(t.kind === 'player'){ openProfile(t.o.id); return; }
+  if(t.kind === 'npc'){ openNpcTalk(t.n); return; }
+  if(t.kind === 'player'){ missionStep(3); openProfile(t.o.id); return; }
 }
 
 /* ============================================================
@@ -1981,9 +2225,11 @@ function enterMap(key){
   S.dir = 'down'; S.moving = false;
   var nm = $('mapName'); if(nm){ nm.textContent = m.name; nm.style.display = (key === 'boss' ? 'none' : ''); }
   S.bubbles = {};
-  S.shots = []; S.swings = [];
+  S.shots = []; S.swings = []; S.target = null; S.talkNpc = '';
   spawnMonsters(key);
-  if(key === 'farm') loadFarm();
+  spawnNpcs(key);
+  if(key === 'farm'){ loadFarm(); missionStep(1); }
+  missionRender();
   joinChannel(key);
 }
 function joinChannel(key){
@@ -2079,6 +2325,7 @@ async function doPlant(idx, cropId){
     closeSheet();
     var c = cropById(cropId);
     toast('🌱 ' + (c ? c.name : '씨앗') + '을 심었어요!', 'ok');
+    missionStep(1);
   }catch(e){ toast(errText(e), 'bad'); }
 }
 function tapPlot(i){
@@ -2274,6 +2521,7 @@ async function awardKill(m){
   try{
     var r = await rpc('pt_hunt', py({ p_monster: m.id }));
     applyMe({ gold:r.gold, level:r.level, exp:r.exp });
+    missionStep(2);
     toast('💛 ' + m.name + ' 처치! 🪙 +' + r.gold_gain, 'ok');
     var drops = r.drops || [];
     drops.forEach(function(id, i){
@@ -2499,6 +2747,7 @@ async function openProfile(id){
     '<div style="font-family:Jua,sans-serif;font-size:19px">' + esc(p.nickname) + '</div>' +
     (pj ? '<span class="badge">' + pj.em + ' ' + pj.name + '</span> ' : '') +
     (p.title ? '<span class="badge pink">' + esc(p.title) + '</span>' : '') +
+    (partnerOf(p.id) ? '<span class="couplechip">💞 커플 · ' + esc(partnerOf(p.id).nickname) + '</span>' : '') +
     '<div class="tiny">Lv.' + (p.level || 1) + ' · ' + esc(p.bio || '한마디가 아직 없어요') + '</div>' +
     (function(){
       var e = equipOf(p.job), wlv = p.weapon_lv || 0, alv = p.armor_lv || 0;
@@ -2509,15 +2758,20 @@ async function openProfile(id){
     h += '<button class="btn pink wide mt10" id="profEnh">⚒️ 장비 / 강화 열기</button>';
     h += '<button class="btn ghost wide mt8" id="sheetClose">닫기</button>';
   } else {
-    h += '<div class="row gap8">' +
+    h += affBoxHtml(p.id);
+    h += '<div class="row gap8 mt8">' +
+      '<button class="btn heartbtn" style="flex:1;font-size:12.5px" id="heartBtn" data-heart="' + p.id + '">' + heartBtnLabel(p.id) + '</button>' +
+      '<button class="btn lav" style="flex:1;font-size:12.5px" id="confessBtn" data-confess="' + p.id + '">💌 고백하기</button></div>' +
+      '<div class="row gap8 mt8">' +
       '<button class="btn pink" style="flex:1" data-gift="' + p.id + '">🎁 골드 선물</button>' +
       '<button class="btn mint" style="flex:1" data-dm="' + p.id + '">💌 1:1 대화</button></div>' +
-      '<div class="row gap8 mt10">' +
+      '<div class="row gap8 mt8">' +
       '<button class="btn lav" style="flex:1" data-friend="' + p.id + '">🤝 친구 신청</button>' +
       '<button class="btn ghost" id="sheetClose">닫기</button></div>';
   }
   openSheet(h);
   bindActions();
+  paintAff(p.id);
   var pe = $('profEnh');
   if(pe) pe.onclick = function(){ openBag('eq'); };
 }
@@ -2530,6 +2784,15 @@ function bindActions(){
   });
   document.querySelectorAll('[data-friend]').forEach(function(b){
     b.onclick = function(){ askFriend(b.getAttribute('data-friend')); };
+  });
+  document.querySelectorAll('[data-heart]').forEach(function(b){
+    b.onclick = function(){ sendHeart(b.getAttribute('data-heart')); };
+  });
+  document.querySelectorAll('[data-confess]').forEach(function(b){
+    b.onclick = function(){ doConfess(b.getAttribute('data-confess')); };
+  });
+  document.querySelectorAll('[data-destiny]').forEach(function(b){
+    b.onclick = function(){ openProfile(b.getAttribute('data-destiny')); };
   });
 }
 function openGift(id){
@@ -2597,7 +2860,30 @@ async function loadFriends(){
   });
 }
 function openFriends(){
-  var h = '';
+  var h = destinyHtml();
+  var partner = S.social && S.social.partner;
+  if(partner){
+    h += '<div class="card soft" style="margin-bottom:9px;display:flex;gap:9px;align-items:center;background:linear-gradient(135deg,#FFF1F7,#F1EAFF)">' +
+      '<div class="face" style="width:40px;height:40px;border-radius:13px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px">' + esc(partner.avatar || '🐰') + '</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">💞 나의 인연 · ' + esc(partner.nickname) + '</div>' +
+      '<div class="tiny">고백이 수락되어 커플이 되었어요</div></div>' +
+      '<button class="btn xs mint" data-dm="' + partner.id + '">💌</button></div>';
+  }
+  var asking = (S.social && S.social.asking) || [];
+  asking.forEach(function(c){
+    h += '<div class="confesscard"><div class="row gap8">' +
+      '<div class="face" style="width:38px;height:38px;border-radius:12px;background:#fff;border:2px solid #FFD3E2;display:flex;align-items:center;justify-content:center;font-size:20px">' + esc(c.avatar || '🐰') + '</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">' + esc(c.nickname) + '님의 고백 💌</div>' +
+      '<div class="ct">' + (c.note ? '“' + esc(c.note) + '”' : '당신과 인연이 되고 싶대요') + '</div></div></div>' +
+      '<div class="row gap8 mt8">' +
+      '<button class="btn pink" style="flex:1;font-size:12.5px" data-cacc="' + c.couple_id + '">💞 수락하기</button>' +
+      '<button class="btn ghost" style="flex:1;font-size:12.5px" data-crej="' + c.couple_id + '">정중히 거절</button></div></div>';
+  });
+  var asked = (S.social && S.social.asked) || [];
+  if(asked.length){
+    var ap = playerInfo(asked[0].id) || {};
+    h += '<div class="card soft" style="margin-bottom:9px"><div class="tiny">💌 ' + esc(asked[0].nickname) + '님에게 고백을 보냈어요 · 답을 기다리는 중</div></div>';
+  }
   if(S.reqs.length){
     h += '<h2 class="sec">💌 받은 친구 신청 <span class="badge pink">' + S.reqs.length + '</span></h2>';
     S.reqs.forEach(function(r){
@@ -2612,9 +2898,12 @@ function openFriends(){
     h += '<div class="empty">아직 친구가 없어요<br>광장에서 주민에게 다가가 A를 눌러 보세요 🌸</div>';
   } else {
     S.friends.forEach(function(f){
+      var pts = affOf(f.id), lv = affLevel(pts);
       h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(f.avatar) + '</div>' +
-        '<div class="info"><div class="nm">' + esc(f.nickname) + '</div>' +
-        '<div class="sub">Lv.' + (f.level || 1) + ' · ' + esc(f.title || '새내기 주민') + '</div></div>' +
+        '<div class="info"><div class="nm">' + esc(f.nickname) +
+        (partnerOf(f.id) ? ' <span class="couplechip">💞</span>' : '') + '</div>' +
+        '<div class="sub">' + lv.em + ' 호감도 ' + pts + ' · ' + esc(f.title || '새내기 주민') + '</div></div>' +
+        '<button class="btn xs" style="background:linear-gradient(180deg,#FFD7E5,#FFB3CC);box-shadow:0 2px 0 #F08FB0" data-heart="' + f.id + '">💗</button>' +
         '<button class="btn xs mint" data-dm="' + f.id + '">💌</button>' +
         '<button class="btn xs pink" data-gift="' + f.id + '">🎁</button></div>';
     });
@@ -2627,7 +2916,7 @@ function openFriends(){
     });
   }
   h += '<div class="card soft mt14" style="display:flex;gap:8px;align-items:center"><div style="font-size:20px">🌼</div>' +
-    '<div class="tiny" style="flex:1">마을에서 다른 주민에게 다가가 A를 누르면 선물·1:1 대화·친구 신청을 할 수 있어요</div></div>';
+    '<div class="tiny" style="flex:1">마을에서 다른 주민에게 다가가 A를 누르면 프로필에서 하트·선물·고백을 할 수 있어요</div></div>';
   openSheet(h);
   bindActions();
   document.querySelectorAll('[data-facc]').forEach(function(b){
@@ -2635,6 +2924,12 @@ function openFriends(){
   });
   document.querySelectorAll('[data-frej]').forEach(function(b){
     b.onclick = function(){ respondFriend(b.getAttribute('data-frej'), false); };
+  });
+  document.querySelectorAll('[data-cacc]').forEach(function(b){
+    b.onclick = function(){ respondConfess(b.getAttribute('data-cacc'), true); };
+  });
+  document.querySelectorAll('[data-crej]').forEach(function(b){
+    b.onclick = function(){ respondConfess(b.getAttribute('data-crej'), false); };
   });
 }
 async function respondFriend(fid, accept){
@@ -2965,6 +3260,226 @@ function openMe(){
   };
 }
 
+/* ============================================================
+   part 4: 초보 미션 · AI 주민 대화 · 인연(호감도/고백/커플)
+   ============================================================ */
+var MISSION = [
+  { txt:'내 농장 가보기', short:'농장' },
+  { txt:'던전 몬스터 1마리 잡기', short:'사냥' },
+  { txt:'주민에게 인사하기 (A)', short:'인사' }
+];
+function missionMask(){ return (S.mission || 0); }
+function missionRender(){
+  var bar = $('missionBar'); if(!bar) return;
+  if(S.map === 'boss'){ bar.className = 'missionbar'; return; }
+  var w = document.querySelector('.world');
+  var mask = missionMask();
+  if(mask === 7){
+    if(S.missionDoneAt){ bar.className = 'missionbar'; if(w) w.classList.remove('mission'); return; }
+    S.missionDoneAt = Date.now();
+    bar.className = 'missionbar on done';
+    var mt = $('missionTxt'); if(mt) mt.innerHTML = '<span class="ok">🎉 초보 미션 완료! 보너스까지 받았어요</span>';
+    var dots0 = $('missionDots');
+    if(dots0) [].forEach.call(dots0.children, function(d){ d.className = 'on'; });
+    if(w) w.classList.add('mission');
+    setTimeout(function(){ bar.className = 'missionbar'; if(w) w.classList.remove('mission'); }, 5200);
+    return;
+  }
+  var next = -1, i;
+  for(i=0;i<3;i++){ if(!(mask & (1<<i))){ next = i; break; } }
+  if(next < 0) return;
+  bar.className = 'missionbar on';
+  if(w) w.classList.add('mission');
+  var mt1 = $('missionTxt');
+  if(mt1) mt1.innerHTML = '<b>' + (next+1) + '. ' + MISSION[next].txt + '</b> · 보상 🪙5';
+  var dots = $('missionDots');
+  if(dots) [].forEach.call(dots.children, function(d, k){
+    d.className = (mask & (1<<k)) ? 'on' : (k === next ? 'now' : '');
+  });
+}
+function missionStep(n){
+  if(!S.me || !n || n < 1 || n > 3) return;
+  var bit = 1 << (n-1);
+  if((S.mission || 0) & bit) return;
+  rpc('pt_mission', py({ p_step:n })).then(function(r){
+    if(!r) return;
+    S.mission = (r.mask != null ? r.mask : S.mission) || 0;
+    if(r.gold != null) applyMe({ gold:r.gold });
+    missionRender();
+    if(!r.already){
+      toast('✅ 초보 미션 ' + n + '/3 완료! 🪙 +5', 'ok', 2600);
+      S.fxs.push({ x:S.px, y:S.py - 46, text:'+🪙5', t0:performance.now() + 140, col:'#D9922A' });
+    }
+    if(S.mission === 7 && !r.already){
+      setTimeout(function(){ toast('🎉 초보 미션 모두 완료! 이제 인연을 찾아 떠나 볼까요 💗', 'ok', 3800); }, 1600);
+    }
+  }).catch(function(){});
+}
+
+/* ---- 호감도 / 커플 ---- */
+function affLevel(pts){
+  pts = pts || 0;
+  if(pts >= 50) return { lv:4, name:'설렘', em:'💗', min:50, next:null };
+  if(pts >= 25) return { lv:3, name:'절친', em:'💛', min:25, next:50 };
+  if(pts >= 10) return { lv:2, name:'친구', em:'🤝', min:10, next:25 };
+  return { lv:1, name:'첫인사', em:'🙂', min:0, next:10 };
+}
+function affEntry(id){
+  return (S.social && S.social.affinity && S.social.affinity[id]) || null;
+}
+function affOf(id){ var a = affEntry(id); return a ? (a.points|0) : 0; }
+function partnerOf(id){
+  var p = S.social && S.social.partner;
+  return (p && p.id === id) ? p : null;
+}
+function affNoteTxt(id){
+  if(partnerOf(id)) return '💞 서로의 인연이 되었어요';
+  var asked = (S.social && S.social.asked) || [];
+  for(var i=0;i<asked.length;i++) if(asked[i].id === id) return '💌 고백을 보냈어요 · 답을 기다리는 중';
+  var pts = affOf(id);
+  if(pts >= 25) return '💌 지금 고백할 수 있어요!';
+  return (25 - pts) + '만 더 쌓으면 고백할 수 있어요';
+}
+function affBoxHtml(id){
+  var pts = affOf(id), lv = affLevel(pts);
+  var pct = lv.next ? Math.max(5, Math.min(100, (pts - lv.min) / (lv.next - lv.min) * 100)) : 100;
+  return '<div class="affbox">' +
+    '<div class="affrow">💗 호감도 <span class="lv">Lv.' + lv.lv + ' ' + lv.name + '</span>' +
+    '<span class="num" id="affNum">' + pts + (lv.next ? ' / ' + lv.next : ' · MAX') + '</span></div>' +
+    '<div class="affbar"><i id="affBar" style="width:' + pct + '%"></i></div>' +
+    '<div class="affnote" id="affNote">' + affNoteTxt(id) + '</div></div>';
+}
+function heartBtnLabel(id){
+  var a = affEntry(id);
+  var p = S.social && S.social.partner;
+  if(p && p.id === id) return '💗 하트 보내기';
+  if(!a || !a.free_used) return '💗 하트 보내기 · 무료';
+  if((a.paid_left|0) > 0) return '💗 하트 · 🪙5';
+  return '💗 오늘은 다 보냈어요';
+}
+function paintAff(id){
+  var pts = affOf(id), lv = affLevel(pts);
+  var num = $('affNum'), bar = $('affBar'), note = $('affNote'), hb = $('heartBtn'), cb = $('confessBtn');
+  if(num) num.textContent = pts + (lv.next ? ' / ' + lv.next : ' · MAX');
+  if(bar) bar.style.width = (lv.next ? Math.max(5, Math.min(100, (pts - lv.min) / (lv.next - lv.min) * 100)) : 100) + '%';
+  if(note) note.textContent = affNoteTxt(id);
+  if(hb) hb.innerHTML = heartBtnLabel(id);
+  if(cb){
+    var can = pts >= 25 && !partnerOf(id) && !(S.social && S.social.partner);
+    cb.disabled = !can;
+    cb.style.opacity = can ? '' : '.45';
+  }
+}
+function loadSocial(){
+  if(!S.me) return Promise.resolve();
+  return Promise.all([rpc('pt_social_state', py()), rpc('pt_destiny', py())]).then(function(res){
+    var prevAsking = (S.social && S.social.asking) ? S.social.asking.length : 0;
+    applySocial(res[0]);
+    if(S.social) S.social.destiny = res[1] || null;
+    S.socialAt = Date.now();
+    var asking = (S.social && S.social.asking) || [];
+    if(asking.length > prevAsking){
+      var who = asking[asking.length-1];
+      if(who) toast('💌 ' + who.nickname + '님이 고백했어요!', 'ok', 3200);
+    }
+  }).catch(function(){});
+}
+function applySocial(d){
+  if(!d) return;
+  var aff = {}, pairs = {}, i;
+  (d.affinity || []).forEach(function(a){
+    aff[a.id] = { points:a.points|0, free_used:!!a.free_used, paid_left:a.paid_left|0 };
+  });
+  (d.pairs || []).forEach(function(p){ pairs[p.a] = 1; pairs[p.b] = 1; });
+  S.couples = pairs;
+  var dst = S.social ? S.social.destiny : null;
+  S.social = { affinity:aff, partner:d.partner || null, asking:d.asking || [],
+               asked:d.asked || [], pairs:pairs, destiny:dst };
+}
+async function sendHeart(id){
+  try{
+    var r = await rpc('pt_heart', py({ p_target:id }));
+    if(r.gold != null) applyMe({ gold:r.gold });
+    if(!S.social) S.social = { affinity:{}, partner:null, asking:[], asked:[], pairs:{} };
+    S.social.affinity[id] = { points:r.points|0, free_used:!!r.free_used, paid_left:r.paid_left|0 };
+    toast((r.kind === 'free' ? '💗 무료 하트를 보냈어요!' : '💗 하트를 보냈어요! -🪙5') +
+          ' 호감도 ' + r.points, 'ok', 2400);
+    paintAff(id);
+    var b = S.people[id];
+    if(b) bubble(id, '💗');
+  }catch(e){ toast(errText(e), 'bad'); }
+}
+async function doConfess(id){
+  var p = playerInfo(id) || {};
+  try{
+    var r = await rpc('pt_confess', py({ p_target:id, p_note:'' }));
+    closeSheet();
+    toast('💌 ' + (r.nick || p.nickname || '상대') + '님에게 고백했어요! 답을 기다려요', 'ok', 3400);
+    S.fxs.push({ x:S.px, y:S.py - 48, text:'💌', t0:performance.now(), col:'#E2768F' });
+    loadSocial();
+  }catch(e){
+    var msg = errText(e);
+    toast(msg, 'bad');
+  }
+}
+async function respondConfess(cid, accept){
+  try{
+    var r = await rpc('pt_confess_respond', py({ p_couple:+cid, p_accept:!!accept }));
+    toast(accept ? '💞 커플이 되었어요! 축하해요' : '고백을 정중히 거절했어요', accept ? 'ok' : '', 3000);
+    await loadSocial();
+    openFriends();
+  }catch(e){ toast(errText(e), 'bad'); }
+}
+function destinyHtml(){
+  var d = S.social && S.social.destiny;
+  var h = '<div class="destiny"><div class="dh">💘 오늘의 인연 <span class="tiny" style="margin-left:auto">매일 바뀌어요</span></div>';
+  if(!d) return h + '<div class="tiny">오늘의 인연을 찾는 중…</div></div>';
+  if(d.kind === 'player'){
+    var lv = affLevel(d.points|0);
+    h += '<div class="dbody"><div class="dface">' + esc(d.avatar || '🐰') + '</div>' +
+      '<div style="flex:1;min-width:0"><div class="dname">' + esc(d.nickname) +
+      (d.coupled ? ' <span class="couplechip">💞 커플</span>' : '') + '</div>' +
+      '<div class="dsub">Lv.' + (d.level || 1) + ' · ' + esc(d.title || '새내기 주민') + ' · 호감도 ' + lv.em + ' ' + (d.points|0) + '</div>' +
+      '<div class="dsub">' + (d.bio ? esc(d.bio) : '아직 한마디가 없어요. 먼저 인사해 볼까요?') + '</div></div></div>' +
+      '<button class="btn pink wide mt10" data-destiny="' + d.id + '" style="padding:9px;font-size:12.5px">💗 마음 전하러 가기</button>';
+  } else if(d.npc){
+    h += '<div class="dbody"><div class="dface">💘</div><div style="flex:1"><div class="dname">' +
+      esc(d.npc.name) + ' <span class="badge">NPC</span></div><div class="dsub">' + esc(d.npc.line) + '</div></div></div>';
+  } else {
+    h += '<div class="tiny">오늘은 아직 인연이 없어요. 광장에서 먼저 인사를 건네 보세요 🌸</div>';
+  }
+  return h + '</div>';
+}
+
+/* ---- AI 주민과 대화 ---- */
+function openNpcTalk(n){
+  if(!n) return;
+  n.talk = (n.talk || 0) + 1;
+  var hi = n.lines.hi[(n.talk - 1) % n.lines.hi.length];
+  var tip = pick(n.lines.tip);
+  var love = pick(n.lines.love);
+  var h = '<div class="profilehead"><div class="face">' + esc(n.em) + '</div>' +
+    '<div style="font-family:Jua,sans-serif;font-size:19px">' + esc(n.name) + '</div>' +
+    '<div class="row gap6" style="justify-content:center"><span class="badge">NPC</span>' +
+    '<span class="badge mint">' + esc(n.tag) + '</span></div></div>' +
+    '<div class="syscard">“' + esc(hi) + '”</div>' +
+    '<div class="card soft mt10"><div class="tiny">💡 팁</div>' +
+    '<div style="font-size:12.5px;line-height:1.6;margin-top:2px">' + esc(tip) + '</div></div>' +
+    '<div class="card soft mt8" style="background:#FFF7FB;border-color:#FFE0EA"><div class="tiny">💗 한마디</div>' +
+    '<div style="font-size:12.5px;line-height:1.6;margin-top:2px">' + esc(love) + '</div></div>' +
+    '<button class="btn pink wide mt10" id="npcHi">👋 인사하고 가기</button>' +
+    '<button class="btn ghost wide mt8" id="sheetClose">닫기</button>';
+  openSheet(h);
+  n.bubble = hi; n.bubbleUntil = Date.now() + 5200;
+  var b = $('npcHi');
+  if(b) b.onclick = function(){
+    n.bubble = pick(n.lines.hi); n.bubbleUntil = Date.now() + 5200;
+    toast('👋 ' + n.name + '님과 인사했어요', 'ok');
+    closeSheet();
+  };
+  missionStep(3);
+}
+
 /* ---------------- loop / init ---------------- */
 var lastUi = 0;
 function loop(ts){
@@ -3116,6 +3631,8 @@ async function doJoin(){
 function enter(me, pin){
   S.me = me; S.pin = pin;
   S.maxHp = maxHpFor(me.job, me.level, me.armor_lv); S.hp = S.maxHp;
+  S.mission = me.mission_done || 0;
+  S.social = null; S.couples = {};
   $('joinView').style.display = 'none';
   applyMe({});
   updateHpHud();
@@ -3124,6 +3641,7 @@ function enter(me, pin){
   enterMap('town');
   startChatChannel();
   loadFriends();
+  loadSocial();
   if(!loopStarted){ loopStarted = true; requestAnimationFrame(loop); }
   setInterval(async function(){
     if(!S.me) return;
@@ -3132,8 +3650,12 @@ function enter(me, pin){
       applyMe({ gold:d.me.gold, level:d.me.level, exp:d.me.exp, items:d.me.items,
                 avatar:d.me.avatar, title:d.me.title, bio:d.me.bio,
                 weapon_lv:d.me.weapon_lv, armor_lv:d.me.armor_lv });
+      if(d.me.mission_done != null && d.me.mission_done !== S.mission){
+        S.mission = d.me.mission_done; missionRender();
+      }
     }catch(e){}
   }, 15000);
+  setInterval(function(){ if(S.me) loadSocial(); }, 45000);
 }
 function boot(){
   CV = $('cv');
