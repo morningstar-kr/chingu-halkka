@@ -83,7 +83,7 @@
 - 장비 강화: 1회 15~90골드 + 재료 1개 (위 표)
 
 ## 서버 구조
-- `supabase/schema.sql`, `supabase/economy.sql`, `supabase/boss_jobs.sql`, `supabase/enhance.sql`, `supabase/join_unique.sql` — 테이블·RLS·RPC 원본
+- `supabase/schema.sql`, `supabase/economy.sql`, `supabase/boss_jobs.sql`, `supabase/boss_dodge.sql`, `supabase/enhance.sql`, `supabase/join_unique.sql` — 테이블·RLS·RPC 원문 (`boss_dodge.sql` = 보스 장판 예고·회피 판정, 테스트 서버용 `boss_dodge_admin.sql`도 함께)
 - 모든 쓰기는 서버 RPC로만 가능하며, PIN 해시 검증 후에만 자기 데이터를 바꿀 수 있다. `pin_hash`는 조회 권한 없음.
 - 실시간: `chat_messages`(광장), `boss_room`·`boss_participants`(보스 HP·파티 HP), `players` 위치는 Realtime presence+broadcast.
 
