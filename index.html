@@ -1487,8 +1487,21 @@ function renderWorld(t){
   /* 고정 카메라: 맵 전체가 화면에 들어오도록 중앙 정렬 */
   CAM.x = (vw - mw)/2;
   CAM.y = (vh - mh)/2;
-  c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : (map.kind === 'boss' ? '#4F4862' : '#AEDFC0');
-  c.fillRect(0,0,vw,vh);
+  if(map.kind === 'boss'){
+    var vg = c.createRadialGradient(vw/2, vh*0.42, 40, vw/2, vh*0.5, Math.max(vw, vh)*0.8);
+    vg.addColorStop(0, '#5D5375');
+    vg.addColorStop(.6, '#453D56');
+    vg.addColorStop(1, '#2E283C');
+    c.fillStyle = vg; c.fillRect(0, 0, vw, vh);
+    for(var si=0; si<34; si++){
+      var sx = ((si * 137) % Math.max(1, vw)), sy = ((si * 79) % Math.max(1, vh));
+      c.fillStyle = 'rgba(255,222,240,' + (0.05 + (si % 4) * 0.035) + ')';
+      c.beginPath(); c.arc(sx, sy, 0.9 + (si % 3) * 0.7, 0, 6.3); c.fill();
+    }
+  } else {
+    c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : '#AEDFC0';
+    c.fillRect(0,0,vw,vh);
+  }
 
   var x0 = Math.floor(CAM.x/TILE), y0 = Math.floor(CAM.y/TILE);
   var x1 = Math.ceil((CAM.x+vw)/TILE), y1 = Math.ceil((CAM.y+vh)/TILE);
