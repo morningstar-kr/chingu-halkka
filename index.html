@@ -2,12 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#FFF8F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>친구할까 — 말랑 픽셀 타운</title>
-<meta name="description" content="말랑말랑 픽셀 타운에서 친구 만들고, 농사짓고, 같이 던전 사냥해요. 이메일 없이 닉네임과 4자리 PIN으로 3초 만에 입장!">
+<meta name="description" content="말랑 픽셀 타운에서 친구 만들고, 농사짓고, 같이 사냥하는 2D 온라인 마을. 이메일 없이 닉네임과 4자리 PIN으로 3초 만에 입장!">
 <meta property="og:title" content="친구할까 — 말랑 픽셀 타운">
-<meta property="og:description" content="친구 만들고, 농사짓고, 같이 보스 잡는 힐링 소셜 RPG">
+<meta property="og:description" content="방향키로 걸어다니며 친구 만나고 농사짓고 몬스터를 잡는 힐링 소셜 RPG">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -348,31 +349,127 @@ h2.sec:first-child{margin-top:2px}
   box-shadow:0 0 0 3px rgba(95,203,155,.22);animation:blink 1.8s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
 
+/* ===== 친구할까 — 2D 탑다운 게임 화면 ===== */
+body{overflow:hidden}
+.gameapp{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;
+  background:#B9E3C9;overflow:hidden}
+
+/* top HUD */
+.hud{flex:0 0 auto;height:48px;display:flex;align-items:center;gap:6px;padding:0 9px;
+  background:rgba(255,248,241,.94);border-bottom:2px solid #F3E2D6;z-index:6;backdrop-filter:blur(8px)}
+.hud .logo{font-family:'Jua',sans-serif;font-size:18px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC;line-height:1.2}
+.hud .sp{flex:1}
+.hud .pill{box-shadow:0 2px 0 #EFDCD0}
+.icobtn{width:34px;height:34px;border-radius:12px;background:#fff;border:2px solid var(--line);
+  box-shadow:0 2px 0 #EFDCD0;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0}
+.icobtn:active{transform:translateY(2px);box-shadow:none}
+
+/* world */
+.world{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#AEDFC0;touch-action:none}
+.world canvas{display:block;width:100%;height:100%}
+.mapname{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);
+  border:1.5px solid #fff;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700;color:#7A625D;
+  box-shadow:0 2px 8px rgba(140,110,100,.16);pointer-events:none;white-space:nowrap;z-index:3}
+.chatlog{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;
+  pointer-events:none;z-index:3}
+.chatlog>div{background:rgba(255,255,255,.84);border-radius:10px;padding:3px 9px;font-size:11px;color:#5F4B47;
+  align-self:flex-start;max-width:90%;line-height:1.45;box-shadow:0 1px 4px rgba(140,110,100,.12);
+  animation:lg .25s ease}
+.chatlog>div b{color:#C4567B}
+@keyframes lg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
+  font-size:11.5px;font-weight:700;padding:6px 14px;border-radius:999px;z-index:4;pointer-events:none;
+  animation:hintp 1.6s ease infinite;white-space:nowrap}
+@keyframes hintp{0%,100%{opacity:.85}50%{opacity:1}}
+
+/* controls */
+.controls{flex:0 0 auto;background:linear-gradient(180deg,#FFF9F3,#FFF2E7);border-top:3px solid #fff;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 16px rgba(160,130,120,.12);z-index:5}
+.chatrow{display:flex;gap:6px;margin-bottom:8px}
+.chatrow input{flex:1;min-width:0;border:2px solid var(--line);background:#fff;border-radius:999px;
+  padding:9px 14px;font-size:13px;outline:none}
+.chatrow input:focus{border-color:var(--pink)}
+.chatrow .sendbtn{width:40px;height:40px;border-radius:50%;border:none;background:linear-gradient(180deg,#FFD3E2,#FFA9C6);
+  box-shadow:0 3px 0 #F0A0BE;color:#fff;font-size:15px}
+.padrow{display:flex;align-items:center;justify-content:space-between}
+.dpad{position:relative;width:124px;height:124px;flex:0 0 auto}
+.dbtn{position:absolute;width:40px;height:40px;border-radius:13px;background:#fff;border:2px solid var(--line);
+  box-shadow:0 3px 0 #EFDCD0;font-size:14px;color:#A08D88;display:flex;align-items:center;justify-content:center;padding:0}
+.dbtn.on{background:linear-gradient(180deg,#FFE1EC,#FFCFE0);color:#C4567B;box-shadow:0 1px 0 #EFDCD0}
+.du{left:42px;top:0}.dl{left:0;top:42px}.dr{left:84px;top:42px}.dd{left:42px;top:84px}
+.dcenter{position:absolute;left:42px;top:42px;width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.5);border:2px dashed #EED9CB}
+.abtn{width:80px;height:80px;border-radius:50%;border:3px solid #fff;
+  background:linear-gradient(180deg,#FFD3E2,#FF9CBE);box-shadow:0 5px 0 #E78FAE,0 8px 16px rgba(231,143,174,.35);
+  color:#fff;font-family:'Jua',sans-serif;font-size:26px;line-height:1;transition:transform .06s;padding:0}
+.abtn:active,.abtn.on{transform:translateY(4px);box-shadow:0 1px 0 #E78FAE}
+.abtn small{display:block;font-family:'Gowun Dodum',sans-serif;font-size:9px;margin-top:-2px}
+
+/* join overlay */
+.joinview{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;gap:10px;
+  padding:16px 14px 20px;overflow-y:auto;background:
+  radial-gradient(500px 300px at 20% 0%,#FFE9DB,transparent 65%),
+  radial-gradient(500px 320px at 90% 20%,#E7DDFB,transparent 60%),var(--cream)}
+.joinview .hero{border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 5px 0 #F0DFD3}
+.joinview .hero canvas{display:block;width:100%;height:150px}
+
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div class="gameapp" id="gameApp">
 
-  <!-- ================= JOIN ================= -->
-  <div class="join" id="joinView">
-    <div class="hero">
-      <canvas id="heroCv" width="176" height="76"></canvas>
-      <div class="overlay">
-        <div class="title">친구할까</div>
-        <div class="sub">말랑말랑 픽셀 타운에서 놀자 🍓</div>
-      </div>
+  <!-- ===== HUD ===== -->
+  <div class="hud">
+    <div class="logo">💗 친구할까</div>
+    <div class="sp"></div>
+    <span class="pill gold">🪙 <span id="goldTxt">0</span></span>
+    <span class="pill lv">Lv.<span id="lvTxt">1</span></span>
+    <button class="icobtn" id="btnPeople" title="친구">👥</button>
+    <button class="icobtn" id="btnBag" title="상점">🎀</button>
+    <button class="icobtn" id="btnMe" title="내 프로필">🪞</button>
+  </div>
+
+  <!-- ===== WORLD ===== -->
+  <div class="world" id="world">
+    <canvas id="cv"></canvas>
+    <div class="mapname" id="mapName">마을 광장</div>
+    <div class="hint" id="hint" style="display:none">A 버튼을 눌러요</div>
+    <div class="chatlog" id="chatLog"></div>
+  </div>
+
+  <!-- ===== CONTROLS ===== -->
+  <div class="controls">
+    <div class="chatrow">
+      <input id="chatInput" placeholder="주민들과 인사해 보세요 🍃" maxlength="120" autocomplete="off">
+      <button class="sendbtn" id="chatSend">➤</button>
     </div>
+    <div class="padrow">
+      <div class="dpad">
+        <button class="dbtn du" data-dir="up">▲</button>
+        <button class="dbtn dl" data-dir="left">◀</button>
+        <div class="dcenter"></div>
+        <button class="dbtn dr" data-dir="right">▶</button>
+        <button class="dbtn dd" data-dir="down">▼</button>
+      </div>
+      <button class="abtn" id="aBtn">A<small id="aLabel">행동</small></button>
+    </div>
+  </div>
 
+  <!-- ===== JOIN ===== -->
+  <div class="joinview" id="joinView">
+    <div class="hero"><canvas id="heroCv" width="176" height="76"></canvas></div>
     <div class="joincard">
+      <div style="text-align:center;margin-bottom:2px">
+        <div style="font-family:Jua,sans-serif;font-size:30px;color:#E2768F;text-shadow:0 3px 0 #fff;line-height:1.1">친구할까</div>
+        <div class="tiny mt6">말랑 픽셀 타운에서 친구 만들고 농사짓고 같이 사냥해요</div>
+      </div>
       <div>
         <div class="label"><span>닉네임</span><span id="nickCount" class="tiny">0/12</span></div>
         <input class="input" id="joinNick" placeholder="2~12자, 예: 딸기요정" maxlength="12" autocomplete="off">
       </div>
       <div>
         <div class="label"><span>4자리 PIN</span><span class="tiny">다음에 들어올 때 필요해요</span></div>
-        <div class="pinrow">
-          <input class="input" id="joinPin" type="password" inputmode="numeric" placeholder="••••" maxlength="4" autocomplete="off">
-        </div>
+        <input class="input" id="joinPin" type="password" inputmode="numeric" placeholder="••••" maxlength="4" autocomplete="off" style="text-align:center;letter-spacing:10px;font-size:19px;font-weight:700">
       </div>
       <div>
         <div class="label"><span>나의 얼굴</span><span class="tiny">상점에서 더 살 수 있어요</span></div>
@@ -381,91 +478,6 @@ h2.sec:first-child{margin-top:2px}
       <div class="err" id="joinErr"></div>
       <button class="btn pink wide" id="joinBtn" style="padding:13px;font-size:15px">3초 만에 입장하기 ✨</button>
       <div class="joinfoot">이메일 필요 없어요 · 처음이면 새 집이 생겨요<br>같은 닉네임+PIN으로 언제든 다시 들어와요</div>
-    </div>
-
-    <div class="steps">
-      <div class="step"><div class="e">🐰</div><div class="t">닉네임으로<br>바로 입장</div></div>
-      <div class="step"><div class="e">🌱</div><div class="t">6칸 텃밭<br>농사</div></div>
-      <div class="step"><div class="e">👫</div><div class="t">같이 보스<br>파티 사냥</div></div>
-    </div>
-  </div>
-
-  <!-- ================= GAME ================= -->
-  <div id="gameView" style="display:none;flex:1;flex-direction:column;min-height:0">
-    <div class="topbar">
-      <div class="logo"><span class="px-heart">💗</span>친구할까</div>
-      <div class="spacer"></div>
-      <span class="pill gold">🪙 <span id="goldTxt">0</span></span>
-      <span class="pill lv">Lv.<span id="lvTxt">1</span></span>
-    </div>
-
-    <div class="screens" id="screens">
-
-      <!-- plaza -->
-      <section class="screen on" id="scr-plaza">
-        <div class="townbox">
-          <canvas id="townCv" width="180" height="79"></canvas>
-          <div class="townlayer" id="townLayer"></div>
-          <div class="townbar">
-            <span class="chip"><span class="dot"></span><span id="onlineCnt">0</span>명 함께</span>
-            <span class="chip">🏡 주민 <span id="totalCnt">0</span>명</span>
-          </div>
-        </div>
-        <div class="online" id="onlineStrip"></div>
-        <div class="card soft chatcard">
-          <div class="chatscroll" id="chatScroll"><div class="chat" id="chatList"></div></div>
-          <div class="chatbar">
-            <input class="input" id="chatInput" placeholder="말랑하게 인사해 볼까요?" maxlength="200" autocomplete="off">
-            <button class="sendbtn" id="chatSend">➤</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- farm -->
-      <section class="screen" id="scr-farm">
-        <div class="farmbox">
-          <canvas id="farmCv" width="360" height="300"></canvas>
-          <div class="farmActor" id="farmActor"><span class="e">🍓</span><span class="n">나</span></div>
-        </div>
-        <div class="card soft mt10 row gap8" style="padding:10px">
-          <div style="font-size:19px">🌷</div>
-          <div class="tiny" style="flex:1;line-height:1.6">밭을 터치하면 심고, 다 자라면 수확!<br>씨앗 → 새싹 → 잎 → 열매 순서로 자라요</div>
-          <button class="btn mint sm" id="farmHelp">?</button>
-        </div>
-        <h2 class="sec">🌾 작물 도감</h2>
-        <div class="card soft" id="cropGuide" style="padding:6px 10px"></div>
-      </section>
-
-      <!-- dungeon -->
-      <section class="screen" id="scr-dungeon">
-        <div class="seg">
-          <button class="on" id="segSolo">🧸 혼자 사냥</button>
-          <button id="segParty">👫 같이 사냥</button>
-        </div>
-        <div id="soloWrap" style="margin-top:10px">
-          <div id="battleWrap"></div>
-          <div class="mgrid mt10" id="mgrid"></div>
-        </div>
-        <div id="partyWrap" style="display:none;margin-top:10px"></div>
-      </section>
-
-      <!-- social -->
-      <section class="screen" id="scr-social">
-        <div class="subtabs">
-          <button class="on" data-sub="friends">👥 친구</button>
-          <button data-sub="shop">🎀 상점</button>
-          <button data-sub="me">🪞 내 프로필</button>
-        </div>
-        <div id="socialBody" style="margin-top:10px"></div>
-      </section>
-
-    </div>
-
-    <div class="tabbar">
-      <button class="tab on" data-tab="plaza"><span class="em">💬</span>광장</button>
-      <button class="tab" data-tab="farm"><span class="em">🌱</span>내 땅</button>
-      <button class="tab" data-tab="dungeon"><span class="em">⚔️</span>던전</button>
-      <button class="tab" data-tab="social"><span class="em">👥</span>친구·상점</button>
     </div>
   </div>
 </div>
@@ -476,13 +488,14 @@ h2.sec:first-child{margin-top:2px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 /* ============================================================
-   친구할까 — cozy pixel town (front)
+   친구할까 — 2D 탑다운 온라인 마을 (part 1)
    ============================================================ */
 var SB_URL = 'https://mlaubaiaijykufssfdmj.supabase.co';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sYXViYWlhaWp5a3Vmc3NmZG1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MDUwNTgsImV4cCI6MjExMjM4MTA1OH0.plX2ktI1GV3ed3nwSPilpzYb4LdHu--dSy0gVW-6fOk';
 var sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 
-/* ---------- catalogs ---------- */
+var TILE = 32;
+
 var CROPS = [
   { id:'strawberry', name:'딸기',     em:'🍓', seed:10, grow:15, gold:24,  xp:3  },
   { id:'carrot',     name:'당근',     em:'🥕', seed:18, grow:30, gold:44,  xp:6  },
@@ -491,16 +504,10 @@ var CROPS = [
   { id:'goldapple',  name:'황금사과', em:'🍏', seed:80, grow:90, gold:240, xp:28 }
 ];
 var MONSTERS = [
-  { id:'jelly',        name:'말랑 젤리',      em:'🍮', hp:100, gold:12,  exp:8  },
-  { id:'raccoon',      name:'삐죽 너구리',    em:'🦝', hp:200, gold:28,  exp:16 },
-  { id:'cloudgolem',   name:'졸린 구름골렘',  em:'☁️', hp:380, gold:60,  exp:34 },
-  { id:'bubbledragon', name:'핑크 버블드래곤', em:'🐲', hp:700, gold:140, exp:80 }
-];
-var BOSSES = [
-  { id:'jellyboss',   name:'왕 젤리 슬라임',   em:'🍮', hp:300,  gold:70,  exp:45  },
-  { id:'raccoonboss', name:'너구리 두목',      em:'🦝', hp:700,  gold:150, exp:95  },
-  { id:'cloudboss',   name:'구름 왕 골렘',     em:'☁️', hp:1400, gold:300, exp:190 },
-  { id:'dragonboss',  name:'버블 여왕 드래곤', em:'🐉', hp:2600, gold:700, exp:430 }
+  { id:'jelly',        name:'말랑 젤리',      em:'🍮', hp:100, gold:12,  exp:8,  col:'#F7B3C6' },
+  { id:'raccoon',      name:'삐죽 너구리',    em:'🦝', hp:200, gold:28,  exp:16, col:'#C9A88C' },
+  { id:'cloudgolem',   name:'졸린 구름골렘',  em:'☁️', hp:380, gold:60,  exp:34, col:'#DDEBF5' },
+  { id:'bubbledragon', name:'핑크 버블드래곤', em:'🐲', hp:700, gold:140, exp:80, col:'#F79AB6' }
 ];
 var AVATARS = [
   {em:'🐰',price:0},{em:'🐱',price:0},{em:'🐻',price:0},{em:'🦊',price:0},{em:'🐣',price:0},{em:'🍓',price:0},
@@ -519,433 +526,944 @@ var ERR = {
   ALREADY_PENDING:'이미 신청했어요', ALREADY_CLAIMED:'이미 보상을 받았어요', NOT_CLEARED:'아직 보스를 처치하지 못했어요',
   ROOM_CLEARED:'이미 끝난 방이에요', NO_ROOM:'방이 사라졌어요', NOT_JOINED:'방에 먼저 들어가 주세요',
   BAD_ITEM:'상점에 없는 아이템이에요', NOT_OWNED:'먼저 구매해 주세요', EMPTY:'내용을 적어 주세요',
-  NOT_ALLOWED:'할 수 없어요', NO_TARGET:'상대를 찾을 수 없어요', BAD_CROP:'알 수 없는 씨앗이에요',
-  BAD_MONSTER:'알 수 없는 몬스터예요', BAD_PLOT:'밭 번호가 이상해요'
+  NOT_ALLOWED:'할 수 없어요', NO_TARGET:'상대를 찾을 수 없어요'
 };
 
-/* ---------- state ---------- */
 var S = {
-  me:null, pin:null, offset:0, tab:'plaza', sub:'friends',
-  online:[], total:0, people:{},
-  msgs:[], friends:[], reqs:[], sent:[],
-  dm:{ other:null, nick:null, avatar:null, msgs:[], timer:null },
-  party:{ room:null, data:null, busy:false },
-  solo:{ idx:0, hp:0, busy:false, auto:false, last:0 },
-  crops:[], harvests:0, joinAv:'🐰', partyList:[]
+  me:null, pin:null, offset:0,
+  map:'town', px:0, py:0, dir:'down', moving:false, step:0,
+  others:{}, monsters:[], fxs:[], bubbles:{},
+  crops:[], friends:[], reqs:[], sent:[], people:{},
+  dm:{other:null, nick:null, avatar:null, msgs:[], timer:null},
+  joinAv:'🐰', target:null, party:null, cd:{}
 };
 var LS = { uid:'chingu.uid.v1', pin:'chingu.pin.v1' };
 
 /* ---------- utils ---------- */
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function now(){ return Date.now() + S.offset; }
 function rnd(n){ return Math.floor(Math.random()*n); }
+function pick(a){ return a[rnd(a.length)]; }
 function fmtN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-function fmtSec(ms){
-  var s = Math.max(0, Math.ceil(ms/1000));
-  if(s >= 60){ var m = Math.floor(s/60); var r = s%60; return m + ':' + (r<10?'0':'') + r; }
-  return s + '초';
-}
+function fmtSec(ms){ var s=Math.max(0,Math.ceil(ms/1000)); return s>=60 ? Math.floor(s/60)+':'+('0'+(s%60)).slice(-2) : s+'초'; }
 function xpNeed(lv){ return 60 + (lv-1)*40; }
 function toast(msg, kind){
-  var t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast on' + (kind ? ' ' + kind : '');
-  clearTimeout(t._t);
-  t._t = setTimeout(function(){ t.className = 'toast'; }, 2100);
-}
-function fxEmoji(em, x, y){
-  var d = document.createElement('div');
-  d.className = 'fx'; d.textContent = em;
-  d.style.left = (x-11) + 'px'; d.style.top = (y-11) + 'px';
-  document.body.appendChild(d);
-  setTimeout(function(){ d.remove(); }, 1150);
+  var t = $('toast'); if(!t) return;
+  t.textContent = msg; t.className = 'toast on' + (kind ? ' ' + kind : '');
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.className = 'toast'; }, 2000);
 }
 function errText(e){
   var m = (e && e.message) ? String(e.message) : String(e);
   m = m.replace(/^.*?:\s*/, '').trim();
   return ERR[m] || m;
 }
+async function rpc(fn, args){
+  var r = await sb.rpc(fn, args || {});
+  if(r.error){ var e = new Error(errText(r.error)); e.raw = String(r.error.message||''); throw e; }
+  if(r.data && r.data.srv) S.offset = new Date(r.data.srv).getTime() - Date.now();
+  return r.data;
+}
+function py(extra){ return Object.assign({ p_id: S.me.id, p_pin: S.pin }, extra || {}); }
+function cropById(id){ for(var i=0;i<CROPS.length;i++) if(CROPS[i].id===id) return CROPS[i]; return null; }
+
+/* ---------- maps ---------- */
+var MAPS = {
+  town: {
+    name:'마을 광장', w:20, h:16, kind:'grass', spawn:{x:10, y:9},
+    paths:[ {x:2,y:5,w:16,h:2}, {x:9,y:5,w:2,h:7}, {x:6,y:12,w:8,h:2} ],
+    houses:[ {x:3,y:2,w:3,h:2}, {x:8,y:2,w:3,h:2}, {x:13,y:2,w:3,h:2} ],
+    fountain:{x:9,y:7,w:2,h:2},
+    props:[ {t:'board',x:4,y:9,w:2,h:1}, {t:'bench',x:14,y:9,w:2,h:1},
+            {t:'tree',x:6,y:4,w:1,h:1}, {t:'tree',x:15,y:4,w:1,h:1},
+            {t:'tree',x:5,y:8,w:1,h:1}, {t:'tree',x:16,y:8,w:1,h:1} ],
+    portals:[ {x:3,y:13,to:'farm',label:'내 농장',col:'#8FD6A8'},
+              {x:16,y:13,to:'dungeon',label:'던전',col:'#C9B6F5'} ]
+  },
+  farm: {
+    name:'내 농장', w:16, h:12, kind:'grass', spawn:{x:8, y:9},
+    paths:[ {x:2,y:9,w:12,h:1} ],
+    houses:[ {x:2,y:2,w:3,h:2} ],
+    props:[ {t:'barrel',x:12,y:3,w:1,h:1}, {t:'tree',x:13,y:2,w:1,h:1},
+            {t:'tree',x:2,y:4,w:1,h:1}, {t:'tree',x:13,y:10,w:1,h:1} ],
+    plots:[ {x:4,y:5},{x:7,y:5},{x:10,y:5},{x:4,y:7},{x:7,y:7},{x:10,y:7} ],
+    portals:[ {x:13,y:9,to:'town',label:'마을로',col:'#FFD3C4'} ]
+  },
+  dungeon: {
+    name:'던전 · 말랑 동굴', w:16, h:12, kind:'stone', spawn:{x:8, y:9},
+    paths:[], houses:[], props:[ {t:'rock',x:3,y:3,w:1,h:1},{t:'rock',x:12,y:4,w:1,h:1},
+      {t:'rock',x:5,y:8,w:1,h:1},{t:'rock',x:11,y:8,w:1,h:1} ],
+    portals:[ {x:13,y:9,to:'town',label:'마을로',col:'#FFD3C4'} ]
+  }
+};
+var SOLID = {};
+function buildSolid(key){
+  var m = MAPS[key], g = [], x, y;
+  for(y=0;y<m.h;y++){ g.push([]); for(x=0;x<m.w;x++){ g[y].push(false); } }
+  for(x=0;x<m.w;x++){ g[0][x]=true; g[m.h-1][x]=true; }
+  for(y=0;y<m.h;y++){ g[y][0]=true; g[y][m.w-1]=true; }
+  var mark=function(r){ for(var yy=r.y;yy<r.y+r.h;yy++) for(var xx=r.x;xx<r.x+r.w;xx++) if(g[yy]&&g[yy][xx]!==undefined) g[yy][xx]=true; };
+  (m.houses||[]).forEach(mark);
+  if(m.fountain) mark(m.fountain);
+  (m.props||[]).forEach(function(p){ if(p.t!=='tree') mark(p); else mark(p); });
+  (m.plots||[]).forEach(mark);
+  SOLID[key] = g;
+}
+function solidAt(key, tx, ty){
+  var g = SOLID[key]; if(!g) return true;
+  if(tx<0 || ty<0 || ty>=g.length || tx>=g[0].length) return true;
+  return !!g[ty][tx];
+}
+Object.keys(MAPS).forEach(buildSolid);
+
+/* ---------- look / sprites ---------- */
+var HAIRS = ['#7A5548','#C98A5E','#4A3B36','#E0B77A','#B26A8A','#6D7FB5'];
+var SHIRTS = ['#FFB3C7','#A8DCC0','#C9B6F5','#FFD98A','#9FD3F0','#F7A98A','#D6C7F0'];
+function hashStr(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+function lookFor(p){
+  var h = hashStr((p && p.id) || (p && p.nickname) || 'x');
+  var av = (p && p.avatar) || '🐰';
+  return { hair: HAIRS[h % HAIRS.length], shirt: SHIRTS[(h>>3) % SHIRTS.length], skin:'#FFE1C9', av:av };
+}
+function drawChar(c, x, y, dir, step, look, moving, alpha){
+  c.save();
+  c.globalAlpha = alpha == null ? 1 : alpha;
+  c.translate(x, y);
+  /* shadow */
+  c.fillStyle = 'rgba(90,70,65,.18)';
+  c.beginPath(); c.ellipse(0, 0, 8.5, 3.2, 0, 0, 6.3); c.fill();
+  var bob = moving ? (step % 2 ? -1 : 0) : 0;
+  var legOff = moving ? (step % 2 ? 2 : -1) : 0;
+  /* legs */
+  c.fillStyle = '#7C6A8F';
+  c.fillRect(-5, -9 + Math.max(0, legOff), 4, 9 - Math.abs(legOff));
+  c.fillRect(1, -9 + Math.max(0, -legOff), 4, 9 - Math.abs(legOff));
+  /* body */
+  c.fillStyle = look.shirt;
+  c.fillRect(-6.5, -19 + bob, 13, 11);
+  c.fillStyle = 'rgba(255,255,255,.45)';
+  c.fillRect(-6.5, -19 + bob, 13, 2);
+  /* arms */
+  c.fillStyle = look.skin;
+  c.fillRect(-9, -17 + bob, 2.6, 7);
+  c.fillRect(6.4, -17 + bob, 2.6, 7);
+  /* head */
+  c.fillStyle = look.skin;
+  c.beginPath(); c.ellipse(0, -25 + bob, 7.4, 7, 0, 0, 6.3); c.fill();
+  /* hair */
+  c.fillStyle = look.hair;
+  if(dir === 'up'){
+    c.beginPath(); c.ellipse(0, -26 + bob, 7.6, 6.6, 0, 0, 6.3); c.fill();
+  } else {
+    c.beginPath(); c.ellipse(0, -29 + bob, 7.6, 4.6, 0, 0, 6.3); c.fill();
+    c.fillRect(-7.4, -29 + bob, 2.6, 6);
+    c.fillRect(4.8, -29 + bob, 2.6, 6);
+  }
+  /* ears by avatar */
+  c.fillStyle = look.hair;
+  if(look.av === '🐰'){
+    c.fillStyle = '#FFFFFF'; c.strokeStyle='#EFDCD8'; c.lineWidth=.8;
+    c.beginPath(); c.ellipse(-3, -36 + bob, 2.4, 5.4, -.15, 0, 6.3); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(3, -36 + bob, 2.4, 5.4, .15, 0, 6.3); c.fill(); c.stroke();
+    c.fillStyle = '#FFC6D8';
+    c.beginPath(); c.ellipse(-3, -36 + bob, 1.1, 3, 0, 0, 6.3); c.fill();
+    c.beginPath(); c.ellipse(3, -36 + bob, 1.1, 3, 0, 0, 6.3); c.fill();
+  } else if(look.av === '🐱' || look.av === '🦊'){
+    c.fillStyle = look.av === '🦊' ? '#F0A36B' : look.hair;
+    c.beginPath(); c.moveTo(-6.5,-31+bob); c.lineTo(-2.6,-31+bob); c.lineTo(-5.6,-38+bob); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(2.6,-31+bob); c.lineTo(6.5,-31+bob); c.lineTo(5.6,-38+bob); c.closePath(); c.fill();
+    c.fillStyle = '#FFD7C2';
+    c.beginPath(); c.moveTo(-5.2,-32+bob); c.lineTo(-3.6,-32+bob); c.lineTo(-4.6,-35.4+bob); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(3.6,-32+bob); c.lineTo(5.2,-32+bob); c.lineTo(4.6,-35.4+bob); c.closePath(); c.fill();
+  } else if(look.av === '🐻' || look.av === '🐼'){
+    c.fillStyle = look.av === '🐼' ? '#3B2C29' : look.hair;
+    c.beginPath(); c.arc(-5.4, -32 + bob, 3, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(5.4, -32 + bob, 3, 0, 6.3); c.fill();
+  } else if(look.av === '🐣'){
+    c.fillStyle = '#FFD75E';
+    c.beginPath(); c.ellipse(0, -30 + bob, 7.8, 5.4, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#FFB03A';
+    c.beginPath(); c.moveTo(-2,-25+bob); c.lineTo(2,-25+bob); c.lineTo(0,-22+bob); c.closePath(); c.fill();
+  } else if(look.av === '🍓'){
+    c.fillStyle = '#F2596F';
+    c.beginPath(); c.ellipse(0, -31 + bob, 8.2, 5, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#6FBF8E';
+    c.fillRect(-6, -35 + bob, 12, 2.6); c.fillRect(-1.6, -38 + bob, 3.2, 3);
+  } else if(look.av === '🐧'){
+    c.fillStyle = '#3B4A6B';
+    c.beginPath(); c.ellipse(0, -26 + bob, 8, 7.4, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#FFFFFF';
+    c.beginPath(); c.ellipse(0, -24 + bob, 4.6, 5, 0, 0, 6.3); c.fill();
+  } else {
+    c.fillStyle = look.hair;
+    c.beginPath(); c.arc(-5, -31 + bob, 2.6, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(5, -31 + bob, 2.6, 0, 6.3); c.fill();
+  }
+  /* face */
+  if(dir !== 'up'){
+    var ex = dir === 'left' ? -1.6 : (dir === 'right' ? 1.6 : 0);
+    c.fillStyle = '#4A3B36';
+    c.beginPath(); c.arc(-2.6 + ex, -25 + bob, 1.15, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(2.6 + ex, -25 + bob, 1.15, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,150,170,.55)';
+    c.beginPath(); c.arc(-5 + ex, -22.4 + bob, 1.5, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(5 + ex, -22.4 + bob, 1.5, 0, 6.3); c.fill();
+  }
+  c.restore();
+}
+
+function drawMonster(c, m, t){
+  var bob = Math.sin(t/320 + m.ph) * 1.6;
+  c.save(); c.translate(m.x, m.y);
+  c.fillStyle = 'rgba(90,70,65,.18)';
+  c.beginPath(); c.ellipse(0, 0, 11, 4, 0, 0, 6.3); c.fill();
+  if(m.id === 'jelly'){
+    c.fillStyle = '#F7B3C6';
+    c.beginPath(); c.ellipse(0, -12 + bob, 12, 11, 0, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.6)';
+    c.beginPath(); c.ellipse(-4, -16 + bob, 3, 2.2, -.4, 0, 6.3); c.fill();
+    c.fillStyle = '#5B4B47';
+    c.beginPath(); c.arc(-3.6, -13 + bob, 1.3, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(3.6, -13 + bob, 1.3, 0, 6.3); c.fill();
+    c.strokeStyle = '#5B4B47'; c.lineWidth = 1;
+    c.beginPath(); c.arc(0, -10 + bob, 2.2, .3, 2.8); c.stroke();
+  } else if(m.id === 'raccoon'){
+    c.fillStyle = '#C9A88C';
+    c.beginPath(); c.ellipse(0, -12 + bob, 12, 10, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#8B6F57';
+    c.beginPath(); c.arc(-6, -19 + bob, 3.2, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(6, -19 + bob, 3.2, 0, 6.3); c.fill();
+    c.fillStyle = '#4A3B36';
+    c.fillRect(-8, -15 + bob, 16, 3.4);
+    c.fillStyle = '#FFF';
+    c.beginPath(); c.arc(-3.4, -13 + bob, 1.5, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(3.4, -13 + bob, 1.5, 0, 6.3); c.fill();
+    c.fillStyle = '#4A3B36';
+    c.beginPath(); c.arc(-3.4, -13 + bob, .7, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(3.4, -13 + bob, .7, 0, 6.3); c.fill();
+  } else if(m.id === 'cloudgolem'){
+    c.fillStyle = '#EAF4FB';
+    c.beginPath(); c.arc(-7, -12 + bob, 7, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(7, -12 + bob, 7, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(0, -15 + bob, 9, 0, 6.3); c.fill();
+    c.fillStyle = '#B9CFE0';
+    c.beginPath(); c.arc(-3.4, -10 + bob, 1.5, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(3.4, -10 + bob, 1.5, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,190,210,.6)';
+    c.beginPath(); c.arc(-6, -8 + bob, 1.6, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(6, -8 + bob, 1.6, 0, 6.3); c.fill();
+  } else {
+    c.fillStyle = '#F79AB6';
+    c.beginPath(); c.ellipse(0, -13 + bob, 11, 10, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#FFC2D6';
+    c.beginPath(); c.moveTo(-11,-14+bob); c.lineTo(-20,-20+bob); c.lineTo(-9,-9+bob); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(11,-14+bob); c.lineTo(20,-20+bob); c.lineTo(9,-9+bob); c.closePath(); c.fill();
+    c.fillStyle = '#5B4B47';
+    c.beginPath(); c.arc(-3.6, -15 + bob, 1.4, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(3.6, -15 + bob, 1.4, 0, 6.3); c.fill();
+    c.fillStyle = '#FFF';
+    c.beginPath(); c.arc(0, -8 + bob, 2, 0, 6.3); c.fill();
+  }
+  c.restore();
+  if(m.hp < m.maxHp){
+    var w = 26, pct = Math.max(0, m.hp / m.maxHp);
+    c.fillStyle = 'rgba(90,70,65,.25)';
+    c.fillRect(m.x - w/2, m.y - 30, w, 4);
+    c.fillStyle = '#FF8FAE';
+    c.fillRect(m.x - w/2, m.y - 30, w * pct, 4);
+  }
+}
+
+/* ============================================================
+   친구할까 — part 2: world render / input / realtime / UI
+   ============================================================ */
+var CV = null, CVX = null, CAM = {x:0,y:0};
+var KS = {up:false,down:false,left:false,right:false};
+var lastTs = 0, lastNet = 0, lastAtk = 0;
+
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function rrPath(c,x,y,w,h,r){
+  c.beginPath();
+  if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h);
+}
+function fitCanvas(){
+  var w = CV.parentElement;
+  var cw = w.clientWidth, ch = w.clientHeight;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  CV.width = Math.round(cw*dpr); CV.height = Math.round(ch*dpr);
+  CV.style.width = cw+'px'; CV.style.height = ch+'px';
+  CVX = CV.getContext('2d');
+  CVX.setTransform(dpr,0,0,dpr,0,0);
+  CV._w = cw; CV._h = ch;
+}
+
+/* ---------------- world render ---------------- */
+function tileAt(map, tx, ty){
+  if(tx<0||ty<0||tx>=map.w||ty>=map.h) return 'void';
+  for(var i=0;i<(map.paths||[]).length;i++){
+    var p = map.paths[i];
+    if(tx>=p.x && tx<p.x+p.w && ty>=p.y && ty<p.y+p.h) return 'path';
+  }
+  return map.kind;
+}
+function drawTile(c, map, tx, ty, px, py, t){
+  var k = tileAt(map, tx, ty);
+  if(map.kind === 'stone' || k === 'stone'){
+    var alt = ((tx + ty) % 2 === 0);
+    c.fillStyle = alt ? '#D9D0CA' : '#D1C7C0';
+    c.fillRect(px, py, TILE, TILE);
+    c.fillStyle = 'rgba(150,138,130,.28)';
+    if(alt) c.fillRect(px + 6, py + 9, 4, 2);
+    c.fillRect(px, py, TILE, 1); c.fillRect(px, py, 1, TILE);
+  } else if(k === 'path'){
+    c.fillStyle = '#F3E0C0'; c.fillRect(px, py, TILE, TILE);
+    c.fillStyle = 'rgba(214,186,150,.5)';
+    c.fillRect(px + 6, py + 10, 4, 2); c.fillRect(px + 19, py + 21, 4, 2);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(px, py, TILE, 2);
+  } else {
+    c.fillStyle = '#BFE7CC'; c.fillRect(px, py, TILE, TILE);
+    if((tx + ty) % 2 === 0){ c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(px, py, TILE, TILE); }
+    var h = (tx*37 + ty*91) % 7;
+    if(h < 3){
+      c.fillStyle = 'rgba(126,190,150,.55)';
+      c.fillRect(px + 8 + h*3, py + 12 + h*4, 4, 2);
+      c.fillRect(px + 20, py + 22 - h*2, 3, 2);
+    }
+  }
+}
+function drawTree(c, x, y, s){
+  s = s || 1;
+  c.fillStyle = 'rgba(90,70,65,.16)';
+  c.beginPath(); c.ellipse(x, y + 10*s, 13*s, 4.5*s, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#B08A6A'; c.fillRect(x - 3*s, y - 2*s, 6*s, 14*s);
+  c.fillStyle = '#79C79B';
+  c.beginPath(); c.arc(x, y - 12*s, 14*s, 0, 6.3); c.fill();
+  c.fillStyle = '#8FD6A8';
+  c.beginPath(); c.arc(x - 6*s, y - 17*s, 9*s, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(x + 7*s, y - 15*s, 8*s, 0, 6.3); c.fill();
+  c.fillStyle = '#A9E2BE';
+  c.beginPath(); c.arc(x - 4*s, y - 20*s, 4.6*s, 0, 6.3); c.fill();
+  c.fillStyle = '#FFC6D8';
+  c.beginPath(); c.arc(x + 6*s, y - 8*s, 1.8*s, 0, 6.3); c.fill();
+}
+function drawHouse(c, r, t){
+  var x = r.x*TILE, y = r.y*TILE, w = r.w*TILE, h = r.h*TILE;
+  c.fillStyle = 'rgba(90,70,65,.18)';
+  c.beginPath(); c.ellipse(x + w/2, y + h - 2, w*0.46, 7, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#FFF3E4'; c.fillRect(x + 3, y + h*0.45, w - 6, h*0.52);
+  c.strokeStyle = 'rgba(122,98,93,.22)'; c.lineWidth = 1.5;
+  c.strokeRect(x + 3, y + h*0.45, w - 6, h*0.52);
+  /* roof */
+  c.fillStyle = '#F3A992';
+  c.beginPath();
+  c.moveTo(x - 4, y + h*0.5); c.lineTo(x + w/2, y - 2); c.lineTo(x + w + 4, y + h*0.5);
+  c.closePath(); c.fill();
+  c.fillStyle = '#FFC5B2';
+  c.beginPath();
+  c.moveTo(x + 2, y + h*0.46); c.lineTo(x + w/2, y + 3); c.lineTo(x + w - 2, y + h*0.46);
+  c.closePath(); c.fill();
+  /* door + window */
+  c.fillStyle = '#C98F76';
+  rrPath(c, x + w/2 - 8, y + h - 20, 16, 18, 4); c.fill();
+  c.fillStyle = '#FFE7B8';
+  c.fillRect(x + 10, y + h*0.62, 12, 11);
+  c.fillRect(x + w - 22, y + h*0.62, 12, 11);
+  c.strokeStyle = '#E7D0B0'; c.lineWidth = 1.4;
+  c.strokeRect(x + 10, y + h*0.62, 12, 11);
+  c.strokeRect(x + w - 22, y + h*0.62, 12, 11);
+}
+function drawFountain(c, r, t){
+  var cx = (r.x + r.w/2)*TILE, cy = (r.y + r.h/2)*TILE;
+  c.fillStyle = 'rgba(90,70,65,.16)';
+  c.beginPath(); c.ellipse(cx, cy + 18, 30, 9, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#E6D8C6';
+  c.beginPath(); c.ellipse(cx, cy, 30, 18, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#9FD8F0';
+  c.beginPath(); c.ellipse(cx, cy, 23, 13, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#CDEFFB';
+  c.beginPath(); c.ellipse(cx - 6, cy - 3, 8, 4, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#E6D8C6'; c.fillRect(cx - 3, cy - 22, 6, 18);
+  c.fillStyle = 'rgba(255,255,255,.9)';
+  var hh = 8 + Math.abs(Math.sin(t/500)) * 10;
+  c.beginPath(); c.ellipse(cx, cy - 24 - hh/2, 2, hh/2, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#BFE9F8';
+  c.beginPath(); c.arc(cx - 12, cy - 6, 2.2, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(cx + 11, cy - 4, 1.8, 0, 6.3); c.fill();
+}
+function drawProp(c, p, t){
+  var x = (p.x + 0.5)*TILE, y = (p.y + 0.9)*TILE;
+  if(p.t === 'tree'){ drawTree(c, x, y, 1); return; }
+  if(p.t === 'rock'){
+    c.fillStyle = 'rgba(90,70,65,.18)';
+    c.beginPath(); c.ellipse(x, y + 2, 13, 5, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#B9AEA6';
+    c.beginPath(); c.ellipse(x, y - 8, 14, 12, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#CBC2BB';
+    c.beginPath(); c.ellipse(x - 4, y - 12, 6, 5, 0, 0, 6.3); c.fill();
+    return;
+  }
+  if(p.t === 'board'){
+    c.fillStyle = '#B08A6A'; c.fillRect(x - 12, y - 20, 4, 22); c.fillRect(x + 8, y - 20, 4, 22);
+    c.fillStyle = '#F3E0C0'; rrPath(c, x - 16, y - 30, 32, 16, 3); c.fill();
+    c.fillStyle = '#E7D0B0'; c.fillRect(x - 12, y - 26, 12, 2); c.fillRect(x - 12, y - 21, 18, 2);
+    return;
+  }
+  if(p.t === 'bench'){
+    c.fillStyle = '#C98F76';
+    c.fillRect(x - 16, y - 12, 32, 6);
+    c.fillRect(x - 16, y - 20, 32, 5);
+    c.fillStyle = '#A9735C'; c.fillRect(x - 13, y - 6, 4, 8); c.fillRect(x + 9, y - 6, 4, 8);
+    return;
+  }
+  if(p.t === 'barrel'){
+    c.fillStyle = '#C9A47C'; rrPath(c, x - 10, y - 20, 20, 20, 4); c.fill();
+    c.fillStyle = '#B08A62'; c.fillRect(x - 10, y - 15, 20, 2.5); c.fillRect(x - 10, y - 6, 20, 2.5);
+    c.fillStyle = '#DCEFFF'; c.fillRect(x - 7, y - 13, 14, 5);
+  }
+}
+function drawPortal(c, p, t){
+  var x = (p.x + 0.5)*TILE, y = (p.y + 0.5)*TILE;
+  var pulse = 0.5 + 0.5*Math.sin(t/420);
+  c.save();
+  c.globalAlpha = 0.25 + pulse*0.25;
+  c.fillStyle = p.col;
+  c.beginPath(); c.ellipse(x, y, 22, 13, 0, 0, 6.3); c.fill();
+  c.restore();
+  c.fillStyle = 'rgba(255,255,255,.85)';
+  c.beginPath(); c.ellipse(x, y, 16, 9, 0, 0, 6.3); c.fill();
+  c.fillStyle = p.col;
+  c.beginPath(); c.ellipse(x, y, 12, 6.5, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#fff';
+  c.font = '10px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(p.to === 'town' ? '🏡' : (p.to === 'farm' ? '🌱' : '⚔️'), x, y + 0.5);
+  /* label */
+  var lw = c.measureText(p.label).width;
+  c.fillStyle = 'rgba(255,255,255,.9)';
+  rrPath(c, x - 26, y - 26, 52, 13, 6); c.fill();
+  c.fillStyle = '#6B5450'; c.font = '9px "Gowun Dodum",sans-serif';
+  c.fillText(p.label, x, y - 19);
+}
+function drawPlot(c, i, plot, t){
+  var x = plot.x*TILE, y = plot.y*TILE;
+  c.fillStyle = '#D8B08A';
+  rrPath(c, x + 1, y + 1, TILE - 2, TILE - 2, 6); c.fill();
+  c.fillStyle = '#C39267';
+  rrPath(c, x + 3, y + 3, TILE - 6, TILE - 6, 5); c.fill();
+  c.fillStyle = 'rgba(150,110,78,.45)';
+  for(var f=0;f<3;f++) c.fillRect(x + 6, y + 8 + f*8, TILE - 12, 3.4);
+  var crop = S.crops[i];
+  if(crop && crop.crop){
+    var prog = clamp((now() - crop.planted) / Math.max(1, crop.ready - crop.planted), 0, 1);
+    var cx = x + TILE/2, base = y + TILE - 6;
+    var hgt = 6 + prog*16;
+    c.strokeStyle = '#5FAE7C'; c.lineWidth = 2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx, base);
+    c.quadraticCurveTo(cx + Math.sin(t/600 + i)*2, base - hgt*0.6, cx + Math.sin(t/600 + i)*2, base - hgt);
+    c.stroke();
+    c.fillStyle = '#8FD6A8';
+    c.beginPath(); c.ellipse(cx - 5, base - hgt*0.6, 4.4, 2.4, -0.4, 0, 6.3); c.fill();
+    c.beginPath(); c.ellipse(cx + 5, base - hgt*0.75, 4.4, 2.4, 0.4, 0, 6.3); c.fill();
+    if(prog >= 1){
+      var cd = cropById(crop.crop) || {id:'strawberry'};
+      c.fillStyle = cd.id === 'carrot' ? '#F08A3C' : cd.id === 'tulip' ? '#F26D9A' : cd.id === 'peach' ? '#FAB6C6' : cd.id === 'goldapple' ? '#F5C84B' : '#F2596F';
+      c.beginPath(); c.arc(cx + Math.sin(t/600 + i)*2, base - hgt - 2, 4.6, 0, 6.3); c.fill();
+      c.fillStyle = '#6FBF8E'; c.fillRect(cx - 3, base - hgt - 8, 6, 2.4);
+      var a = 0.45 + 0.55*Math.abs(Math.sin(t/240));
+      c.save(); c.globalAlpha = a; c.strokeStyle = '#FFF6C2'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(cx - 10, y + 9); c.lineTo(cx - 6, y + 9);
+      c.moveTo(cx - 8, y + 7); c.lineTo(cx - 8, y + 11); c.stroke(); c.restore();
+    } else {
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x + 6, y + TILE - 7, TILE - 12, 3);
+      c.fillStyle = '#8FD6A8'; c.fillRect(x + 6, y + TILE - 7, (TILE - 12)*prog, 3);
+    }
+  } else {
+    c.fillStyle = 'rgba(255,255,255,.32)';
+    c.beginPath(); c.arc(x + TILE/2, y + TILE/2, 7, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.4; c.setLineDash([3,2]);
+    c.beginPath(); c.arc(x + TILE/2, y + TILE/2, 7, 0, 6.3); c.stroke(); c.setLineDash([]);
+  }
+}
+function drawBubble(c, x, y, text, w){
+  c.font = '10px "Gowun Dodum",sans-serif';
+  var maxW = 112, words = String(text).split(''), lines = [], cur = '';
+  for(var i=0;i<words.length;i++){
+    if(c.measureText(cur + words[i]).width > maxW && cur){ lines.push(cur); cur = words[i]; if(lines.length===2) break; }
+    else cur += words[i];
+  }
+  if(cur && lines.length < 2) lines.push(cur);
+  var lh = 12, bw = 0, i2;
+  for(i2=0;i2<lines.length;i2++) bw = Math.max(bw, c.measureText(lines[i2]).width);
+  bw += 12;
+  var bh = lines.length*lh + 8;
+  var bx = clamp(x - bw/2, 4, w - bw - 4), by = y - bh - 26;
+  c.fillStyle = 'rgba(255,255,255,.96)';
+  rrPath(c, bx, by, bw, bh, 8); c.fill();
+  c.beginPath(); c.moveTo(x - 4, by + bh); c.lineTo(x + 4, by + bh); c.lineTo(x, by + bh + 5); c.closePath(); c.fill();
+  c.fillStyle = '#5F4B47'; c.textAlign = 'left'; c.textBaseline = 'top';
+  for(i2=0;i2<lines.length;i2++) c.fillText(lines[i2], bx + 6, by + 5 + i2*lh);
+}
+function renderWorld(t){
+  var c = CVX; if(!c) return;
+  var vw = CV._w, vh = CV._h;
+  var map = MAPS[S.map];
+  var mw = map.w*TILE, mh = map.h*TILE;
+  CAM.x = clamp(S.px - vw/2, 0, Math.max(0, mw - vw));
+  CAM.y = clamp(S.py - vh/2, 0, Math.max(0, mh - vh));
+  if(mw < vw) CAM.x = (mw - vw)/2;
+  if(mh < vh) CAM.y = (mh - vh)/2;
+  c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : '#AEDFC0';
+  c.fillRect(0,0,vw,vh);
+
+  var x0 = Math.floor(CAM.x/TILE), y0 = Math.floor(CAM.y/TILE);
+  var x1 = Math.ceil((CAM.x+vw)/TILE), y1 = Math.ceil((CAM.y+vh)/TILE);
+  for(var ty=y0; ty<=y1; ty++){
+    for(var tx=x0; tx<=x1; tx++){
+      drawTile(c, map, tx, ty, Math.round(tx*TILE - CAM.x), Math.round(ty*TILE - CAM.y), t);
+    }
+  }
+  /* house shadows + houses */
+  (map.houses||[]).forEach(function(h){ drawHouse(c, {x:h.x, y:h.y, w:h.w, h:h.h}, t); });
+  if(map.fountain) drawFountain(c, map.fountain, t);
+  (map.props||[]).forEach(function(p){
+    /* cull */
+    var px = p.x*TILE - CAM.x, py = p.y*TILE - CAM.y;
+    if(px < -80 || py < -80 || px > vw+80 || py > vh+80) return;
+    drawProp(c, p, t);
+  });
+  (map.portals||[]).forEach(function(p){
+    var px = p.x*TILE - CAM.x, py = p.y*TILE - CAM.y;
+    if(px < -60 || py < -80 || px > vw+60 || py > vh+60) return;
+    drawPortal(c, p, t);
+  });
+  if(map.plots){
+    map.plots.forEach(function(p, i){ drawPlot(c, i, p, t); });
+  }
+  /* monsters */
+  S.monsters.forEach(function(m){
+    if(m.dead) return;
+    m.screenX = m.x - CAM.x; m.screenY = m.y - CAM.y;
+    if(m.screenX < -60 || m.screenY < -80 || m.screenX > vw+60 || m.screenY > vh+80) return;
+    drawMonster(c, m, t);
+  });
+  /* other players */
+  Object.keys(S.others).forEach(function(id){
+    var o = S.others[id];
+    if(o.map !== S.map) return;
+    o.dx = o.dx == null ? o.x : o.dx + (o.x - o.dx) * 0.25;
+    o.dy = o.dy == null ? o.y : o.dy + (o.y - o.dy) * 0.25;
+    var sx = o.dx - CAM.x, sy = o.dy - CAM.y;
+    if(sx < -60 || sy < -80 || sx > vw+60 || sy > vh+80) return;
+    var lk = lookFor(o);
+    if(o.nick){
+      c.font = '9px "Gowun Dodum",sans-serif';
+      var tw = c.measureText(o.nick).width;
+      c.fillStyle = 'rgba(255,255,255,.92)';
+      rrPath(c, sx - tw/2 - 4, sy - 48, tw + 8, 13, 6); c.fill();
+      c.fillStyle = '#6B5450'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(o.nick, sx, sy - 41);
+    }
+    drawChar(c, sx, sy, o.dir || 'down', o.step || 0, lk, !!o.moving);
+    var b = S.bubbles[id];
+    if(b && b.until > Date.now()) drawBubble(c, sx, sy - 20, b.text, vw);
+  });
+  /* me */
+  var sx = S.px - CAM.x, sy = S.py - CAM.y;
+  var myLook = lookFor(S.me || {});
+  drawChar(c, sx, sy, S.dir, Math.floor(S.step), myLook, S.moving);
+  var mb = S.bubbles[S.me ? S.me.id : 'me'];
+  if(mb && mb.until > Date.now()) drawBubble(c, sx, sy - 20, mb.text, vw);
+
+  /* fx (damage numbers / gold) */
+  for(var i=S.fxs.length-1;i>=0;i--){
+    var f = S.fxs[i];
+    var age = (t - f.t0)/700;
+    if(age > 1){ S.fxs.splice(i,1); continue; }
+    c.save();
+    c.globalAlpha = 1 - age;
+    c.font = 'bold 13px Jua, sans-serif'; c.textAlign = 'center';
+    c.fillStyle = f.col || '#E2768F';
+    c.strokeStyle = '#fff'; c.lineWidth = 3;
+    c.strokeText(f.text, f.x - CAM.x, f.y - CAM.y - age*26);
+    c.fillText(f.text, f.x - CAM.x, f.y - CAM.y - age*26);
+    c.restore();
+  }
+}
+
+/* ---------------- input / update ---------------- */
+function blockedAt(x, y){
+  var map = MAPS[S.map];
+  var pts = [[x-8, y-2],[x+8, y-2],[x-8, y+5],[x+8, y+5]];
+  for(var i=0;i<pts.length;i++){
+    var tx = Math.floor(pts[i][0]/TILE), ty = Math.floor(pts[i][1]/TILE);
+    if(solidAt(S.map, tx, ty)) return true;
+  }
+  return false;
+}
+function updateWorld(dt){
+  var dx = 0, dy = 0;
+  if(KS.left) dx -= 1;
+  if(KS.right) dx += 1;
+  if(KS.up) dy -= 1;
+  if(KS.down) dy += 1;
+  if(dx || dy){
+    var len = Math.sqrt(dx*dx + dy*dy);
+    dx /= len; dy /= len;
+    S.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    var spd = 112;
+    var nx = S.px + dx*spd*dt, ny = S.py + dy*spd*dt;
+    if(!blockedAt(nx, S.py)) S.px = nx;
+    if(!blockedAt(S.px, ny)) S.py = ny;
+    S.moving = true;
+    S.step += dt*9;
+  } else {
+    S.moving = false;
+  }
+  /* monsters wander */
+  for(var i=0;i<S.monsters.length;i++){
+    var m = S.monsters[i];
+    if(m.dead){ m.respawn -= dt; if(m.respawn <= 0){ m.dead = false; m.hp = m.maxHp; m.x = m.hx; m.y = m.hy; } continue; }
+    m.timer -= dt;
+    if(m.timer <= 0){ m.timer = 2 + Math.random()*3; m.tx = m.hx + (Math.random()-0.5)*120; m.ty = m.hy + (Math.random()-0.5)*90; }
+    var ddx = m.tx - m.x, ddy = m.ty - m.y, d = Math.hypot(ddx, ddy) || 1;
+    if(d > 4 && !(m.hurt > 0)){ m.x += ddx/d * 16 * dt; m.y += ddy/d * 16 * dt; }
+    if(m.hurt > 0) m.hurt -= dt;
+  }
+  /* send position */
+  var t = performance.now();
+  if(t - lastNet > 110){
+    lastNet = t;
+    if(chan){
+      try{
+        chan.send({ type:'broadcast', event:'pos', payload:{
+          id: S.me.id, nick: S.me.nickname, avatar: S.me.avatar, title: S.me.title,
+          x: Math.round(S.px), y: Math.round(S.py), dir: S.dir, moving: S.moving, map: S.map
+        }});
+      }catch(e){}
+    }
+  }
+  updateTarget();
+}
+function nearestPortal(){
+  var map = MAPS[S.map], best = null, bd = 999;
+  (map.portals||[]).forEach(function(p){
+    var cx = (p.x + 0.5)*TILE, cy = (p.y + 0.5)*TILE;
+    var d = Math.hypot(cx - S.px, cy - S.py);
+    if(d < 44 && d < bd){ bd = d; best = p; }
+  });
+  return best;
+}
+function nearestMonster(){
+  var best = null, bd = 52;
+  S.monsters.forEach(function(m){
+    if(m.dead) return;
+    var d = Math.hypot(m.x - S.px, m.y - S.py);
+    if(d < bd){ bd = d; best = m; }
+  });
+  return best;
+}
+function nearestPlot(){
+  var map = MAPS[S.map]; if(!map.plots) return null;
+  var best = null, bd = 46;
+  map.plots.forEach(function(p, i){
+    var cx = (p.x + 0.5)*TILE, cy = (p.y + 0.5)*TILE;
+    var d = Math.hypot(cx - S.px, cy - S.py);
+    if(d < bd){ bd = d; best = { i:i, p:p }; }
+  });
+  return best;
+}
+function nearestPlayer(){
+  var best = null, bd = 56;
+  Object.keys(S.others).forEach(function(id){
+    var o = S.others[id];
+    if(o.map !== S.map) return;
+    var d = Math.hypot(o.x - S.px, o.y - S.py);
+    if(d < bd){ bd = d; best = o; }
+  });
+  return best;
+}
+function updateTarget(){
+  var p = nearestPortal();
+  if(p){ S.target = { kind:'portal', portal:p }; setHint('이동 · ' + p.label); return; }
+  var m = nearestMonster();
+  if(m){ S.target = { kind:'monster', m:m }; setHint('공격 · ' + m.name); return; }
+  var pl = nearestPlot();
+  if(pl){
+    var crop = S.crops[pl.i];
+    if(crop && crop.crop){
+      var ready = crop.ready - now() <= 0;
+      S.target = { kind:'plot', i:pl.i, ready:ready };
+      setHint(ready ? '수확!' : ((cropById(crop.crop)||{}).name || '작물') + ' ' + fmtSec(crop.ready - now()));
+    } else {
+      S.target = { kind:'plot', i:pl.i, ready:false };
+      setHint('씨앗 심기');
+    }
+    return;
+  }
+  var o = nearestPlayer();
+  if(o){ S.target = { kind:'player', o:o }; setHint('프로필 · ' + (o.nick || '주민')); return; }
+  S.target = null;
+  setHint('');
+}
+function setHint(txt){
+  var h = $('hint');
+  if(!h) return;
+  if(!txt){ h.style.display = 'none'; return; }
+  h.style.display = 'block';
+  h.textContent = 'A · ' + txt;
+  $('aLabel').textContent = txt.length > 10 ? txt.slice(0,10) : txt;
+}
+function doAction(){
+  var t = S.target;
+  if(!t){ toast('가까이 다가가면 행동할 수 있어요'); return; }
+  if(t.kind === 'portal'){ enterMap(t.portal.to); return; }
+  if(t.kind === 'monster'){ attackMonster(t.m); return; }
+  if(t.kind === 'plot'){ tapPlot(t.i); return; }
+  if(t.kind === 'player'){ openProfile(t.o.id); return; }
+}
+
+/* ============================================================
+   친구할까 — part 3: maps, actions, realtime, sheets, boot
+   ============================================================ */
+var chan = null, loopStarted = false, chatChan = null;
+
+function applyMe(patch){
+  if(!S.me) return;
+  for(var k in patch) S.me[k] = patch[k];
+  var g = $('goldTxt'); if(g) g.textContent = fmtN(S.me.gold);
+  var l = $('lvTxt'); if(l) l.textContent = S.me.level;
+}
+
+/* ---------------- maps ---------------- */
+function spawnMonsters(key){
+  S.monsters = [];
+  if(key !== 'dungeon') return;
+  var map = MAPS.dungeon, spots = [];
+  for(var y=2;y<map.h-2;y++) for(var x=2;x<map.w-2;x++){
+    if(!solidAt('dungeon', x, y)) spots.push({x:x, y:y});
+  }
+  var list = ['jelly','jelly','raccoon','cloudgolem','bubbledragon'];
+  for(var i=0;i<list.length && spots.length;i++){
+    var sp = spots.splice(rnd(spots.length), 1)[0];
+    var def = null;
+    for(var j=0;j<MONSTERS.length;j++) if(MONSTERS[j].id === list[i]) def = MONSTERS[j];
+    if(!def) continue;
+    S.monsters.push({
+      id:def.id, name:def.name, em:def.em, gold:def.gold,
+      maxHp:def.hp, hp:def.hp,
+      hx:(sp.x+0.5)*TILE, hy:(sp.y+0.7)*TILE, x:(sp.x+0.5)*TILE, y:(sp.y+0.7)*TILE,
+      tx:(sp.x+0.5)*TILE, ty:(sp.y+0.7)*TILE, timer:0, ph:Math.random()*6, dead:false, respawn:0, hurt:0
+    });
+  }
+}
+function enterMap(key){
+  S.map = key;
+  var m = MAPS[key];
+  S.px = (m.spawn.x + 0.5)*TILE;
+  S.py = (m.spawn.y + 0.8)*TILE;
+  S.dir = 'down'; S.moving = false;
+  var nm = $('mapName'); if(nm) nm.textContent = m.name;
+  S.bubbles = {};
+  spawnMonsters(key);
+  if(key === 'farm') loadFarm();
+  joinChannel(key);
+}
+function joinChannel(key){
+  if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
+  S.others = {};
+  chan = sb.channel('world:' + key, { config:{ presence:{ key: S.me.id }, broadcast:{ self:false } } });
+  chan.on('presence', { event:'sync' }, function(){
+    var st = {};
+    try{ st = chan.presenceState() || {}; }catch(e){}
+    Object.keys(st).forEach(function(k){
+      var arr = st[k]; if(!arr || !arr.length) return;
+      var meta = arr[0];
+      if(!meta || meta.id === S.me.id) return;
+      var o = S.others[meta.id] || { dx: meta.x, dy: meta.y };
+      o.id = meta.id; o.nick = meta.nick; o.avatar = meta.avatar; o.title = meta.title;
+      o.x = meta.x; o.y = meta.y; o.map = key; o.dir = 'down'; o.moving = false;
+      S.others[meta.id] = o;
+    });
+  });
+  chan.on('presence', { event:'leave' }, function(e){
+    (e.leftPresences || []).forEach(function(pr){ if(pr.id) delete S.others[pr.id]; });
+  });
+  chan.on('broadcast', { event:'pos' }, function(msg){
+    var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
+    var o = S.others[p.id] || { dx:p.x, dy:p.y };
+    o.id = p.id; o.nick = p.nick; o.avatar = p.avatar; o.title = p.title;
+    o.x = p.x; o.y = p.y; o.dir = p.dir; o.moving = p.moving; o.map = p.map;
+    S.others[p.id] = o;
+  });
+  chan.subscribe(function(status){
+    if(status === 'SUBSCRIBED'){
+      try{ chan.track({ id:S.me.id, nick:S.me.nickname, avatar:S.me.avatar, title:S.me.title, x:S.px, y:S.py }); }catch(e){}
+    }
+  });
+}
+
+/* ---------------- farm ---------------- */
+async function loadFarm(){
+  if(!S.me) return;
+  var r = await sb.from('farm_plots').select('plot_idx,crop_id,planted_at,ready_at')
+    .eq('player_id', S.me.id).order('plot_idx',{ascending:true});
+  if(r.error) return;
+  S.crops = [];
+  for(var i=0;i<6;i++) S.crops.push({ i:i, crop:null });
+  (r.data || []).forEach(function(row){
+    if(row.crop_id){
+      S.crops[row.plot_idx] = { i:row.plot_idx, crop:row.crop_id,
+        planted:new Date(row.planted_at).getTime(), ready:new Date(row.ready_at).getTime() };
+    }
+  });
+}
+function openCropPicker(idx){
+  var h = '<h3>무엇을 심을까요?</h3><div class="tiny" style="text-align:center;margin-bottom:8px">내 골드 🪙 ' + fmtN(S.me.gold) + '</div>';
+  CROPS.forEach(function(c){
+    var ok = S.me.gold >= c.seed;
+    h += '<div class="frow" style="margin-bottom:8px">' +
+      '<div class="face">' + c.em + '</div>' +
+      '<div class="info"><div class="nm">' + c.name + '</div>' +
+      '<div class="sub">' + c.grow + '초 · 씨앗 🪙' + c.seed + ' → 수확 🪙' + c.gold + '</div></div>' +
+      '<button class="btn sm ' + (ok ? 'mint' : 'ghost') + '" data-doplant="' + c.id + '" data-plot="' + idx + '"' +
+      (ok ? '' : ' disabled') + '>심기</button></div>';
+  });
+  openSheet(h);
+  document.querySelectorAll('[data-doplant]').forEach(function(b){
+    b.addEventListener('click', function(){ doPlant(+b.getAttribute('data-plot'), b.getAttribute('data-doplant')); });
+  });
+}
+async function doPlant(idx, cropId){
+  try{
+    var r = await rpc('pt_plant', py({ p_plot: idx, p_crop: cropId }));
+    applyMe({ gold: r.gold });
+    S.crops[idx] = { i:idx, crop:cropId, planted:new Date(r.planted_at).getTime(), ready:new Date(r.ready_at).getTime() };
+    closeSheet();
+    var c = cropById(cropId);
+    toast('🌱 ' + (c ? c.name : '씨앗') + '을 심었어요!', 'ok');
+  }catch(e){ toast(errText(e), 'bad'); }
+}
+function tapPlot(i){
+  var crop = S.crops[i];
+  if(!crop || !crop.crop){ openCropPicker(i); return; }
+  if(crop.ready - now() > 0){
+    var c = cropById(crop.crop);
+    toast((c ? c.name : '작물') + ' ' + fmtSec(crop.ready - now()) + ' 뒤에 다 자라요 🌱');
+    return;
+  }
+  harvest(i);
+}
+async function harvest(i){
+  var crop = S.crops[i];
+  try{
+    var r = await rpc('pt_harvest', py({ p_plot: i }));
+    applyMe({ gold:r.gold, level:r.level, exp:r.exp });
+    S.crops[i] = { i:i, crop:null };
+    S.fxs.push({ x:S.px, y:S.py - 34, text:'+🪙' + r.gold_gain, t0:performance.now() + 80, col:'#D9922A' });
+    var c = cropById(crop.crop);
+    toast('🎉 ' + (c ? c.name : '작물') + ' 수확! 🪙 +' + r.gold_gain, 'ok');
+  }catch(e){ toast(errText(e), 'bad'); }
+}
+
+/* ---------------- combat ---------------- */
+function attackMonster(m){
+  var t = performance.now();
+  if(t - lastAtk < 330) return;
+  lastAtk = t;
+  var dmg = 8 + Math.round(S.me.level * 1.8) + rnd(4);
+  var crit = Math.random() < 0.14;
+  if(crit) dmg *= 2;
+  m.hp -= dmg; m.hurt = 0.16;
+  S.fxs.push({ x:m.x, y:m.y - 20, text:(crit ? '💥' : '') + dmg, t0:t, col: crit ? '#E05A7B' : '#C4567B' });
+  if(m.hp <= 0){
+    m.dead = true; m.respawn = 3.4;
+    S.fxs.push({ x:m.x, y:m.y - 34, text:'+🪙' + m.gold, t0:t + 120, col:'#D9922A' });
+    awardKill(m);
+  }
+}
+async function awardKill(m){
+  try{
+    var r = await rpc('pt_hunt', py({ p_monster: m.id }));
+    applyMe({ gold:r.gold, level:r.level, exp:r.exp });
+    toast('💛 ' + m.name + ' 처치! 🪙 +' + r.gold_gain + ' · EXP +' + r.exp_gain, 'ok');
+  }catch(e){
+    if(String(e.raw || '').indexOf('TOO_FAST') >= 0) return;
+    toast(errText(e), 'bad');
+  }
+}
+
+/* ---------------- chat ---------------- */
+function pushChatLog(html){
+  var box = $('chatLog'); if(!box) return;
+  var d = document.createElement('div');
+  d.innerHTML = html;
+  box.appendChild(d);
+  while(box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 14000);
+}
+function onChatMessage(m){
+  if(!m) return;
+  var mine = S.me && m.sender_id === S.me.id;
+  if(m.msg_type === 'gift'){
+    var g = {}; try{ g = JSON.parse(m.content); }catch(e){}
+    pushChatLog('🎁 <b>' + esc(m.sender_nick) + '</b>님이 <b>' + esc(g.to_nick || '친구') + '</b>님에게 🪙' + fmtN(g.amount || 0) + ' 선물!');
+    bubble(m.sender_id, '🎁 ' + fmtN(g.amount || 0) + ' 골드!');
+    return;
+  }
+  if(m.msg_type === 'system'){
+    var s = {}; try{ s = JSON.parse(m.content); }catch(e){}
+    pushChatLog('🎉 <b>' + esc(m.sender_nick) + '</b>님이 파티 던전 「' + esc(s.title || '') + '」을 열었어요');
+    return;
+  }
+  pushChatLog((mine ? '<b>나</b>' : '<b>' + esc(m.sender_nick) + '</b>') + ' · ' + esc(m.content));
+  bubble(m.sender_id, m.content);
+}
+function bubble(id, text){
+  if(!id) return;
+  S.bubbles[id] = { text: String(text).slice(0, 60), until: Date.now() + 4500 };
+}
+async function sendChat(){
+  var inp = $('chatInput'); if(!inp) return;
+  var v = inp.value.trim(); if(!v) return;
+  inp.value = '';
+  try{
+    await rpc('pt_say', py({ p_room:'plaza', p_content: v }));
+    bubble(S.me.id, v);
+  }catch(e){ toast(errText(e), 'bad'); inp.value = v; }
+}
+function startChatChannel(){
+  if(chatChan) return;
+  chatChan = sb.channel('plaza-chat')
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages', filter:'room=eq.plaza' },
+      function(p){ onChatMessage(p.new); })
+    .subscribe();
+}
+
+/* ---------------- sheets ---------------- */
+function closeSheet(){ $('sheetHost').innerHTML = ''; }
+function openSheet(html){
+  $('sheetHost').innerHTML = '<div class="mask" data-close="1"><div class="sheet"><div class="handle"></div>' + html + '</div></div>';
+  var mask = document.querySelector('.mask[data-close]');
+  if(mask) mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
+  var b = $('sheetClose'); if(b) b.addEventListener('click', closeSheet);
+}
 function playerInfo(id){
+  if(S.me && id === S.me.id) return S.me;
   if(S.people[id]) return S.people[id];
-  if(S.me && S.me.id === id) return S.me;
-  for(var i=0;i<S.online.length;i++) if(S.online[i].id === id) return S.online[i];
+  for(var i=0;i<S.friends.length;i++) if(S.friends[i].id === id) return S.friends[i];
   return null;
 }
 async function fetchPlayer(id){
   if(S.people[id]) return S.people[id];
   var r = await sb.from('players').select('id,nickname,avatar,title,level,bio').eq('id', id).single();
-  if(r.error) return null;
-  S.people[id] = r.data;
-  return r.data;
-}
-
-/* ---------- RPC ---------- */
-async function rpc(fn, args){
-  var r = await sb.rpc(fn, args || {});
-  if(r.error){
-    var e = new Error(errText(r.error));
-    e.raw = String(r.error.message || '');
-    e.code = r.error.code;
-    throw e;
-  }
-  if(r.data && r.data.srv){ S.offset = new Date(r.data.srv).getTime() - Date.now(); }
-  return r.data;
-}
-function py(extra){
-  return Object.assign({ p_id: S.me.id, p_pin: S.pin }, extra || {});
-}
-
-/* ---------- header ---------- */
-function renderHeader(){
-  if(!S.me) return;
-  var g = $('goldTxt'), lv = $('lvTxt');
-  var g2 = fmtN(S.me.gold);
-  if(g.textContent !== g2){ g.textContent = g2; g.parentElement.animate(
-      [{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}], {duration:260}); }
-  lv.textContent = S.me.level;
-}
-function applyMe(patch){
-  if(!S.me) return;
-  for(var k in patch) S.me[k] = patch[k];
-  renderHeader();
-}
-
-/* ---------- tabs ---------- */
-function setTab(name){
-  S.tab = name;
-  var tabs = document.querySelectorAll('.tab');
-  for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === name);
-  var scr = document.querySelectorAll('.screen');
-  for(var j=0;j<scr.length;j++) scr[j].classList.toggle('on', scr[j].id === 'scr-' + name);
-  var act = $('scr-' + name); if(act && act.scrollTop) act.scrollTop = 0;
-  if(name === 'plaza'){ renderPlaza(); startTownLoop(); }
-  if(name === 'farm'){ loadFarm(true); }
-  if(name === 'dungeon'){ renderDungeon(); }
-  if(name === 'social'){ renderSocial(); }
-}
-
-/* ============================================================
-   town canvas
-   ============================================================ */
-var TO = { raf:null, last:0 };
-function tvPlace(el){ el.style.left = el._x + '%'; el.style.top = el._y + '%'; }
-function townSync(online){
-  var layer = $('townLayer');
-  if(!layer) return;
-  var ids = {};
-  for(var i=0;i<online.length;i++) ids[online[i].id] = online[i];
-  Array.prototype.forEach.call(layer.children, function(el){
-    if(!ids[el.getAttribute('data-uid')]) el.remove();
-  });
-  for(var j=0;j<online.length && j<8;j++){
-    var p = online[j];
-    var el = layer.querySelector('[data-uid="' + p.id + '"]');
-    if(!el){
-      el = document.createElement('div');
-      el.className = 'tv';
-      el.setAttribute('data-uid', p.id);
-      el.innerHTML = '<span class="e"></span><span class="n"></span>';
-      el._x = 12 + Math.random()*74;
-      el._y = 28 + Math.random()*44;
-      tvPlace(el);
-      layer.appendChild(el);
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){
-        el._x = 12 + Math.random()*74; el._y = 28 + Math.random()*44; tvPlace(el);
-      }); });
-    }
-    el.querySelector('.e').textContent = p.avatar || '🐰';
-    el.querySelector('.n').textContent = (S.me && p.id === S.me.id) ? '나' : (p.nickname || '');
-  }
-}
-function townWander(){
-  if(S.tab !== 'plaza') return;
-  var layer = $('townLayer'); if(!layer) return;
-  Array.prototype.forEach.call(layer.children, function(el, i){
-    if(Math.random() < 0.35) return;
-    el._x = 12 + Math.random()*74;
-    el._y = 28 + Math.random()*44;
-    tvPlace(el);
-  });
-}
-
-function drawHouse(c, x, y, w, h, roof, wall){
-  c.fillStyle = 'rgba(110,90,85,.16)'; c.fillRect(x-1, y+h, w+2, 2);
-  c.fillStyle = wall; c.fillRect(x, y, w, h);
-  c.strokeStyle = 'rgba(122,98,93,.35)'; c.lineWidth = 0.9;
-  c.strokeRect(x+0.45, y+0.45, w-0.9, h-0.9);
-  /* roof */
-  c.fillStyle = roof; c.fillRect(x-2, y-4, w+4, 4.2);
-  c.fillRect(x+2.5, y-7, w-5, 3);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x-1, y-3.2, w-2, 1);
-  /* door + windows */
-  c.fillStyle = '#C98F76'; c.fillRect(x+((w/2)|0)-2.5, y+h-7, 5, 7);
-  c.fillStyle = '#FFE7B8'; c.fillRect(x+2, y+3, 4.5, 4.5);
-  c.strokeStyle = 'rgba(122,98,93,.3)'; c.strokeRect(x+2, y+3, 4.5, 4.5);
-  c.fillStyle = '#FFE7B8'; c.fillRect(x+w-6.5, y+3, 4.5, 4.5);
-  c.strokeRect(x+w-6.5, y+3, 4.5, 4.5);
-}
-function drawTree(c, x, y){
-  c.fillStyle = 'rgba(110,90,85,.14)'; c.beginPath(); c.ellipse(x, y+7, 5, 2, 0, 0, 6.3); c.fill();
-  c.fillStyle = '#B08A6A'; c.fillRect(x-1.2, y+2, 2.6, 5);
-  c.fillStyle = '#6FC39A'; c.fillRect(x-5.5, y-3, 11, 7);
-  c.fillStyle = '#57B48A'; c.fillRect(x-3.5, y-6.5, 7, 4);
-  c.fillStyle = '#8FD3AE'; c.fillRect(x-4, y-2, 4, 4);
-  c.fillStyle = '#FFC6D8'; c.fillRect(x+2.4, y-5, 1.6, 1.6);
-}
-function drawCloud(c, x, y){
-  c.fillStyle = 'rgba(255,255,255,.95)';
-  c.fillRect(x, y, 13, 4); c.fillRect(x+3, y-2, 8, 4); c.fillRect(x+10, y-1, 5, 3);
-  c.fillStyle = '#EAF5FF'; c.fillRect(x+1, y+3, 11, 1);
-}
-function drawScene(c, w, h, actors, t){
-  /* sky */
-  var sky = c.createLinearGradient(0,0,0,24);
-  sky.addColorStop(0,'#A9DDFF'); sky.addColorStop(1,'#E4F5FF');
-  c.fillStyle = sky; c.fillRect(0,0,w,24);
-  c.fillStyle = '#FFE39B'; c.beginPath(); c.arc(w-16, 8, 6.5, 0, 6.3); c.fill();
-  c.fillStyle = '#FFF7D2'; c.beginPath(); c.arc(w-16, 8, 3.4, 0, 6.3); c.fill();
-  drawCloud(c, 14, 6);
-  drawCloud(c, 66, 10);
-  drawCloud(c, 106, 4);
-
-  /* hills */
-  c.fillStyle = '#B7E4C8';
-  c.beginPath(); c.ellipse(30, 26, 46, 12, 0, 0, 6.3); c.fill();
-  c.beginPath(); c.ellipse(120, 26, 52, 13, 0, 0, 6.3); c.fill();
-
-  /* ground */
-  var g = c.createLinearGradient(0,20,0,h);
-  g.addColorStop(0,'#C4EBCF'); g.addColorStop(1,'#AEDEC0');
-  c.fillStyle = g; c.fillRect(0,22,w,h-22);
-  for(var y=22;y<h;y+=6) for(var x=0;x<w;x+=6){
-    if((((x/6)|0)+((y/6)|0))%2===0){ c.fillStyle='rgba(255,255,255,.20)'; c.fillRect(x,y,6,6); }
-  }
-
-  /* path */
-  c.fillStyle = '#F2DCB8'; c.fillRect(0, 50, w, 12);
-  c.fillStyle = '#E3C7A0'; c.fillRect(0, 50, w, 1.2); c.fillRect(0, 61, w, 1.2);
-  c.fillStyle = 'rgba(214,185,150,.55)';
-  for(var px=0;px<w;px+=8){ c.fillRect(px+2, 53, 3, 1.8); c.fillRect(px+5, 57, 2.4, 1.8); }
-
-  /* pond */
-  c.fillStyle = '#8FD3F2'; c.beginPath(); c.ellipse(22, 69, 15, 5.5, 0, 0, 6.3); c.fill();
-  c.fillStyle = '#B7E6F8'; c.beginPath(); c.ellipse(22, 69.8, 11, 3.8, 0, 0, 6.3); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(16, 67, 4, 1); c.fillRect(25, 69, 3, 1);
-  c.fillStyle = '#7FC6E8'; c.fillRect(20, 66, 1.6, 1.6);
-
-  /* fountain landmark */
-  c.fillStyle = '#E6D8C6'; c.fillRect(86, 52, 12, 4);
-  c.fillStyle = '#CFE9F6'; c.fillRect(87, 51, 10, 2);
-  c.fillStyle = '#FFFFFF'; c.fillRect(91, 47, 1.6, 4);
-
-  /* houses */
-  drawHouse(c, 88, 24, 26, 19, '#FFB79F', '#FFF4E6');
-  drawHouse(c, 128, 27, 20, 16, '#C5B2F0', '#FBF7FF');
-  drawHouse(c, 56, 27, 21, 17, '#FFD98A', '#FFF9EA');
-
-  /* trees */
-  drawTree(c, 10, 34); drawTree(c, 42, 24); drawTree(c, 154, 40); drawTree(c, 168, 28);
-  drawTree(c, 34, 72); drawTree(c, 162, 70);
-
-  /* flowers */
-  var fl = ['#FF9DBB','#FFE07A','#BFA7F5','#FFFFFF'];
-  for(var i=0;i<30;i++){
-    var fx2 = (i*37)%w, fy = 34 + (i*23)%(h-36);
-    if(fy > 47 && fy < 63) continue;
-    c.fillStyle = fl[i%4]; c.fillRect(fx2, fy, 1.6, 1.6);
-  }
-
-}
-
-
-function townLoop(ts){
-  if(!TO.last) TO.last = ts;
-  var dt = Math.min(64, ts - TO.last); TO.last = ts;
-  var c = TO.ctx; if(!c) return;
-  drawScene(c, TO.w, TO.h, [], ts);
-  if(S.tab === 'plaza') TO.raf = requestAnimationFrame(townLoop);
-  else TO.raf = null;
-}
-var wanderTimer = null;
-function startTownLoop(){
-  var cv = $('townCv'); if(!cv) return;
-  if(!wanderTimer) wanderTimer = setInterval(townWander, 2600);
-  var w = 180, h = 79, dpr = 2;
-  cv.width = w * dpr; cv.height = h * dpr;
-  var ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  TO.ctx = ctx; TO.w = w; TO.h = h;
-  if(!TO.raf){ TO.last = 0; TO.raf = requestAnimationFrame(townLoop); }
-}
-function drawHero(){
-  var cv = $('heroCv'); if(!cv) return;
-  var w = 176, h = 76, dpr = 2;
-  cv.width = w * dpr; cv.height = h * dpr;
-  var c = cv.getContext('2d');
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var g = c.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,'#EAF7FF'); g.addColorStop(.55,'#FFF3E9'); g.addColorStop(1,'#EFFBEE');
-  c.fillStyle = g; c.fillRect(0,0,w,h);
-  c.fillStyle = '#FFEFB8'; c.beginPath(); c.arc(w-24, 16, 9, 0, 6.3); c.fill();
-  c.fillStyle = '#FFF9DF'; c.beginPath(); c.arc(w-24, 16, 5, 0, 6.3); c.fill();
-  drawCloud(c, 26, 12); drawCloud(c, 104, 8); drawCloud(c, 150, 22);
-
-  c.fillStyle = '#DCF3E4';
-  c.beginPath(); c.ellipse(30, h-6, 62, 26, 0, 0, 6.3); c.fill();
-  c.beginPath(); c.ellipse(150, h-4, 70, 24, 0, 0, 6.3); c.fill();
-  c.fillStyle = '#CFEEDA'; c.fillRect(0, h-16, w, 16);
-  c.fillStyle = '#C2E7D1';
-  for(var x=0;x<w;x+=8){ c.fillRect(x, h-16, 4, 2); }
-
-  drawHouse(c, 20, 44, 22, 17, '#FFD3C4', '#FFF7EE');
-  drawHouse(c, 130, 48, 17, 14, '#E2D7FA', '#FFF9FF');
-  drawHouse(c, 74, 36, 19, 15, '#FFE9B4', '#FFFCF3');
-  drawTree(c, 6, 56); drawTree(c, 56, 54); drawTree(c, 108, 60); drawTree(c, 160, 52);
-
-  var chars = [{x:52,y:66,em:'🐰',ph:0},{x:88,y:68,em:'🐻',ph:2},{x:114,y:64,em:'🍑',ph:4}];
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  chars.forEach(function(ch){
-    c.fillStyle = 'rgba(120,100,95,.16)';
-    c.beginPath(); c.ellipse(ch.x, ch.y+7, 4.5, 2, 0, 0, 6.3); c.fill();
-    c.font = '15px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
-    c.fillText(ch.em, ch.x, ch.y + Math.sin(ch.ph) * 0.8);
-  });
-}
-
-/* ============================================================
-   plaza
-   ============================================================ */
-function renderPlaza(){
-  renderOnline();
-  renderChat();
-}
-function renderOnline(){
-  var strip = $('onlineStrip');
-  if(!S.online.length){
-    strip.innerHTML = '<div class="empty" style="width:100%">아직 아무도 없어요. 첫 주민이 되어 보세요! 🌱</div>';
-  } else {
-    var h = '';
-    for(var i=0;i<S.online.length;i++){
-      var p = S.online[i];
-      var me = (S.me && p.id === S.me.id);
-      h += '<div class="mem' + (me ? ' on' : '') + '" data-uid="' + p.id + '">' +
-           '<div class="face">' + esc(p.avatar || '🐰') + '</div>' +
-           '<div class="nm">' + esc(me ? '나' : p.nickname) + '</div></div>';
-    }
-    strip.innerHTML = h;
-  }
-  $('onlineCnt').textContent = S.online.length;
-  $('totalCnt').textContent = S.total;
-  townSync(S.online);
-}
-function msgHtml(m){
-  var mine = S.me && m.sender_id === S.me.id;
-  if(m.msg_type === 'gift'){
-    var g = {};
-    try{ g = JSON.parse(m.content); }catch(e){}
-    return '<div class="cmsg' + (mine ? ' me' : '') + '"><div class="face">🎁</div><div class="body">' +
-      '<div class="giftcard"><div class="grow"><div class="ginfo">' +
-      '<div class="gt"><b>' + esc(m.sender_nick) + '</b>님이 <b>' + esc(g.to_nick || '친구') + '</b>님에게</div>' +
-      '<div class="ga">🪙 ' + fmtN(g.amount || 0) + ' 골드</div>' +
-      (g.note ? '<div class="tiny">“' + esc(g.note) + '”</div>' : '') +
-      '</div><div class="heart">💝</div></div></div></div></div>';
-  }
-  if(m.msg_type === 'system'){
-    var s = {};
-    try{ s = JSON.parse(m.content); }catch(e){}
-    var b = null;
-    for(var i=0;i<BOSSES.length;i++) if(BOSSES[i].id === s.boss) b = BOSSES[i];
-    return '<div class="cmsg"><div class="face">🎉</div><div class="body">' +
-      '<div class="who"><b>' + esc(m.sender_nick) + '</b></div>' +
-      '<div class="syscard">🎉 <b>' + esc(m.sender_nick) + '</b>님이 「' + esc(s.title || '파티') + '」 파티 던전을 열었어요!' +
-      '<div class="tiny mt6">' + (b ? esc(b.em + ' ' + b.name) : '보스') + ' · 같이 잡으면 보너스 골드 +20%</div>' +
-      '<div class="go"><button class="btn sm lav" data-joinroom="' + esc(s.room || '') + '">같이 가기 👫</button></div></div>' +
-      '</div></div>';
-  }
-  return '<div class="cmsg' + (mine ? ' me' : '') + '">' +
-    '<div class="face">' + esc(m.sender_avatar || '🐰') + '</div>' +
-    '<div class="body"><div class="who">' + (mine ? '<b>나</b>' : '<b>' + esc(m.sender_nick) + '</b>' +
-      (m.sender_title ? '<span class="badge">' + esc(m.sender_title) + '</span>' : '')) + '</div>' +
-    '<div class="bubble">' + esc(m.content) + '</div></div></div>';
-}
-function renderChat(){
-  var list = $('chatList');
-  if(!S.msgs.length){
-    list.innerHTML = '<div class="empty">아직 대화가 없어요 🍃<br>“안녕!” 하고 첫 인사를 남겨 보세요</div>';
-    return;
-  }
-  var h = '';
-  for(var i=0;i<S.msgs.length;i++) h += msgHtml(S.msgs[i]);
-  list.innerHTML = h;
-  scrollChat();
-}
-function scrollChat(){
-  var box = $('chatScroll');
-  if(!box) return;
-  var go = function(){ box.scrollTop = box.scrollHeight + 200; };
-  go(); requestAnimationFrame(go); setTimeout(go, 120);
-}
-async function loadPlaza(){
-  var r = await sb.from('chat_messages')
-    .select('id,room,sender_id,sender_nick,sender_avatar,sender_title,content,msg_type,created_at')
-    .eq('room','plaza').order('id',{ascending:false}).limit(50);
-  if(!r.error && r.data){
-    S.msgs = r.data.slice().reverse();
-    renderChat();
-  }
-}
-async function refreshTown(){
-  try{
-    var d = await rpc('pt_town');
-    S.online = d.online || []; S.total = d.total || 0;
-    S.online.forEach(function(p){ S.people[p.id] = p; });
-    if(S.tab === 'plaza') renderOnline();
-  }catch(e){}
-}
-async function sendChat(){
-  var inp = $('chatInput');
-  var v = (inp.value || '').trim();
-  if(!v) return;
-  inp.value = '';
-  try{
-    await rpc('pt_say', py({ p_room:'plaza', p_content: v }));
-  }catch(e){ toast(errText(e), 'bad'); inp.value = v; }
-}
-
-/* ---------- message actions ---------- */
-document.addEventListener('click', async function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-joinroom]') : null;
-  if(el){
-    var rid = el.getAttribute('data-joinroom');
-    if(!rid) return;
-    toast('파티에 들어가는 중…');
-    try{
-      await rpc('pt_party_join', py({ p_room: rid }));
-      S.party.room = rid;
-      setTab('dungeon'); setDungeonMode('party'); await openParty(rid);
-    }catch(e){ toast(errText(e), 'bad'); }
-  }
-});
-
-/* ============================================================
-   profile sheet / gift / dm / friend
-   ============================================================ */
-function closeSheet(){ $('sheetHost').innerHTML = ''; }
-function openSheet(html){
-  $('sheetHost').innerHTML = '<div class="mask" data-close="1"><div class="sheet"><div class="handle"></div>' + html + '</div></div>';
-  document.querySelectorAll('.mask[data-close]').forEach(function(m){
-    m.addEventListener('click', function(e){ if(e.target === m) closeSheet(); });
-  });
-  var btn = $('sheetClose');
-  if(btn) btn.addEventListener('click', closeSheet);
+  if(!r.error) S.people[id] = r.data;
+  return r.data || null;
 }
 async function openProfile(id){
   var p = playerInfo(id) || await fetchPlayer(id);
   if(!p){ toast('프로필을 불러오지 못했어요', 'bad'); return; }
-  var mine = S.me && p.id === S.me.id;
   S.curProfile = p;
+  var mine = S.me && p.id === S.me.id;
   var h = '<div class="profilehead"><div class="face">' + esc(p.avatar || '🐰') + '</div>' +
     '<div style="font-family:Jua,sans-serif;font-size:19px">' + esc(p.nickname) + '</div>' +
     (p.title ? '<span class="badge pink">' + esc(p.title) + '</span>' : '') +
@@ -961,13 +1479,24 @@ async function openProfile(id){
       '<button class="btn ghost" id="sheetClose">닫기</button></div>';
   }
   openSheet(h);
+  bindActions();
+}
+function bindActions(){
+  document.querySelectorAll('[data-gift]').forEach(function(b){
+    b.onclick = function(){ openGift(b.getAttribute('data-gift')); };
+  });
+  document.querySelectorAll('[data-dm]').forEach(function(b){
+    b.onclick = function(){ openDM(b.getAttribute('data-dm')); };
+  });
+  document.querySelectorAll('[data-friend]').forEach(function(b){
+    b.onclick = function(){ askFriend(b.getAttribute('data-friend')); };
+  });
 }
 function openGift(id){
-  var p = S.curProfile || playerInfo(id);
+  var p = (S.curProfile && S.curProfile.id === id) ? S.curProfile : playerInfo(id);
   var h = '<h3>' + esc(p ? p.nickname : '친구') + '님에게 선물</h3>' +
     '<div class="tiny" style="text-align:center">내 골드 🪙 ' + fmtN(S.me.gold) + '</div>' +
-    '<div class="giftamt mt10">' +
-    [10,50,100,300].map(function(a){
+    '<div class="giftamt mt10">' + [10,50,100,300].map(function(a){
       return '<button class="btn' + (S.me.gold >= a ? ' pink' : ' ghost') + '" data-gamp="' + a + '"' +
         (S.me.gold >= a ? '' : ' disabled') + '>' + a + '</button>';
     }).join('') + '</div>' +
@@ -975,798 +1504,41 @@ function openGift(id){
     '<button class="btn mint" id="giftSendCustom">보내기</button></div>' +
     '<div class="tiny mt10" style="text-align:center">선물은 광장에 하트와 함께 알려져요 💗</div>';
   openSheet(h);
-  var host = document.querySelector('.sheet');
-  host.querySelectorAll('[data-gamp]').forEach(function(b){
-    b.addEventListener('click', function(){ doGift(id, +b.getAttribute('data-gamp')); });
+  document.querySelectorAll('[data-gamp]').forEach(function(b){
+    b.onclick = function(){ doGift(id, +b.getAttribute('data-gamp')); };
   });
-  $('giftSendCustom').addEventListener('click', function(){
+  $('giftSendCustom').onclick = function(){
     var v = parseInt(($('giftCustom').value || '').replace(/[^0-9]/g,''), 10);
     if(!v || v < 1) return toast('금액을 적어 주세요', 'bad');
     doGift(id, v);
-  });
+  };
 }
 async function doGift(id, amt){
   try{
-    var r = await rpc('pt_gift', py({ p_target: id, p_amount: amt, p_note: '' }));
+    var r = await rpc('pt_gift', py({ p_target:id, p_amount:amt, p_note:'' }));
     applyMe({ gold: r.gold });
     closeSheet();
     toast('🎁 ' + fmtN(amt) + ' 골드를 선물했어요!', 'ok');
-    for(var i=0;i<5;i++){
-      setTimeout(function(){ fxEmoji(['💗','💝','🌸','✨'][i%4], window.innerWidth/2 + rnd(120)-60, window.innerHeight/2 + rnd(80)-40); }, i*110);
-    }
   }catch(e){ toast(errText(e), 'bad'); }
 }
 async function askFriend(id){
   try{
-    var r = await rpc('pt_friend_request', py({ p_target: id }));
+    var r = await rpc('pt_friend_request', py({ p_target:id }));
     closeSheet();
     toast(r.status === 'accepted' ? '🤝 서로 친구가 되었어요!' : '🤝 친구 신청을 보냈어요', 'ok');
     loadFriends();
   }catch(e){ toast(errText(e), 'bad'); }
-}
-function openDM(otherId){
-  var p = playerInfo(otherId) || S.curProfile;
-  S.dm.other = otherId; S.dm.nick = p ? p.nickname : '친구'; S.dm.avatar = p ? p.avatar : '🐰';
-  S.dm.msgs = [];
-  S.sub = 'dm';
-  closeSheet();
-  setTab('social');
-  startDMPoll();
-}
-function startDMPoll(){
-  stopDMPoll();
-  S.dm.timer = setInterval(loadDM, 3000);
-}
-function stopDMPoll(){
-  if(S.dm.timer){ clearInterval(S.dm.timer); S.dm.timer = null; }
-}
-var dmBusy = false;
-async function loadDM(){
-  if(!S.dm.other || !S.me || dmBusy) return;
-  dmBusy = true;
-  try{
-    var d = await rpc('pt_dm_history', py({ p_other: S.dm.other }));
-    var next = d.messages || [];
-    var sig = function(arr){ return arr.map(function(m){ return m.created_at + '|' + m.content; }).join('~'); };
-    var same = sig(S.dm.msgs) === sig(next);
-    S.dm.msgs = next;
-    if(!same && S.sub === 'dm'){
-      var list = $('dmList');
-      if(list){
-        list.innerHTML = next.length
-          ? next.map(msgHtml).join('')
-          : '<div class="empty">아직 대화가 없어요<br>먼저 말을 걸어 볼까요? 💌</div>';
-        var sc = $('scr-social'); if(sc) sc.scrollTop = sc.scrollHeight;
-      }
-    }
-  }catch(e){} finally { dmBusy = false; }
-}
-async function sendDM(){
-  var inp = $('dmInput'); if(!inp) return;
-  var v = (inp.value || '').trim(); if(!v) return;
-  inp.value = '';
-  var room = dmRoom(S.me.id, S.dm.other);
-  try{
-    await rpc('pt_say', py({ p_room: room, p_content: v }));
-    await loadDM();
-  }catch(e){ toast(errText(e), 'bad'); inp.value = v; }
-}
-function dmRoom(a, b){ return String(a) < String(b) ? 'dm:' + a + ':' + b : 'dm:' + b + ':' + a; }
-
-/* ============================================================
-   farm
-   ============================================================ */
-var farmTimer = null;
-async function loadFarm(render){
-  if(!S.me) return;
-  var r = await sb.from('farm_plots').select('plot_idx,crop_id,planted_at,ready_at')
-    .eq('player_id', S.me.id).order('plot_idx',{ascending:true});
-  if(!r.error){
-    S.crops = [];
-    for(var i=0;i<6;i++) S.crops.push({i:i, crop:null, planted:null, ready:null});
-    (r.data || []).forEach(function(row){
-      if(row.crop_id){
-        S.crops[row.plot_idx] = { i:row.plot_idx, crop:row.crop_id,
-          planted:new Date(row.planted_at).getTime(), ready:new Date(row.ready_at).getTime() };
-      }
-    });
-  }
-  if(render !== false) renderFarm();
-}
-function cropById(id){
-  for(var i=0;i<CROPS.length;i++) if(CROPS[i].id === id) return CROPS[i];
-  return null;
-}
-var FARM = { ctx:null, w:360, h:300, plots:[], raf:null, actor:null, tap:null };
-
-function farmPlots(){
-  var arr=[], w=88, h=72, gx=30, gy=126, g2=16, v2=24;
-  for(var i=0;i<6;i++){
-    var col=i%3, row=(i/3)|0;
-    arr.push({ i:i, x:gx+col*(w+g2), y:gy+row*(h+v2), w:w, h:h });
-  }
-  return arr;
-}
-function rr(c,x,y,w,h,r){
-  c.beginPath();
-  if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h);
-}
-function fCloud(c,x,y,s){
-  c.fillStyle='rgba(255,255,255,.95)';
-  c.fillRect(x,y,16*s,5*s); c.fillRect(x+4*s,y-3*s,9*s,5*s); c.fillRect(x+12*s,y-1*s,7*s,4*s);
-  c.fillStyle='#EAF5FF'; c.fillRect(x+1*s,y+4*s,13*s,1.4*s);
-}
-function fSun(c,x,y){
-  c.fillStyle='rgba(255,228,155,.35)'; c.beginPath(); c.arc(x,y,22,0,6.3); c.fill();
-  c.fillStyle='#FFE49B'; c.beginPath(); c.arc(x,y,14,0,6.3); c.fill();
-  c.fillStyle='#FFF6CE'; c.beginPath(); c.arc(x,y,8,0,6.3); c.fill();
-}
-function drawFence(c, y){
-  c.fillStyle='#F6E7CF';
-  c.fillRect(0,y,360,4);
-  c.fillStyle='#E7D0B0';
-  c.fillRect(0,y+4,360,2);
-  for(var x=6;x<360;x+=26){
-    c.fillStyle='#FBF1DF'; c.fillRect(x, y-5, 5, 14);
-    c.fillStyle='#E7D0B0'; c.fillRect(x+3.4, y-5, 1.6, 14);
-  }
-}
-function drawHut(c, x, y){
-  /* wall */
-  c.fillStyle='#FFF3E2'; c.fillRect(x, y, 58, 34);
-  c.strokeStyle='rgba(122,98,93,.28)'; c.lineWidth=1; c.strokeRect(x+.5, y+.5, 57, 33);
-  /* roof */
-  c.fillStyle='#F0A48C';
-  c.beginPath(); c.moveTo(x-6, y+2); c.lineTo(x+29, y-20); c.lineTo(x+64, y+2); c.closePath(); c.fill();
-  c.fillStyle='#FFC4B0';
-  c.beginPath(); c.moveTo(x-2, y); c.lineTo(x+29, y-16); c.lineTo(x+60, y); c.closePath(); c.fill();
-  /* door + window */
-  c.fillStyle='#C98F76'; rr(c, x+22, y+14, 14, 20, 3); c.fill();
-  c.fillStyle='#FFE7B8'; c.fillRect(x+6, y+10, 10, 9);
-  c.strokeStyle='#E7D0B0'; c.strokeRect(x+6.5, y+10.5, 9, 8);
-  /* chimney smoke */
-  c.fillStyle='rgba(255,255,255,.7)';
-  c.beginPath(); c.arc(x+48, y-22, 3.2, 0, 6.3); c.fill();
-  c.beginPath(); c.arc(x+53, y-30, 4, 0, 6.3); c.fill();
-}
-function drawBarrel(c, x, y){
-  c.fillStyle='#C9A47C'; rr(c, x, y, 20, 22, 4); c.fill();
-  c.fillStyle='#B08A62'; c.fillRect(x, y+5, 20, 2); c.fillRect(x, y+15, 20, 2);
-  c.fillStyle='#DCEFFF'; c.fillRect(x+2, y+8, 16, 6);
-}
-function drawPlant(c, cx, cy, id, prog, ts){
-  var sway = Math.sin(ts/620 + cx*0.7) * 1.3;
-  if(prog < 0.14){
-    c.fillStyle = '#9A7A58';
-    c.beginPath(); c.arc(cx, cy-2, 2.2, 0, 6.3); c.fill();
-    c.fillStyle = '#7FBE96'; c.fillRect(cx-.8, cy-5.5, 1.6, 3.4);
-    return;
-  }
-  var hgt = 10 + Math.min(1, prog) * 30;
-  c.strokeStyle = '#5FAE7C'; c.lineWidth = 2.6; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(cx, cy);
-  c.quadraticCurveTo(cx + sway*0.6, cy - hgt*0.55, cx + sway, cy - hgt);
-  c.stroke();
-  var leaves = prog < 0.38 ? 1 : (prog < 0.72 ? 2 : 3);
-  for(var i=0;i<leaves;i++){
-    var ly = cy - hgt*(0.32 + i*0.2);
-    var dir = (i%2===0) ? 1 : -1;
-    c.fillStyle = i===0 ? '#8FD6A8' : '#78C795';
-    c.beginPath(); c.ellipse(cx + dir*(7+i*1.6) + sway*0.4, ly, 7 - i*0.6, 3.9, dir*0.45, 0, 6.3); c.fill();
-  }
-  if(prog >= 0.995) drawFruit(c, cx + sway, cy - hgt, id, ts);
-}
-function drawFruit(c, x, y, id, ts){
-  var bob = Math.sin(ts/480 + x) * 0.9; y += bob;
-  if(id === 'strawberry'){
-    c.fillStyle = '#F2596F';
-    c.beginPath(); c.moveTo(x-5.4, y-4); c.quadraticCurveTo(x, y+7.5, x+5.4, y-4);
-    c.quadraticCurveTo(x, y-9.5, x-5.4, y-4); c.fill();
-    c.fillStyle = '#6FBF8E'; c.fillRect(x-4.4, y-8.6, 8.8, 3); c.fillRect(x-1.6, y-11.4, 3.2, 3);
-    c.fillStyle = '#FFE1E7';
-    c.fillRect(x-2.4, y-1.6, 1.3, 1.3); c.fillRect(x+1, y-0.2, 1.3, 1.3); c.fillRect(x-0.8, y+2.6, 1.3, 1.3);
-  } else if(id === 'carrot'){
-    c.fillStyle = '#F08A3C';
-    c.beginPath(); c.moveTo(x-4.4, y-6.4); c.lineTo(x+4.4, y-6.4); c.lineTo(x, y+8); c.closePath(); c.fill();
-    c.fillStyle = '#FFB073'; c.fillRect(x-2.8, y-5, 2, 8);
-    c.fillStyle = '#6FBF8E'; c.fillRect(x-4.4, y-10.6, 3, 4.4); c.fillRect(x-0.4, y-11.6, 3, 5.4); c.fillRect(x+2.8, y-9.8, 3, 3.4);
-  } else if(id === 'peach'){
-    c.fillStyle = '#FAB6C6'; c.beginPath(); c.arc(x, y, 5.8, 0, 6.3); c.fill();
-    c.fillStyle = '#F79AAE'; c.beginPath(); c.arc(x+2.2, y+1, 3.2, 0, 6.3); c.fill();
-    c.fillStyle = '#FFD9E2'; c.beginPath(); c.arc(x-2, y-2.4, 1.6, 0, 6.3); c.fill();
-    c.fillStyle = '#6FBF8E'; c.beginPath(); c.ellipse(x+4.6, y-6.2, 3.6, 1.9, -0.5, 0, 6.3); c.fill();
-  } else if(id === 'tulip'){
-    c.fillStyle = '#F26D9A';
-    c.beginPath(); c.moveTo(x-5.6, y-4); c.quadraticCurveTo(x, y+4, x+5.6, y-4);
-    c.quadraticCurveTo(x+2.6, y-12, x, y-6); c.quadraticCurveTo(x-2.6, y-12, x-5.6, y-4); c.fill();
-    c.fillStyle = '#FFA3C1'; c.fillRect(x-2, y-8, 4, 5);
-  } else {
-    c.fillStyle = '#F5C84B'; c.beginPath(); c.arc(x, y-1, 5.8, 0, 6.3); c.fill();
-    c.fillStyle = '#FFE79B'; c.beginPath(); c.arc(x-2.2, y-3.2, 2.1, 0, 6.3); c.fill();
-    c.fillStyle = '#6FBF8E'; c.beginPath(); c.ellipse(x+3, y-7.6, 3.2, 1.7, -0.6, 0, 6.3); c.fill();
-  }
-}
-function fSparkle(c, x, y, r, a){
-  c.save(); c.globalAlpha = a; c.strokeStyle = '#FFF6C2'; c.lineWidth = 1.7; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(x-r, y); c.lineTo(x+r, y); c.moveTo(x, y-r); c.lineTo(x, y+r); c.stroke();
-  c.restore();
-}
-function drawFarmScene(ts){
-  var c = FARM.ctx; if(!c) return;
-  var W = 360, H = 300;
-  /* sky */
-  var sky = c.createLinearGradient(0,0,0,84);
-  sky.addColorStop(0,'#A9DDFF'); sky.addColorStop(1,'#E8F7FF');
-  c.fillStyle = sky; c.fillRect(0,0,W,84);
-  fSun(c, 312, 26);
-  fCloud(c, 30, 26, 1); fCloud(c, 96, 14, 0.8); fCloud(c, 176, 30, 0.9); fCloud(c, 250, 12, 0.7);
-  /* hills */
-  c.fillStyle = '#BFE7CC';
-  c.beginPath(); c.ellipse(80, 92, 110, 26, 0, 0, 6.3); c.fill();
-  c.beginPath(); c.ellipse(290, 90, 100, 24, 0, 0, 6.3); c.fill();
-  /* grass */
-  var gg = c.createLinearGradient(0,76,0,H);
-  gg.addColorStop(0,'#C8EDD4'); gg.addColorStop(1,'#AEDFC0');
-  c.fillStyle = gg; c.fillRect(0,76,W,H-76);
-  /* grass tufts */
-  c.fillStyle = 'rgba(126,190,150,.55)';
-  for(var i=0;i<70;i++){
-    var gx = (i*53)%354 + 3, gy = 84 + (i*37)%(H-92);
-    c.fillRect(gx, gy, 3.4, 1.3);
-  }
-  /* fence */
-  drawFence(c, 78);
-  /* hut & barrel */
-  drawHut(c, 18, 40);
-  drawBarrel(c, 316, 96);
-  /* dirt under hut */
-  c.fillStyle = '#EAD6B8';
-  c.beginPath(); c.ellipse(48, 92, 34, 9, 0, 0, 6.3); c.fill();
-  /* plots */
-  for(var k=0;k<FARM.plots.length;k++){
-    var p = FARM.plots[k];
-    var crop = S.crops[p.i] || null;
-    /* soil rim */
-    c.fillStyle = 'rgba(120,90,70,.10)';
-    rr(c, p.x-3, p.y-1, p.w+6, p.h+7, 13); c.fill();
-    c.fillStyle = '#D3A87F';
-    rr(c, p.x-2, p.y-2, p.w+4, p.h+4, 12); c.fill();
-    var soil = c.createLinearGradient(0, p.y, 0, p.y+p.h);
-    soil.addColorStop(0,'#C79A6E'); soil.addColorStop(1,'#B8885C');
-    c.fillStyle = soil;
-    rr(c, p.x, p.y, p.w, p.h, 10); c.fill();
-    /* furrows */
-    c.fillStyle = 'rgba(150,110,78,.45)';
-    for(var f=0;f<4;f++){ rr(c, p.x+7, p.y+9+f*16, p.w-14, 5, 2.5); c.fill(); }
-    c.fillStyle = 'rgba(255,236,214,.28)';
-    for(var f2=0;f2<4;f2++){ rr(c, p.x+7, p.y+9+f2*16, p.w-14, 1.6, 0.8); c.fill(); }
-    /* content */
-    var cx = p.x + p.w/2, base = p.y + p.h - 12;
-    if(crop && crop.crop){
-      var cd = cropById(crop.crop) || {id:'strawberry'};
-      var prog = (now() - crop.planted) / Math.max(1, (crop.ready - crop.planted));
-      prog = Math.max(0, Math.min(1, prog));
-      drawPlant(c, cx, base, crop.crop, prog, ts);
-      if(prog >= 1){
-        var a = 0.55 + Math.sin(ts/220)*0.45;
-        fSparkle(c, p.x+16, p.y+18, 4.2, a);
-        fSparkle(c, p.x+p.w-16, p.y+26, 3.6, 1-a);
-        fSparkle(c, p.x+p.w/2+18, p.y+12, 3, a*0.8);
-        c.fillStyle = 'rgba(255,246,194,.9)';
-        rr(c, p.x+p.w/2-24, p.y+p.h-13, 48, 12, 6); c.fill();
-        c.fillStyle = '#8A6A2E'; c.font = '8.5px Jua, sans-serif';
-        c.textAlign='center'; c.textBaseline='middle';
-        c.fillText('수확!', p.x+p.w/2, p.y+p.h-7);
-      } else {
-        var pw = (p.w-20) * prog;
-        c.fillStyle = 'rgba(255,255,255,.55)'; rr(c, p.x+10, p.y+p.h-12, p.w-20, 5, 2.5); c.fill();
-        c.fillStyle = '#8FD6A8'; rr(c, p.x+10, p.y+p.h-12, Math.max(2,pw), 5, 2.5); c.fill();
-      }
-    } else {
-      /* empty: little dimples + plus */
-      c.fillStyle = 'rgba(120,88,62,.35)';
-      c.beginPath(); c.arc(cx-14, p.y+24, 1.6, 0, 6.3); c.fill();
-      c.beginPath(); c.arc(cx+12, p.y+38, 1.6, 0, 6.3); c.fill();
-      c.beginPath(); c.arc(cx-6, p.y+50, 1.6, 0, 6.3); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.85)';
-      c.beginPath(); c.arc(cx, p.y+p.h/2-2, 15, 0, 6.3); c.fill();
-      c.strokeStyle = '#D9B893'; c.lineWidth = 2; c.setLineDash([4,3]);
-      c.beginPath(); c.arc(cx, p.y+p.h/2-2, 15, 0, 6.3); c.stroke(); c.setLineDash([]);
-      c.fillStyle = '#C79A6E';
-      c.fillRect(cx-6, p.y+p.h/2-3.4, 12, 2.8); c.fillRect(cx-1.4, p.y+p.h/2-9, 2.8, 12);
-    }
-  }
-}
-function farmLoop(ts){
-  if(!FARM.ctx) return;
-  drawFarmScene(ts);
-  if(S.tab === 'farm') FARM.raf = requestAnimationFrame(farmLoop);
-  else { FARM.raf = null; }
-}
-function startFarmLoop(){
-  var cv = $('farmCv'); if(!cv) return;
-  if(!FARM.ctx){
-    var W = 360, H = 300, dpr = 2;
-    cv.width = W*dpr; cv.height = H*dpr;
-    var c = cv.getContext('2d');
-    c.setTransform(dpr,0,0,dpr,0,0);
-    FARM.ctx = c;
-    FARM.plots = farmPlots();
-    cv.addEventListener('click', function(e){
-      var r = cv.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width * W;
-      var y = (e.clientY - r.top) / r.height * H;
-      for(var i=0;i<FARM.plots.length;i++){
-        var p = FARM.plots[i];
-        if(x >= p.x-6 && x <= p.x+p.w+6 && y >= p.y-6 && y <= p.y+p.h+6){ farmTap(p.i); return; }
-      }
-    });
-  }
-  if(!FARM.raf) FARM.raf = requestAnimationFrame(farmLoop);
-}
-function moveActor(i){
-  var el = $('farmActor');
-  if(!el) return;
-  var p = FARM.plots[i]; if(!p) return;
-  el.style.left = ((p.x + p.w/2) / 360 * 100) + '%';
-  el.style.top = ((p.y + p.h - 4) / 300 * 100) + '%';
-  el.classList.add('walk');
-  clearTimeout(el._wt);
-  el._wt = setTimeout(function(){ el.classList.remove('walk'); }, 520);
-}
-function farmTap(i){
-  if(!S.me) return;
-  var crop = S.crops[i];
-  var p = FARM.plots[i];
-  moveActor(i);
-  if(!crop || !crop.crop){
-    setTimeout(function(){ openCropPicker(i); }, 380);
-    return;
-  }
-  var left = crop.ready - now();
-  var cd = cropById(crop.crop);
-  if(left > 0){
-    setTimeout(function(){ toast((cd ? cd.name : '작물') + ' ' + fmtSec(left) + ' 뒤에 다 자라요 🌱'); }, 320);
-    return;
-  }
-  setTimeout(function(){ doHarvest(i); }, 400);
-}
-function renderFarm(){
-  startFarmLoop();
-  var el = $('farmActor');
-  if(el && S.me){
-    var e = el.querySelector('.e');
-    if(e) e.textContent = S.me.avatar || '🍓';
-    if(!el.style.left){ el.style.left = '7%'; el.style.top = '97%'; }
-  }
-  var guide = $('cropGuide');
-  if(guide){
-    guide.innerHTML = CROPS.map(function(c){
-      return '<div class="crow"><span class="ce">' + c.em + '</span>' +
-        '<span class="cn">' + c.name + '</span>' +
-        '<span class="ct">' + c.grow + '초</span>' +
-        '<span class="cp">🪙' + c.seed + ' → <b>🪙' + c.gold + '</b></span></div>';
-    }).join('');
-  }
-}
-function farmTick(){
-  /* 캔버스 애니메이션이 계속 그리므로 별도 갱신 없음 */
-}
-function openCropPicker(idx){
-  var h = '<h3>무엇을 심을까요?</h3><div class="tiny" style="text-align:center;margin-bottom:8px">내 골드 🪙 ' + fmtN(S.me.gold) + '</div>';
-  CROPS.forEach(function(c){
-    var ok = S.me.gold >= c.seed;
-    h += '<div class="frow" style="margin-bottom:8px">' +
-      '<div class="face">' + c.em + '</div>' +
-      '<div class="info"><div class="nm">' + c.name + '</div>' +
-      '<div class="sub">' + c.grow + '초 · 씨앗 🪙' + c.seed + ' → 수확 🪙' + c.gold + '</div></div>' +
-      '<button class="btn sm ' + (ok ? 'mint' : 'ghost') + '" data-doplant="' + c.id + '" data-plot="' + idx + '"' +
-      (ok ? '' : ' disabled') + '>심기</button></div>';
-  });
-  openSheet(h);
-}
-function floatGold(i, amount){
-  var box = document.querySelector('.farmbox');
-  var p = FARM.plots[i];
-  if(!box || !p) return;
-  var d = document.createElement('div');
-  d.className = 'goldfloat';
-  d.textContent = '+🪙' + amount;
-  d.style.left = ((p.x + p.w/2) / 360 * 100) + '%';
-  d.style.top = ((p.y + 8) / 300 * 100) + '%';
-  box.appendChild(d);
-  setTimeout(function(){ d.remove(); }, 1150);
-}
-async function doPlant(idx, cropId){
-  try{
-    var r = await rpc('pt_plant', py({ p_plot: idx, p_crop: cropId }));
-    applyMe({ gold: r.gold });
-    S.crops[idx] = { i:idx, crop:cropId, planted:new Date(r.planted_at).getTime(), ready:new Date(r.ready_at).getTime() };
-    closeSheet(); renderFarm();
-    toast('🌱 씨앗을 심었어요!', 'ok');
-  }catch(e){ toast(errText(e), 'bad'); }
-}
-async function doHarvest(idx){
-  var p = S.crops[idx];
-  if(!p || !p.crop) return;
-  if(p.ready - now() > 0) return toast('아직 자라는 중이에요 🌱', 'bad');
-  try{
-    var c = cropById(p.crop);
-    var r = await rpc('pt_harvest', py({ p_plot: idx }));
-    applyMe({ gold:r.gold, level:r.level, exp:r.exp });
-    S.crops[idx] = { i:idx, crop:null };
-    S.harvests++;
-    renderFarm();
-    floatGold(idx, r.gold_gain);
-    toast('🎉 ' + (c ? c.name : '작물') + ' 수확! 🪙 +' + r.gold_gain, 'ok');
-    fxEmoji('✨', window.innerWidth/2, window.innerHeight/2);
-  }catch(e){ toast(errText(e), 'bad'); }
-}
-
-/* ============================================================
-   dungeon
-   ============================================================ */
-var DMODE = 'solo';
-var soloTimer = null;
-function setDungeonMode(m){
-  DMODE = m;
-  $('segSolo').classList.toggle('on', m === 'solo');
-  $('segParty').classList.toggle('on', m === 'party');
-  $('soloWrap').style.display = (m === 'solo') ? '' : 'none';
-  $('partyWrap').style.display = (m === 'party') ? '' : 'none';
-  if(m === 'solo'){ renderSolo(); }
-  else { if(S.party.room) openParty(S.party.room); else renderPartyList(); }
-}
-function renderDungeon(){
-  setDungeonMode(DMODE);
-}
-function renderSolo(){
-  var m = MONSTERS[S.solo.idx];
-  if(S.solo.hp <= 0 || !S.solo.hp) S.solo.hp = m.hp;
-  var bw = $('battleWrap');
-  bw.innerHTML =
-    '<div class="battle" id="battleBox">' +
-      '<div class="mon" id="soloMon">' + m.em + '</div>' +
-      '<div style="font-family:Jua,sans-serif;font-size:17px;margin-top:2px">' + m.name + '</div>' +
-      '<div class="hpbar"><i id="soloHpBar" style="width:100%"></i></div>' +
-      '<div class="tiny"><span id="soloHpTxt">' + m.hp + '/' + m.hp + '</span> · 처치 보상 🪙' + m.gold + ' · EXP ' + m.exp + '</div>' +
-      '<div class="row gap6 mt10">' +
-        '<button class="btn pink" id="soloAtk" style="flex:1;padding:12px">👊 공격!</button>' +
-        '<button class="btn ghost" id="soloAuto" style="width:78px">자동</button>' +
-      '</div></div>';
-  var h = '';
-  MONSTERS.forEach(function(mm, i){
-    h += '<div class="mcard' + (i === S.solo.idx ? ' sel' : '') + '" data-mon="' + i + '">' +
-      '<div class="em">' + mm.em + '</div><div class="nm">' + mm.name + '</div>' +
-      '<div class="st">🪙' + mm.gold + ' · EXP ' + mm.exp + '</div></div>';
-  });
-  $('mgrid').innerHTML = h;
-  $('soloAtk').addEventListener('click', soloAttack);
-  $('soloAuto').addEventListener('click', toggleSoloAuto);
-  updateSoloHp();
-}
-function updateSoloHp(){
-  var m = MONSTERS[S.solo.idx];
-  var bar = $('soloHpBar'), txt = $('soloHpTxt');
-  if(!bar) return;
-  var pct = Math.max(0, S.solo.hp / m.hp * 100);
-  bar.style.width = pct + '%';
-  txt.textContent = Math.max(0, Math.ceil(S.solo.hp)) + '/' + m.hp;
-}
-function showDmg(dmg, crit){
-  var box = $('battleBox'); if(!box) return;
-  var d = document.createElement('div');
-  d.className = 'dmg';
-  d.textContent = (crit ? '💥' : '') + dmg;
-  d.style.left = '50%';
-  d.style.top = (42 + rnd(20)) + '%';
-  d.style.fontSize = crit ? '26px' : '20px';
-  box.appendChild(d);
-  setTimeout(function(){ d.remove(); }, 820);
-  var mon = $('soloMon');
-  if(mon){ mon.classList.remove('hit'); void mon.offsetWidth; mon.classList.add('hit'); }
-}
-function soloAttack(){
-  if(!S.me) return;
-  var t = Date.now();
-  if(t - S.solo.last < 400) return;
-  S.solo.last = t;
-  var m = MONSTERS[S.solo.idx];
-  var dmg = 8 + Math.round(S.me.level * 1.6) + rnd(5);
-  var crit = Math.random() < 0.12;
-  if(crit) dmg = dmg * 2;
-  S.solo.hp -= dmg;
-  showDmg(dmg, crit);
-  if(S.solo.hp <= 0){
-    S.solo.hp = m.hp;
-    soloKill(m);
-  }
-  updateSoloHp();
-}
-async function soloKill(m){
-  var mon = $('soloMon');
-  if(mon){ mon.style.transform = 'scale(.6)'; setTimeout(function(){ if(mon) mon.style.transform = ''; }, 220); }
-  try{
-    var r = await rpc('pt_hunt', py({ p_monster: m.id }));
-    applyMe({ gold:r.gold, level:r.level, exp:r.exp });
-    toast('💛 ' + m.name + ' 처치! 🪙 +' + r.gold_gain + ' · EXP +' + r.exp_gain, 'ok');
-  }catch(e){
-    if(String(e.raw || e.message).indexOf('TOO_FAST') >= 0){
-      setTimeout(function(){ retryHunt(m); }, 1300);
-    } else { toast(errText(e), 'bad'); }
-  }
-}
-async function retryHunt(m){
-  try{
-    var r = await rpc('pt_hunt', py({ p_monster: m.id }));
-    applyMe({ gold:r.gold, level:r.level, exp:r.exp });
-    toast('💛 처치 보상 🪙 +' + r.gold_gain, 'ok');
-  }catch(e){ /* 조용히 넘어감 */ }
-}
-function toggleSoloAuto(){
-  S.solo.auto = !S.solo.auto;
-  var b = $('soloAuto');
-  if(b){ b.textContent = S.solo.auto ? '멈춤' : '자동'; b.classList.toggle('mint', S.solo.auto); }
-  if(soloTimer){ clearInterval(soloTimer); soloTimer = null; }
-  if(S.solo.auto){
-    soloTimer = setInterval(function(){ if(S.tab === 'dungeon' && DMODE === 'solo') soloAttack(); }, 620);
-  }
-}
-function pickMonster(i){
-  S.solo.idx = i;
-  S.solo.hp = MONSTERS[i].hp;
-  renderSolo();
-}
-
-/* ---------- party ---------- */
-var partyChan = null;
-async function renderPartyList(){
-  var w = $('partyWrap'); if(!w) return;
-  w.innerHTML = '<div class="card soft" style="text-align:center;padding:14px"><div class="spin"></div></div>';
-  var r = await sb.from('dungeon_rooms')
-    .select('id,title,boss_id,boss_hp,boss_max_hp,status,host_id,participants,created_at')
-    .eq('status','active').order('created_at',{ascending:false}).limit(20);
-  var rooms = (r.data || []);
-  S.partyList = rooms;
-  var h = '<div class="card soft row gap8" style="margin-bottom:10px">' +
-    '<div style="font-size:20px">👫</div><div style="flex:1"><div style="font-size:12.5px;font-weight:700">같이 사냥 파티</div>' +
-    '<div class="tiny">친구와 같은 보스를 함께 깎고 +20% 보너스</div></div>' +
-    '<button class="btn pink sm" id="partyCreate">방 만들기</button></div>';
-  if(!rooms.length){
-    h += '<div class="empty">아직 열린 파티가 없어요<br>첫 파티를 열어 친구를 불러 보세요 🎉</div>';
-  } else {
-    h += '<div class="parties">';
-    rooms.forEach(function(rm){
-      var b = null;
-      for(var i=0;i<BOSSES.length;i++) if(BOSSES[i].id === rm.boss_id) b = BOSSES[i];
-      var n = (rm.participants || []).length;
-      h += '<div class="partycard"><div class="em">' + (b ? b.em : '👾') + '</div>' +
-        '<div style="flex:1;min-width:0"><div class="nm">' + esc(rm.title) + '</div>' +
-        '<div class="tiny">' + (b ? b.name : '보스') + ' · ' + n + '명 참여 중</div>' +
-        '<div class="hpbar" style="margin:5px 0 0"><i style="width:' + Math.max(0, rm.boss_hp / rm.boss_max_hp * 100) + '%"></i></div></div>' +
-        '<button class="btn sm mint" data-pjoin="' + rm.id + '">참여</button></div>';
-    });
-    h += '</div>';
-  }
-  w.innerHTML = h;
-  $('partyCreate').addEventListener('click', openPartyCreate);
-  w.querySelectorAll('[data-pjoin]').forEach(function(b){
-    b.addEventListener('click', async function(){
-      try{
-        await rpc('pt_party_join', py({ p_room: b.getAttribute('data-pjoin') }));
-        S.party.room = b.getAttribute('data-pjoin');
-        openParty(S.party.room);
-      }catch(e){ toast(errText(e), 'bad'); }
-    });
-  });
-}
-function openPartyCreate(){
-  var h = '<h3>파티 던전 열기</h3><div class="tiny" style="text-align:center;margin-bottom:10px">같이 잡으면 보상 +20%</div>';
-  BOSSES.forEach(function(b){
-    h += '<div class="frow" style="margin-bottom:8px"><div class="face">' + b.em + '</div>' +
-      '<div class="info"><div class="nm">' + b.name + '</div>' +
-      '<div class="sub">HP ' + fmtN(b.hp) + ' · 🪙' + b.gold + ' · EXP ' + b.exp + '</div></div>' +
-      '<button class="btn sm pink" data-pboss="' + b.id + '">열기</button></div>';
-  });
-  h += '<button class="btn ghost wide" id="sheetClose">닫기</button>';
-  openSheet(h);
-  document.querySelectorAll('[data-pboss]').forEach(function(b){
-    b.addEventListener('click', async function(){
-      try{
-        var r = await rpc('pt_party_create', py({ p_title:'', p_boss: b.getAttribute('data-pboss') }));
-        closeSheet();
-        S.party.room = r.room;
-        toast('🎉 파티를 열었어요! 광장에 알렸어요', 'ok');
-        openParty(r.room);
-      }catch(e){ toast(errText(e), 'bad'); }
-    });
-  });
-}
-async function openParty(rid){
-  var r = await sb.from('dungeon_rooms')
-    .select('id,title,boss_id,boss_hp,boss_max_hp,status,host_id,participants,reward_claimed_by,created_at')
-    .eq('id', rid).single();
-  if(r.error || !r.data){
-    S.party.room = null; renderPartyList(); return;
-  }
-  S.party.data = r.data;
-  watchParty(rid);
-  renderPartyRoom();
-}
-function watchParty(rid){
-  if(partyChan){ try{ sb.removeChannel(partyChan); }catch(e){} partyChan = null; }
-  partyChan = sb.channel('party-' + rid)
-    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'dungeon_rooms', filter:'id=eq.' + rid },
-      function(p){
-        if(p.new && S.party.room === rid){
-          S.party.data = p.new;
-          if(S.tab === 'dungeon' && DMODE === 'party') renderPartyRoom();
-        }
-      })
-    .subscribe();
-}
-function renderPartyRoom(){
-  var w = $('partyWrap'); if(!w) return;
-  var d = S.party.data;
-  if(!d){ renderPartyList(); return; }
-  var b = null;
-  for(var i=0;i<BOSSES.length;i++) if(BOSSES[i].id === d.boss_id) b = BOSSES[i];
-  if(!b) b = BOSSES[0];
-  var parts = d.participants || [];
-  var total = 0; parts.forEach(function(p){ total += (p.damage || 0); });
-  var cleared = d.status === 'cleared';
-  var mineClaimed = false;
-  parts.forEach(function(p){ if(S.me && p.id === S.me.id && p.claimed) mineClaimed = true; });
-
-  var h = '<div class="party">' +
-    '<div class="row" style="margin-bottom:6px"><div style="flex:1;font-family:Jua,sans-serif;font-size:15px">' + esc(d.title) + '</div>' +
-    '<button class="btn xs ghost" id="partyLeave">나가기</button></div>' +
-    '<div style="text-align:center"><div class="mon" style="font-size:54px;line-height:1.1;' + (cleared ? 'filter:grayscale(.4)' : '') + '">' + b.em + '</div>' +
-    '<div style="font-size:13px;font-weight:700">' + b.name + (cleared ? ' · 처치 완료 🎉' : '') + '</div>' +
-    '<div class="hpbar boss"><i style="width:' + Math.max(0, d.boss_hp / d.boss_max_hp * 100) + '%"></i></div>' +
-    '<div class="tiny">HP ' + fmtN(Math.max(0, d.boss_hp)) + ' / ' + fmtN(d.boss_max_hp) + ' · ' + parts.length + '명 함께</div></div>' +
-    '<div class="plist mt10">';
-  parts.forEach(function(p){
-    var pct = total ? Math.round((p.damage || 0) / total * 100) : 0;
-    h += '<div class="prow' + (S.me && p.id === S.me.id ? ' me' : '') + '"><div class="face">' + esc(p.avatar || '🐰') + '</div>' +
-      '<div class="nm">' + esc(p.nick) + (p.claimed ? ' ✅' : '') + '</div>' +
-      '<div class="dmg">' + fmtN(p.damage || 0) + ' <span class="tiny">(' + pct + '%)</span></div></div>';
-  });
-  h += '</div>';
-  if(cleared){
-    h += mineClaimed
-      ? '<div class="btn mint wide mt10" style="opacity:.7">보상 수령 완료 ✅</div>'
-      : '<button class="btn pink wide mt10" id="partyClaim" style="padding:12px">🎁 클리어 보상 받기 (+20%)</button>';
-  } else {
-    h += '<button class="btn pink wide mt10" id="partyAtk" style="padding:13px">👊 같이 공격!</button>';
-  }
-  h += '<div class="card soft mt10" style="text-align:left">' +
-    '<div class="tiny" style="line-height:1.9">🙌 같이 잡으면 <b>보상 +20%</b>!<br>' +
-    '💬 파티를 열면 광장에 자동으로 알려져요<br>' +
-    '🍬 보스 HP는 모두가 함께 깎아요 (실시간)</div></div>';
-  h += '<h2 class="sec">👾 보스 도감</h2><div class="card soft" style="padding:6px 10px">' +
-    BOSSES.map(function(bb){
-      return '<div class="crow"><span class="ce">' + bb.em + '</span>' +
-        '<span class="cn">' + bb.name + '</span>' +
-        '<span class="ct">HP ' + fmtN(bb.hp) + '</span>' +
-        '<span class="cp">🪙' + fmtN(Math.round(bb.gold*1.2)) + ' <span class="tiny">(+20%)</span></span></div>';
-    }).join('') + '</div>';
-  h += '</div>';
-  w.innerHTML = h;
-  var atk = $('partyAtk');
-  if(atk) atk.addEventListener('click', partyAttack);
-  var cl = $('partyClaim');
-  if(cl) cl.addEventListener('click', partyClaim);
-  $('partyLeave').addEventListener('click', partyLeave);
-  var mon = w.querySelector('.mon');
-  if(mon) mon.dataset.cleared = cleared ? '1' : '';
-}
-var lastPartyAtk = 0;
-async function partyAttack(){
-  var d = S.party.data; if(!d) return;
-  if(Date.now() - lastPartyAtk < 260) return;
-  lastPartyAtk = Date.now();
-  try{
-    var r = await rpc('pt_party_attack', py({ p_room: d.id }));
-    d.boss_hp = r.boss_hp;
-    if(r.status === 'cleared') d.status = 'cleared';
-    var mon = document.querySelector('#partyWrap .mon');
-    if(mon){ mon.classList.remove('hit'); void mon.offsetWidth; mon.classList.add('hit'); }
-    var box = document.querySelector('#partyWrap .party');
-    if(box){
-      var dd = document.createElement('div');
-      dd.className = 'dmg'; dd.textContent = (r.dmg >= 20 ? '💥' : '') + r.dmg;
-      dd.style.left = '50%'; dd.style.top = '34%';
-      box.appendChild(dd); setTimeout(function(){ dd.remove(); }, 800);
-    }
-    renderPartyRoom();
-    if(r.status === 'cleared') toast('🎉 보스를 처치했어요! 보상을 받아요', 'ok');
-  }catch(e){
-    if(String(e.raw || e.message).indexOf('ROOM_CLEARED') >= 0){
-      d.status = 'cleared'; renderPartyRoom();
-    } else toast(errText(e), 'bad');
-  }
-}
-async function partyClaim(){
-  var d = S.party.data; if(!d) return;
-  try{
-    var r = await rpc('pt_party_claim', py({ p_room: d.id }));
-    applyMe({ gold:r.gold, level:r.level, exp:r.exp });
-    toast('🎁 보상 🪙 +' + r.gold_gain + ' · EXP +' + r.exp_gain, 'ok');
-    openParty(d.id);
-    fxEmoji('🎁', window.innerWidth/2, window.innerHeight/2);
-  }catch(e){ toast(errText(e), 'bad'); }
-}
-async function partyLeave(){
-  var d = S.party.data; if(!d) return;
-  try{ await rpc('pt_party_leave', py({ p_room: d.id })); }catch(e){}
-  S.party.room = null; S.party.data = null;
-  if(partyChan){ try{ sb.removeChannel(partyChan); }catch(e){} partyChan = null; }
-  renderPartyList();
-  toast('파티에서 나왔어요');
-}
-
-/* ============================================================
-   social: friends / shop / me
-   ============================================================ */
-function setSub(s){
-  S.sub = s;
-  if(s !== 'dm'){ stopDMPoll(); S.dm.other = null; }
-  renderSocial();
-}
-function renderSocial(){
-  var body = $('socialBody');
-  var tabs = document.querySelector('.subtabs');
-  if(tabs) tabs.style.display = (S.sub === 'dm') ? 'none' : '';
-  document.querySelectorAll('.subtabs button').forEach(function(b){
-    b.classList.toggle('on', b.getAttribute('data-sub') === S.sub);
-  });
-  if(S.sub === 'dm'){ renderDM(); return; }
-  if(S.sub === 'friends'){ renderFriends(); return; }
-  if(S.sub === 'shop'){ renderShop(); return; }
-  renderMe();
-}
-function renderDM(){
-  var body = $('socialBody');
-  var p = playerInfo(S.dm.other) || { nickname:S.dm.nick, avatar:S.dm.avatar };
-  if(!$('dmShell')){
-    body.innerHTML =
-      '<div class="dmhead"><button class="btn xs ghost" id="dmBack">←</button>' +
-      '<div class="face" id="dmFace" style="width:34px;height:34px;border-radius:11px;background:#FFF9F3;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px">' + esc(p.avatar || '🐰') + '</div>' +
-      '<div style="flex:1;min-width:0"><div id="dmName" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.nickname || '친구') + '</div>' +
-      '<div class="tiny">1:1 대화 · 친구가 아니어도 OK</div></div></div>' +
-      '<div class="card soft" style="padding:10px 9px 6px">' +
-      '<div class="chatscroll" id="dmScroll" style="max-height:52vh"><div class="chat" id="dmList"></div></div>' +
-      '<div class="chatbar"><input class="input" id="dmInput" placeholder="메시지 보내기" maxlength="200" autocomplete="off"><button class="sendbtn" id="dmSend">➤</button></div></div>';
-    $('dmBack').addEventListener('click', function(){ setSub('friends'); });
-    $('dmSend').addEventListener('click', sendDM);
-    $('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
-  }
-  var nm = $('dmName'), fc = $('dmFace');
-  if(nm) nm.textContent = p.nickname || '친구';
-  if(fc) fc.textContent = p.avatar || '🐰';
-  renderDMList();
-}
-function renderDMList(){
-  var list = $('dmList');
-  if(!list) return;
-  list.innerHTML = S.dm.msgs.length
-    ? S.dm.msgs.map(msgHtml).join('')
-    : '<div class="empty">아직 대화가 없어요<br>먼저 말을 걸어 볼까요? 💌</div>';
-  var sc = $('dmScroll');
-  if(sc) sc.scrollTop = sc.scrollHeight;
 }
 async function loadFriends(){
   if(!S.me) return;
   var id = S.me.id;
   var r = await sb.from('friendships').select('id,requester_id,target_id,status,created_at')
     .or('requester_id.eq.' + id + ',target_id.eq.' + id);
-  var rows = r.data || [];
-  var ids = {};
+  var rows = r.data || [], ids = {};
   rows.forEach(function(x){ ids[x.requester_id] = 1; ids[x.target_id] = 1; });
-  var idList = Object.keys(ids).filter(function(x){ return x !== id; });
-  if(idList.length){
-    var pr = await sb.from('players').select('id,nickname,avatar,title,level,bio').in('id', idList);
+  var list = Object.keys(ids).filter(function(x){ return x !== id; });
+  if(list.length){
+    var pr = await sb.from('players').select('id,nickname,avatar,title,level,bio').in('id', list);
     (pr.data || []).forEach(function(p){ S.people[p.id] = p; });
   }
   S.friends = []; S.reqs = []; S.sent = [];
@@ -1777,32 +1549,30 @@ async function loadFriends(){
       S.friends.push({ fid:x.id, id:other, nickname:p.nickname, avatar:p.avatar, title:p.title, level:p.level });
     } else if(x.target_id === id){
       var p2 = S.people[x.requester_id] || { id:x.requester_id, nickname:'친구', avatar:'🐰' };
-      S.reqs.push({ fid:x.id, id:x.requester_id, nickname:p2.nickname, avatar:p2.avatar, title:p2.title });
+      S.reqs.push({ fid:x.id, id:x.requester_id, nickname:p2.nickname, avatar:p2.avatar });
     } else {
       var p3 = S.people[x.target_id] || { id:x.target_id, nickname:'친구', avatar:'🐰' };
       S.sent.push({ fid:x.id, id:x.target_id, nickname:p3.nickname, avatar:p3.avatar });
     }
   });
-  if(S.sub === 'friends' && S.tab === 'social') renderFriends();
 }
-function renderFriends(){
-  var body = $('socialBody');
+function openFriends(){
   var h = '';
   if(S.reqs.length){
     h += '<h2 class="sec">💌 받은 친구 신청 <span class="badge pink">' + S.reqs.length + '</span></h2>';
     S.reqs.forEach(function(r){
-      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(r.avatar || '🐰') + '</div>' +
-        '<div class="info"><div class="nm">' + esc(r.nickname) + '</div><div class="sub">' + esc(r.title || '새내기 주민') + '</div></div>' +
+      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(r.avatar) + '</div>' +
+        '<div class="info"><div class="nm">' + esc(r.nickname) + '</div></div>' +
         '<button class="btn xs mint" data-facc="' + r.fid + '">수락</button>' +
         '<button class="btn xs ghost" data-frej="' + r.fid + '">거절</button></div>';
     });
   }
   h += '<h2 class="sec">🤝 내 친구 <span class="badge mint">' + S.friends.length + '</span></h2>';
   if(!S.friends.length){
-    h += '<div class="empty">아직 친구가 없어요<br>광장에서 마음에 드는 주민을 눌러 친구 신청을 해 보세요 🌸</div>';
+    h += '<div class="empty">아직 친구가 없어요<br>광장에서 주민에게 다가가 A를 눌러 보세요 🌸</div>';
   } else {
     S.friends.forEach(function(f){
-      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(f.avatar || '🐰') + '</div>' +
+      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(f.avatar) + '</div>' +
         '<div class="info"><div class="nm">' + esc(f.nickname) + '</div>' +
         '<div class="sub">Lv.' + (f.level || 1) + ' · ' + esc(f.title || '새내기 주민') + '</div></div>' +
         '<button class="btn xs mint" data-dm="' + f.id + '">💌</button>' +
@@ -1812,29 +1582,79 @@ function renderFriends(){
   if(S.sent.length){
     h += '<h2 class="sec">🕊 보낸 신청</h2>';
     S.sent.forEach(function(s){
-      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(s.avatar || '🐰') + '</div>' +
+      h += '<div class="frow" style="margin-bottom:7px"><div class="face">' + esc(s.avatar) + '</div>' +
         '<div class="info"><div class="nm">' + esc(s.nickname) + '</div><div class="sub">수락을 기다리는 중…</div></div></div>';
     });
   }
-  h += '<div class="card soft mt14" style="display:flex;gap:8px;align-items:center">' +
-    '<div style="font-size:20px">🌼</div><div class="tiny" style="flex:1">광장 채팅에서 주민 이름을 누르면 선물·1:1 대화·친구 신청을 할 수 있어요</div></div>';
-  body.innerHTML = h;
-  body.querySelectorAll('[data-facc]').forEach(function(b){
-    b.addEventListener('click', function(){ respondFriend(b.getAttribute('data-facc'), true); });
+  h += '<div class="card soft mt14" style="display:flex;gap:8px;align-items:center"><div style="font-size:20px">🌼</div>' +
+    '<div class="tiny" style="flex:1">마을에서 다른 주민에게 다가가 A를 누르면 선물·1:1 대화·친구 신청을 할 수 있어요</div></div>';
+  openSheet(h);
+  bindActions();
+  document.querySelectorAll('[data-facc]').forEach(function(b){
+    b.onclick = function(){ respondFriend(b.getAttribute('data-facc'), true); };
   });
-  body.querySelectorAll('[data-frej]').forEach(function(b){
-    b.addEventListener('click', function(){ respondFriend(b.getAttribute('data-frej'), false); });
+  document.querySelectorAll('[data-frej]').forEach(function(b){
+    b.onclick = function(){ respondFriend(b.getAttribute('data-frej'), false); };
   });
 }
 async function respondFriend(fid, accept){
   try{
-    await rpc('pt_friend_respond', py({ p_req: +fid, p_accept: accept }));
+    await rpc('pt_friend_respond', py({ p_req:+fid, p_accept:accept }));
     toast(accept ? '🤝 친구가 되었어요!' : '신청을 거절했어요', accept ? 'ok' : '');
-    loadFriends();
+    await loadFriends();
+    openFriends();
   }catch(e){ toast(errText(e), 'bad'); }
 }
-function renderShop(){
-  var body = $('socialBody');
+function openDM(id){
+  var p = playerInfo(id) || { nickname:'친구', avatar:'🐰' };
+  S.dm.other = id; S.dm.nick = p.nickname; S.dm.avatar = p.avatar; S.dm.msgs = [];
+  var h = '<div class="dmhead"><button class="btn xs ghost" id="dmBack">←</button>' +
+    '<div class="face" style="width:32px;height:32px;border-radius:11px;background:#FFF9F3;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px">' + esc(p.avatar || '🐰') + '</div>' +
+    '<div style="flex:1"><div style="font-size:13px;font-weight:700">' + esc(p.nickname || '친구') + '</div>' +
+    '<div class="tiny">1:1 대화</div></div></div>' +
+    '<div id="dmList" style="max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px"></div>' +
+    '<div class="chatrow" style="margin-top:8px"><input id="dmInput" placeholder="메시지 보내기" maxlength="200"><button class="sendbtn" id="dmSend">➤</button></div>';
+  openSheet(h);
+  $('dmBack').onclick = function(){ openFriends(); loadDM(true); };
+  $('dmSend').onclick = sendDM;
+  $('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
+  loadDM(true);
+  if(S.dm.timer) clearInterval(S.dm.timer);
+  S.dm.timer = setInterval(function(){ if($('dmList')) loadDM(false); else clearInterval(S.dm.timer); }, 3000);
+}
+async function loadDM(force){
+  if(!S.dm.other) return;
+  try{
+    var d = await rpc('pt_dm_history', py({ p_other:S.dm.other }));
+    var list = $('dmList'); if(!list) return;
+    var msgs = d.messages || [];
+    if(force || msgs.length !== S.dm.msgs.length){
+      S.dm.msgs = msgs;
+      list.innerHTML = msgs.length ? msgs.map(function(m){
+        var mine = S.me && m.sender_id === S.me.id;
+        if(m.msg_type === 'gift'){
+          var g = {}; try{ g = JSON.parse(m.content); }catch(e){}
+          return '<div class="giftcard"><div class="grow"><div class="ginfo"><div class="gt">🎁 선물</div>' +
+            '<div class="ga">🪙 ' + fmtN(g.amount || 0) + ' 골드</div></div><div class="heart">💝</div></div></div>';
+        }
+        return '<div class="cmsg' + (mine ? ' me' : '') + '">' +
+          '<div class="face">' + esc(m.sender_avatar || '🐰') + '</div>' +
+          '<div class="body"><div class="bubble">' + esc(m.content) + '</div></div></div>';
+      }).join('') : '<div class="empty">아직 대화가 없어요<br>먼저 말을 걸어 볼까요? 💌</div>';
+      list.scrollTop = list.scrollHeight;
+    }
+  }catch(e){}
+}
+async function sendDM(){
+  var inp = $('dmInput'); if(!inp) return;
+  var v = inp.value.trim(); if(!v) return;
+  inp.value = '';
+  var room = String(S.me.id) < String(S.dm.other)
+    ? 'dm:' + S.me.id + ':' + S.dm.other : 'dm:' + S.dm.other + ':' + S.me.id;
+  try{ await rpc('pt_say', py({ p_room:room, p_content:v })); await loadDM(true); }
+  catch(e){ toast(errText(e), 'bad'); inp.value = v; }
+}
+function openShop(){
   var owned = S.me.items || [];
   var h = '<h2 class="sec">🎀 아바타</h2><div class="shopgrid">';
   AVATARS.forEach(function(a){
@@ -1844,9 +1664,8 @@ function renderShop(){
     h += '<div class="shopitem' + (has ? ' owned' : '') + (eq ? ' equipped' : '') + '">' +
       '<div class="em">' + a.em + '</div>' +
       (eq ? '<div class="tiny" style="color:#C4567B">입고 있음</div>' : (has ? '<div class="tiny">보유</div>' : '<div class="pr">🪙' + fmtN(a.price) + '</div>')) +
-      (has
-        ? (eq ? '<button class="btn xs ghost" disabled>착용중</button>' : '<button class="btn xs mint" data-equipav="' + a.em + '">착용</button>')
-        : '<button class="btn xs ' + (S.me.gold >= a.price ? 'pink' : 'ghost') + '" data-buyav="' + a.em + '"' + (S.me.gold >= a.price ? '' : ' disabled') + '>구매</button>') +
+      (has ? (eq ? '<button class="btn xs ghost" disabled>착용중</button>' : '<button class="btn xs mint" data-equipav="' + a.em + '">착용</button>')
+           : '<button class="btn xs ' + (S.me.gold >= a.price ? 'pink' : 'ghost') + '" data-buyav="' + a.em + '"' + (S.me.gold >= a.price ? '' : ' disabled') + '>구매</button>') +
       '</div>';
   });
   h += '</div><h2 class="sec">🏷 칭호</h2><div class="titlelist">';
@@ -1861,42 +1680,31 @@ function renderShop(){
       '</div>';
   });
   h += '</div><div class="tiny mt10" style="text-align:center">골드는 농사·던전·친구 선물로 모을 수 있어요</div>';
-  body.innerHTML = h;
-  body.querySelectorAll('[data-buyav]').forEach(function(b){
-    b.addEventListener('click', function(){ buyItem('avatar:' + b.getAttribute('data-buyav')); });
-  });
-  body.querySelectorAll('[data-buyti]').forEach(function(b){
-    b.addEventListener('click', function(){ buyItem('title:' + b.getAttribute('data-buyti')); });
-  });
-  body.querySelectorAll('[data-equipav]').forEach(function(b){
-    b.addEventListener('click', function(){ equip(b.getAttribute('data-equipav'), null); });
-  });
-  body.querySelectorAll('[data-equipti]').forEach(function(b){
-    b.addEventListener('click', function(){ equip(null, b.getAttribute('data-equipti')); });
-  });
+  openSheet(h);
+  document.querySelectorAll('[data-buyav]').forEach(function(b){ b.onclick = function(){ buyItem('avatar:' + b.getAttribute('data-buyav')); }; });
+  document.querySelectorAll('[data-buyti]').forEach(function(b){ b.onclick = function(){ buyItem('title:' + b.getAttribute('data-buyti')); }; });
+  document.querySelectorAll('[data-equipav]').forEach(function(b){ b.onclick = function(){ equip(b.getAttribute('data-equipav'), null); }; });
+  document.querySelectorAll('[data-equipti]').forEach(function(b){ b.onclick = function(){ equip(null, b.getAttribute('data-equipti')); }; });
 }
 async function buyItem(key){
   try{
-    var r = await rpc('pt_buy', py({ p_item: key }));
+    var r = await rpc('pt_buy', py({ p_item:key }));
     applyMe({ gold:r.gold, items:r.items });
     toast('🛍 구매 완료!', 'ok');
-    renderShop();
+    openShop();
   }catch(e){ toast(errText(e), 'bad'); }
 }
 async function equip(av, ti){
   try{
     var r = await rpc('pt_set', py({ p_avatar: av || '', p_title: ti || '', p_bio: null }));
-    if(av) applyMe({ avatar: r.avatar });
-    if(ti) applyMe({ title: r.title });
+    if(av) applyMe({ avatar:r.avatar });
+    if(ti) applyMe({ title:r.title });
     toast('✨ 착용했어요', 'ok');
-    renderShop();
-    refreshTown();
+    openShop();
   }catch(e){ toast(errText(e), 'bad'); }
 }
-function renderMe(){
-  var body = $('socialBody');
-  var m = S.me;
-  var need = xpNeed(m.level);
+function openMe(){
+  var m = S.me, need = xpNeed(m.level);
   var pct = Math.min(100, m.exp / need * 100);
   var h = '<div class="meCard"><div class="bigface">' + esc(m.avatar) + '</div>' +
     '<div style="flex:1;min-width:0"><div class="nm">' + esc(m.nickname) + '</div>' +
@@ -1906,133 +1714,77 @@ function renderMe(){
   h += '<h2 class="sec">📝 한마디</h2><div class="card soft">' +
     '<input class="input" id="bioInput" maxlength="40" placeholder="나를 한 줄로 소개해 보세요" value="' + esc(m.bio || '') + '">' +
     '<button class="btn mint wide mt10" id="bioSave">저장</button></div>';
-  h += '<h2 class="sec">🎒 꾸미기</h2>' +
-    '<div class="card soft"><div class="row" style="justify-content:space-between;margin-bottom:8px">' +
-    '<div style="font-size:12.5px;font-weight:700">아바타</div><button class="btn xs lav" data-goto="shop">상점 가기</button></div>' +
-    '<div class="avpick">' + AVATARS.filter(function(a){ return a.price === 0 || (m.items||[]).indexOf('avatar:'+a.em) >= 0; })
-      .map(function(a){ return '<div class="av' + (m.avatar === a.em ? ' on' : '') + '" data-meav="' + a.em + '">' + a.em + '</div>'; }).join('') +
-    '</div></div>';
-  h += '<div class="card soft mt10"><div class="tiny" style="line-height:1.8">🪙 보유 골드 <b>' + fmtN(m.gold) + '</b><br>' +
-    '🌱 6칸 텃밭 · ⚔️ 던전 · 👫 파티 사냥<br>' +
-    '💗 친구에게 골드를 선물할 수 있어요</div></div>';
   h += '<button class="btn ghost wide mt14" id="logoutBtn">로그아웃</button>';
-  body.innerHTML = h;
-  $('bioSave').addEventListener('click', async function(){
-    var v = $('bioInput').value || '';
+  openSheet(h);
+  $('bioSave').onclick = async function(){
     try{
-      var r = await rpc('pt_set', py({ p_avatar:'', p_title:'', p_bio: v }));
+      var r = await rpc('pt_set', py({ p_avatar:'', p_title:'', p_bio: $('bioInput').value || '' }));
       applyMe({ bio: r.bio }); toast('저장했어요 ✨', 'ok');
-      S.people[S.me.id] = Object.assign({}, S.me);
     }catch(e){ toast(errText(e), 'bad'); }
-  });
-  body.querySelectorAll('[data-meav]').forEach(function(b){
-    b.addEventListener('click', function(){ equip(b.getAttribute('data-meav'), null); renderMe(); });
-  });
-  body.querySelectorAll('[data-goto]').forEach(function(b){
-    b.addEventListener('click', function(){ setSub('shop'); });
-  });
-  $('logoutBtn').addEventListener('click', function(){
+  };
+  $('logoutBtn').onclick = function(){
     try{ localStorage.removeItem(LS.uid); localStorage.removeItem(LS.pin); }catch(e){}
     location.reload();
-  });
+  };
 }
 
-/* ============================================================
-   realtime / heartbeat / boot
-   ============================================================ */
-var realtimeStarted = false;
-function startRealtime(){
-  if(realtimeStarted) return;
-  realtimeStarted = true;
-  sb.channel('plaza-chat')
-    .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages', filter:'room=eq.plaza' },
-      function(p){
-        var m = p.new;
-        if(!m) return;
-        if(S.msgs.some(function(x){ return x.id === m.id; })) return;
-        S.msgs.push(m);
-        if(S.msgs.length > 120) S.msgs.shift();
-        if(S.tab === 'plaza'){ renderChat(); }
-      })
-    .subscribe();
-  sb.channel('rooms-feed')
-    .on('postgres_changes', { event:'*', schema:'public', table:'dungeon_rooms' },
-      function(p){
-        if(p.new && S.party.room === p.new.id){
-          S.party.data = p.new;
-          if(S.tab === 'dungeon' && DMODE === 'party') renderPartyRoom();
-          return;
-        }
-        if(S.tab === 'dungeon' && DMODE === 'party' && !S.party.room){
-          clearTimeout(window._plT);
-          window._plT = setTimeout(renderPartyList, 400);
-        }
-      })
-    .subscribe();
-  sb.channel('friends-feed')
-    .on('postgres_changes', { event:'*', schema:'public', table:'friendships' },
-      function(){ loadFriends(); })
-    .subscribe();
+/* ---------------- loop / init ---------------- */
+function loop(ts){
+  if(!lastTs) lastTs = ts;
+  var dt = Math.min(48, ts - lastTs) / 1000;
+  lastTs = ts;
+  if(S.me) updateWorld(dt);
+  renderWorld(ts);
+  requestAnimationFrame(loop);
 }
-var hbStarted = false;
-function startHeartbeat(){
-  if(hbStarted) return;
-  hbStarted = true;
-  setInterval(async function(){
-    if(!S.me) return;
-    try{
-      var d = await rpc('pt_sync', py());
-      var before = S.me.gold;
-      applyMe({ gold:d.me.gold, level:d.me.level, exp:d.me.exp, items:d.me.items, avatar:d.me.avatar, title:d.me.title, bio:d.me.bio });
-      if(d.me.gold > before && S.tab === 'plaza') { /* 선물 수신 */ }
-    }catch(e){}
-  }, 15000);
-  setInterval(function(){ if(S.me) refreshTown(); }, 20000);
-  setInterval(farmTick, 500);
-}
-function enter(me, pin){
-  S.me = me; S.pin = pin;
-  S.people[me.id] = me;
-  $('joinView').style.display = 'none';
-  var gv = $('gameView');
-  gv.style.display = 'flex';
-  renderHeader();
-  startTownLoop();
-  refreshTown();
-  loadPlaza();
-  loadFarm(false);
-  loadFriends();
-  startRealtime();
-  startHeartbeat();
-  setTab('plaza');
-  renderFarm();
+function heroScene(){
+  var cv = $('heroCv'); if(!cv) return;
+  var w = 176, h = 76, dpr = 2;
+  cv.width = w*dpr; cv.height = h*dpr;
+  var c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  var g = c.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#BEE6FF'); g.addColorStop(.6,'#E9F7FF'); g.addColorStop(1,'#D6F1E1');
+  c.fillStyle = g; c.fillRect(0,0,w,h);
+  c.fillStyle = '#FFE7A0'; c.beginPath(); c.arc(150,16,9,0,6.3); c.fill();
+  c.fillStyle = '#FFF6D0'; c.beginPath(); c.arc(150,16,5,0,6.3); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(24,12,16,5); c.fillRect(28,9,9,4);
+  c.fillStyle = '#BFE7CC'; c.beginPath(); c.ellipse(60,78,80,26,0,0,6.3); c.fill();
+  c.beginPath(); c.ellipse(150,76,70,24,0,0,6.3); c.fill();
+  c.fillStyle = '#CDEBD8'; c.fillRect(0,62,176,14);
+  function house(x,y,col){
+    c.fillStyle = '#FFF6EC'; c.fillRect(x,y,26,18);
+    c.fillStyle = col; c.beginPath(); c.moveTo(x-3,y+1); c.lineTo(x+13,y-12); c.lineTo(x+29,y+1); c.closePath(); c.fill();
+    c.fillStyle = '#C98F76'; c.fillRect(x+10,y+9,6,9);
+    c.fillStyle = '#FFE7B8'; c.fillRect(x+3,y+6,6,5);
+  }
+  house(20,40,'#FFC4B0'); house(76,34,'#FFD98A'); house(126,42,'#C9B6F5');
+  drawChar(c, 58, 68, 'down', 0, {hair:'#C98A5E', shirt:'#FFB3C7', skin:'#FFE1C9', av:'🐰'}, false);
+  drawChar(c, 96, 70, 'left', 0, {hair:'#7A5548', shirt:'#A8DCC0', skin:'#FFE1C9', av:'🐱'}, false);
 }
 
+/* ---------------- auth ---------------- */
 async function sha256Hex(str){
   var buf = new TextEncoder().encode(str);
   var d = await crypto.subtle.digest('SHA-256', buf);
   return Array.prototype.map.call(new Uint8Array(d), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
 }
-
-function initJoinUI(){
-  var avHost = $('joinAv');
-  var h = '';
+function initJoin(){
+  var host = $('joinAv'), h = '';
   AVATARS.forEach(function(a, i){
     h += '<div class="av' + (i === 0 ? ' on' : '') + '" data-av="' + a.em + '">' + a.em +
       (a.price ? '<span class="lock">🔒</span>' : '') + '</div>';
   });
-  avHost.innerHTML = h;
-  avHost.addEventListener('click', function(e){
-    var el = e.target.closest('[data-av]');
-    if(!el) return;
+  host.innerHTML = h;
+  host.addEventListener('click', function(e){
+    var el = e.target.closest('[data-av]'); if(!el) return;
     if(el.querySelector('.lock')){ toast('상점에서 만날 수 있어요 🔒'); return; }
     S.joinAv = el.getAttribute('data-av');
-    avHost.querySelectorAll('.av').forEach(function(x){ x.classList.toggle('on', x === el); });
+    host.querySelectorAll('.av').forEach(function(x){ x.classList.toggle('on', x === el); });
   });
   var nick = $('joinNick');
   nick.addEventListener('input', function(){ $('nickCount').textContent = nick.value.length + '/12'; });
   var pin = $('joinPin');
-  pin.addEventListener('input', function(){ pin.value = pin.value.replace(/[^0-9]/g, '').slice(0,4); });
+  pin.addEventListener('input', function(){ pin.value = pin.value.replace(/[^0-9]/g,'').slice(0,4); });
   pin.addEventListener('keydown', function(e){ if(e.key === 'Enter') doJoin(); });
   nick.addEventListener('keydown', function(e){ if(e.key === 'Enter') doJoin(); });
   $('joinBtn').addEventListener('click', doJoin);
@@ -2044,8 +1796,7 @@ async function doJoin(){
   err.textContent = '';
   if(nick.length < 2 || nick.length > 12){ err.textContent = '닉네임은 2~12자로 해 주세요'; return; }
   if(!/^[0-9]{4}$/.test(pin)){ err.textContent = '4자리 PIN을 정해 주세요'; return; }
-  $('joinBtn').disabled = true;
-  $('joinBtn').textContent = '들어가는 중…';
+  $('joinBtn').disabled = true; $('joinBtn').textContent = '들어가는 중…';
   try{
     var hash = await sha256Hex(pin);
     var d = await rpc('pt_join', { p_nick: nick, p_pin: hash, p_avatar: S.joinAv });
@@ -2054,63 +1805,78 @@ async function doJoin(){
   }catch(e){
     err.textContent = errText(e);
   }finally{
-    $('joinBtn').disabled = false;
-    $('joinBtn').textContent = '3초 만에 입장하기 ✨';
+    $('joinBtn').disabled = false; $('joinBtn').textContent = '3초 만에 입장하기 ✨';
   }
 }
-
-function bindTabs(){
-  document.querySelectorAll('.tab').forEach(function(b){
-    b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
+function enter(me, pin){
+  S.me = me; S.pin = pin;
+  $('joinView').style.display = 'none';
+  applyMe({});
+  fitCanvas();
+  enterMap('town');
+  startChatChannel();
+  loadFriends();
+  if(!loopStarted){ loopStarted = true; requestAnimationFrame(loop); }
+  setInterval(async function(){
+    if(!S.me) return;
+    try{
+      var d = await rpc('pt_sync', py());
+      applyMe({ gold:d.me.gold, level:d.me.level, exp:d.me.exp, items:d.me.items,
+                avatar:d.me.avatar, title:d.me.title, bio:d.me.bio });
+    }catch(e){}
+  }, 15000);
+}
+function boot(){
+  fitCanvas();
+  heroScene();
+  initJoin();
+  /* controls */
+  document.querySelectorAll('.dbtn').forEach(function(b){
+    var dir = b.getAttribute('data-dir');
+    var on = function(e){ e.preventDefault(); KS[dir] = true; b.classList.add('on'); };
+    var off = function(){ KS[dir] = false; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
   });
-  document.querySelectorAll('.subtabs button').forEach(function(b){
-    b.addEventListener('click', function(){ setSub(b.getAttribute('data-sub')); });
-  });
-  $('segSolo').addEventListener('click', function(){ setDungeonMode('solo'); });
-  $('segParty').addEventListener('click', function(){ setDungeonMode('party'); });
+  var a = $('aBtn');
+  a.addEventListener('pointerdown', function(e){ e.preventDefault(); a.classList.add('on'); doAction(); });
+  a.addEventListener('pointerup', function(){ a.classList.remove('on'); });
   $('chatSend').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendChat(); });
-  $('farmHelp').addEventListener('click', function(){
-    openSheet('<h3>텃밭 안내</h3><div class="tiny" style="line-height:1.9;text-align:center">' +
-      '씨앗을 심고 기다리면 작물이 자라요 🌱<br>다 자란 작물을 누르면 골드가 들어와요 🪙<br>' +
-      '딸기 15초 · 당근 30초 · 복숭아 45초<br>튤립 60초 · 황금사과 90초<br><br>' +
-      '6칸을 모두 채우면 금방 모여요!</div>');
+  $('btnPeople').addEventListener('click', openFriends);
+  $('btnBag').addEventListener('click', openShop);
+  $('btnMe').addEventListener('click', openMe);
+  window.addEventListener('resize', function(){ fitCanvas(); });
+  /* keyboard */
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowUp' || k === 'w' || k === 'W'){ KS.up = true; e.preventDefault(); }
+    else if(k === 'ArrowDown' || k === 's' || k === 'S'){ KS.down = true; e.preventDefault(); }
+    else if(k === 'ArrowLeft' || k === 'a' || k === 'A'){ KS.left = true; e.preventDefault(); }
+    else if(k === 'ArrowRight' || k === 'd' || k === 'D'){ KS.right = true; e.preventDefault(); }
+    else if(k === ' ' || k === 'Enter'){ if(document.activeElement && document.activeElement.tagName === 'INPUT') return; e.preventDefault(); doAction(); }
   });
-  document.addEventListener('click', function(e){
-    var t = e.target.closest ? e.target.closest('[data-plant],[data-harvest],[data-doplant],[data-mon],[data-uid],[data-gift],[data-dm],[data-friend]') : null;
-    if(!t) return;
-    if(t.hasAttribute('data-plant')) return openCropPicker(+t.getAttribute('data-plant'));
-    if(t.hasAttribute('data-harvest')) return doHarvest(+t.getAttribute('data-harvest'));
-    if(t.hasAttribute('data-doplant')) return doPlant(+t.getAttribute('data-plot'), t.getAttribute('data-doplant'));
-    if(t.hasAttribute('data-mon')) return pickMonster(+t.getAttribute('data-mon'));
-    if(t.hasAttribute('data-uid')) return openProfile(t.getAttribute('data-uid'));
-    if(t.hasAttribute('data-gift')){ openGift(t.getAttribute('data-gift')); return; }
-    if(t.hasAttribute('data-dm')){ openDM(t.getAttribute('data-dm')); return; }
-    if(t.hasAttribute('data-friend')){ askFriend(t.getAttribute('data-friend')); return; }
+  window.addEventListener('keyup', function(e){
+    var k = e.key;
+    if(k === 'ArrowUp' || k === 'w' || k === 'W') KS.up = false;
+    if(k === 'ArrowDown' || k === 's' || k === 'S') KS.down = false;
+    if(k === 'ArrowLeft' || k === 'a' || k === 'A') KS.left = false;
+    if(k === 'ArrowRight' || k === 'd' || k === 'D') KS.right = false;
   });
-}
-
-async function boot(){
-  initJoinUI();
-  bindTabs();
-  drawHero();
-  startTownLoop();
+  /* auto login */
   var uid = null, pin = null;
   try{ uid = localStorage.getItem(LS.uid); pin = localStorage.getItem(LS.pin); }catch(e){}
   if(uid && pin){
-    try{
-      var d = await rpc('pt_sync', { p_id:uid, p_pin:pin });
+    rpc('pt_sync', { p_id:uid, p_pin:pin }).then(function(d){
       enter(d.me, pin);
-      startHeartbeat();
-      return;
-    }catch(e){
-      try{ localStorage.removeItem(LS.uid); localStorage.removeItem(LS.pin); }catch(e2){}
-    }
+    }).catch(function(){
+      try{ localStorage.removeItem(LS.uid); localStorage.removeItem(LS.pin); }catch(e){}
+    });
   }
-  $('gameView').style.display = 'none';
 }
 document.addEventListener('DOMContentLoaded', boot);
-window.addEventListener('load', function(){ if(S.me) startHeartbeat(); });
 
 </script>
 </body>
