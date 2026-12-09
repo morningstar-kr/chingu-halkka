@@ -955,18 +955,20 @@ function drawPortal(c, p, t){
   c.fillText(p.label, x, y - 19);
 }
 function drawPlot(c, i, plot, t){
-  var x = plot.x*TILE, y = plot.y*TILE;
+  var x = plot.x*TILE - 6, y = plot.y*TILE - 6, W = TILE + 12;
+  c.fillStyle = 'rgba(90,70,65,.13)';
+  rrPath(c, x + 1, y + 3, W, W, 9); c.fill();
   c.fillStyle = '#D8B08A';
-  rrPath(c, x + 1, y + 1, TILE - 2, TILE - 2, 6); c.fill();
+  rrPath(c, x, y, W, W, 8); c.fill();
   c.fillStyle = '#C39267';
-  rrPath(c, x + 3, y + 3, TILE - 6, TILE - 6, 5); c.fill();
+  rrPath(c, x + 3, y + 3, W - 6, W - 6, 7); c.fill();
   c.fillStyle = 'rgba(150,110,78,.45)';
-  for(var f=0;f<3;f++) c.fillRect(x + 6, y + 8 + f*8, TILE - 12, 3.4);
+  for(var f=0;f<4;f++) c.fillRect(x + 7, y + 8 + f*9, W - 14, 4);
   var crop = S.crops[i];
   if(crop && crop.crop){
     var prog = clamp((now() - crop.planted) / Math.max(1, crop.ready - crop.planted), 0, 1);
-    var cx = x + TILE/2, base = y + TILE - 6;
-    var hgt = 6 + prog*16;
+    var cx = x + W/2, base = y + W - 6;
+    var hgt = 8 + prog*22;
     c.strokeStyle = '#5FAE7C'; c.lineWidth = 2; c.lineCap = 'round';
     c.beginPath(); c.moveTo(cx, base);
     c.quadraticCurveTo(cx + Math.sin(t/600 + i)*2, base - hgt*0.6, cx + Math.sin(t/600 + i)*2, base - hgt);
@@ -977,21 +979,21 @@ function drawPlot(c, i, plot, t){
     if(prog >= 1){
       var cd = cropById(crop.crop) || {id:'strawberry'};
       c.fillStyle = cd.id === 'carrot' ? '#F08A3C' : cd.id === 'tulip' ? '#F26D9A' : cd.id === 'peach' ? '#FAB6C6' : cd.id === 'goldapple' ? '#F5C84B' : '#F2596F';
-      c.beginPath(); c.arc(cx + Math.sin(t/600 + i)*2, base - hgt - 2, 4.6, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(cx + Math.sin(t/600 + i)*2, base - hgt - 2, 5.6, 0, 6.3); c.fill();
       c.fillStyle = '#6FBF8E'; c.fillRect(cx - 3, base - hgt - 8, 6, 2.4);
       var a = 0.45 + 0.55*Math.abs(Math.sin(t/240));
       c.save(); c.globalAlpha = a; c.strokeStyle = '#FFF6C2'; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(cx - 10, y + 9); c.lineTo(cx - 6, y + 9);
       c.moveTo(cx - 8, y + 7); c.lineTo(cx - 8, y + 11); c.stroke(); c.restore();
     } else {
-      c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x + 6, y + TILE - 7, TILE - 12, 3);
-      c.fillStyle = '#8FD6A8'; c.fillRect(x + 6, y + TILE - 7, (TILE - 12)*prog, 3);
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x + 8, y + W - 8, W - 16, 3.4);
+      c.fillStyle = '#8FD6A8'; c.fillRect(x + 8, y + W - 8, (W - 16)*prog, 3.4);
     }
   } else {
-    c.fillStyle = 'rgba(255,255,255,.32)';
-    c.beginPath(); c.arc(x + TILE/2, y + TILE/2, 7, 0, 6.3); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.4; c.setLineDash([3,2]);
-    c.beginPath(); c.arc(x + TILE/2, y + TILE/2, 7, 0, 6.3); c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(255,255,255,.34)';
+    c.beginPath(); c.arc(x + W/2, y + W/2, 9, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; c.setLineDash([3,2]);
+    c.beginPath(); c.arc(x + W/2, y + W/2, 9, 0, 6.3); c.stroke(); c.setLineDash([]);
   }
 }
 function drawBubble(c, x, y, text, w){
