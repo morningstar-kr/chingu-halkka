@@ -85,3 +85,11 @@
 - `supabase/schema.sql`, `supabase/economy.sql`, `supabase/boss_jobs.sql`, `supabase/enhance.sql`, `supabase/join_unique.sql` — 테이블·RLS·RPC 원본
 - 모든 쓰기는 서버 RPC로만 가능하며, PIN 해시 검증 후에만 자기 데이터를 바꿀 수 있다. `pin_hash`는 조회 권한 없음.
 - 실시간: `chat_messages`(광장), `boss_room`·`boss_participants`(보스 HP·파티 HP), `players` 위치는 Realtime presence+broadcast.
+
+## 🧪 테스트 서버 (관리자용)
+- 주소: https://morningstar-kr.github.io/chingu-halkka/admin/
+- DB: 같은 Supabase 프로젝트 안의 **별도 스키마 `admin_town`** — 실서버(`public`)와 테이블·함수·데이터가 완전히 분리됩니다.
+- `admin/index.html`은 `index.html`을 복제해 접속 스키마(`db.schema='admin_town'`), realtime 채널 이름(`admin-*`), localStorage 키(`chingu.admin.*`)만 바꾼 파일입니다.
+  `index.html`을 고친 뒤에는 `python3 tools/make_admin.py`로 다시 만들어 주세요.
+- 여기서 만든 계정·골드·기록은 실서버에 남지 않습니다. 상단 `🧪 테스트` 배지를 누르면 테스트 골드 +1000 / 경험치 +200.
+- 스키마 원본: `supabase/admin_town.sql` (실서버 `public` 스키마를 그대로 복제)
