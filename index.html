@@ -377,7 +377,7 @@ body{overflow:hidden}
   animation:lg .25s ease}
 .chatlog>div b{color:#C4567B}
 @keyframes lg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hint{position:absolute;left:50%;top:34px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
+.hint{position:absolute;left:50%;top:40px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
   font-size:11.5px;font-weight:700;padding:6px 14px;border-radius:999px;z-index:4;pointer-events:none;
   animation:hintp 1.6s ease infinite;white-space:nowrap}
 @keyframes hintp{0%,100%{opacity:.85}50%{opacity:1}}
@@ -494,7 +494,7 @@ var SB_URL = 'https://mlaubaiaijykufssfdmj.supabase.co';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sYXViYWlhaWp5a3Vmc3NmZG1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MDUwNTgsImV4cCI6MjExMjM4MTA1OH0.plX2ktI1GV3ed3nwSPilpzYb4LdHu--dSy0gVW-6fOk';
 var sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 
-var TILE = 32;
+var TILE = 30;
 
 var CROPS = [
   { id:'strawberry', name:'딸기',     em:'🍓', seed:10, grow:15, gold:24,  xp:3  },
@@ -571,32 +571,40 @@ function cropById(id){ for(var i=0;i<CROPS.length;i++) if(CROPS[i].id===id) retu
 /* ---------- maps ---------- */
 var MAPS = {
   town: {
-    name:'마을 광장', w:20, h:16, kind:'grass', spawn:{x:10, y:9},
-    paths:[ {x:2,y:5,w:16,h:2}, {x:9,y:5,w:2,h:5}, {x:7,y:9,w:1,h:3}, {x:13,y:9,w:1,h:3}, {x:7,y:11,w:7,h:1} ],
-    houses:[ {x:3,y:2,w:3,h:2}, {x:8,y:2,w:3,h:2}, {x:13,y:2,w:3,h:2} ],
-    fountain:{x:9,y:7,w:2,h:2},
-    props:[ {t:'board',x:4,y:9,w:2,h:1}, {t:'bench',x:14,y:9,w:2,h:1},
-            {t:'tree',x:6,y:4,w:1,h:1}, {t:'tree',x:15,y:4,w:1,h:1},
-            {t:'tree',x:5,y:8,w:1,h:1}, {t:'tree',x:16,y:8,w:1,h:1},
-            {t:'tree',x:2,y:3,w:1,h:1}, {t:'tree',x:18,y:6,w:1,h:1},
-            {t:'bench',x:12,y:8,w:2,h:1}, {t:'barrel',x:17,y:11,w:1,h:1} ],
-    portals:[ {x:7,y:11,to:'farm',label:'내 농장',col:'#8FD6A8'},
-              {x:13,y:11,to:'dungeon',label:'던전',col:'#C9B6F5'} ]
+    name:'마을 광장', w:13, h:20, kind:'grass', spawn:{x:6, y:11},
+    paths:[ {x:5,y:3,w:3,h:14}, {x:1,y:10,w:11,h:2} ],
+    houses:[ {x:1,y:1,w:3,h:2}, {x:9,y:1,w:3,h:2} ],
+    fountain:{x:5,y:6,w:2,h:2},
+    props:[ {t:'board',x:2,y:12,w:1,h:1}, {t:'bench',x:8,y:12,w:2,h:1},
+            {t:'tree',x:1,y:4,w:1,h:1}, {t:'tree',x:11,y:4,w:1,h:1},
+            {t:'tree',x:2,y:17,w:1,h:1}, {t:'tree',x:10,y:16,w:1,h:1},
+            {t:'barrel',x:11,y:8,w:1,h:1}, {t:'flower',x:4,y:14,w:1,h:1},
+            {t:'flower',x:8,y:17,w:1,h:1}, {t:'flower',x:1,y:8,w:1,h:1} ],
+    portals:[ {x:3,y:15,to:'farm',label:'내 농장',col:'#8FD6A8'},
+              {x:9,y:15,to:'dungeon',label:'던전',col:'#C9B6F5'} ]
   },
   farm: {
-    name:'내 농장', w:16, h:12, kind:'grass', spawn:{x:8, y:9},
-    paths:[ {x:2,y:9,w:12,h:1} ],
-    houses:[ {x:2,y:2,w:3,h:2} ],
-    props:[ {t:'barrel',x:12,y:3,w:1,h:1}, {t:'tree',x:13,y:2,w:1,h:1},
-            {t:'tree',x:2,y:4,w:1,h:1}, {t:'tree',x:13,y:10,w:1,h:1} ],
-    plots:[ {x:4,y:5},{x:7,y:5},{x:10,y:5},{x:4,y:7},{x:7,y:7},{x:10,y:7} ],
-    portals:[ {x:13,y:9,to:'town',label:'마을로',col:'#FFD3C4'} ]
+    name:'내 농장', w:13, h:20, kind:'grass', spawn:{x:6, y:14},
+    paths:[ {x:1,y:13,w:11,h:2} ],
+    houses:[ {x:1,y:1,w:3,h:2} ],
+    props:[ {t:'barrel',x:11,y:2,w:1,h:1}, {t:'tree',x:11,y:6,w:1,h:1},
+            {t:'tree',x:1,y:6,w:1,h:1}, {t:'tree',x:2,y:18,w:1,h:1},
+            {t:'tree',x:10,y:18,w:1,h:1}, {t:'flower',x:2,y:11,w:1,h:1},
+            {t:'flower',x:10,y:11,w:1,h:1} ],
+    plots:[ {x:3,y:5},{x:6,y:5},{x:9,y:5},{x:3,y:8},{x:6,y:8},{x:9,y:8} ],
+    portals:[ {x:6,y:17,to:'town',label:'마을로',col:'#FFD3C4'} ]
   },
   dungeon: {
-    name:'던전 · 말랑 동굴', w:16, h:12, kind:'stone', spawn:{x:8, y:9},
-    paths:[], houses:[], props:[ {t:'rock',x:3,y:3,w:1,h:1},{t:'rock',x:12,y:4,w:1,h:1},
-      {t:'rock',x:5,y:8,w:1,h:1},{t:'rock',x:11,y:8,w:1,h:1} ],
-    portals:[ {x:13,y:9,to:'town',label:'마을로',col:'#FFD3C4'} ]
+    name:'던전 · 말랑 동굴', w:13, h:20, kind:'stone', spawn:{x:6, y:14},
+    paths:[], houses:[], 
+    props:[ {t:'rock',x:2,y:3,w:1,h:1},{t:'rock',x:10,y:3,w:1,h:1},
+      {t:'rock',x:3,y:9,w:1,h:1},{t:'rock',x:9,y:9,w:1,h:1},
+      {t:'rock',x:2,y:15,w:1,h:1},{t:'rock',x:10,y:15,w:1,h:1},
+      {t:'torch',x:1,y:5,w:1,h:1},{t:'torch',x:11,y:5,w:1,h:1},
+      {t:'torch',x:1,y:12,w:1,h:1},{t:'torch',x:11,y:12,w:1,h:1},
+      {t:'crystal',x:5,y:7,w:1,h:1},{t:'crystal',x:7,y:10,w:1,h:1},
+      {t:'crystal',x:4,y:12,w:1,h:1} ],
+    portals:[ {x:6,y:17,to:'town',label:'마을로',col:'#FFD3C4'} ]
   }
 };
 var SOLID = {};
@@ -608,7 +616,7 @@ function buildSolid(key){
   var mark=function(r){ for(var yy=r.y;yy<r.y+r.h;yy++) for(var xx=r.x;xx<r.x+r.w;xx++) if(g[yy]&&g[yy][xx]!==undefined) g[yy][xx]=true; };
   (m.houses||[]).forEach(mark);
   if(m.fountain) mark(m.fountain);
-  (m.props||[]).forEach(function(p){ if(p.t!=='tree') mark(p); else mark(p); });
+  (m.props||[]).forEach(function(p){ if(p.t === 'flower') return; mark(p); });
   (m.plots||[]).forEach(mark);
   SOLID[key] = g;
 }
@@ -926,6 +934,37 @@ function drawProp(c, p, t){
     c.fillStyle = '#A9735C'; c.fillRect(x - 13, y - 6, 4, 8); c.fillRect(x + 9, y - 6, 4, 8);
     return;
   }
+  if(p.t === 'flower'){
+    var col = ['#FFC6D8','#FFE9A8','#D9CBFA','#FFFFFF'][(p.x + p.y) % 4];
+    c.fillStyle = '#8FD6A8'; c.fillRect(x - 1, y - 6, 2, 6);
+    c.fillStyle = col;
+    c.beginPath(); c.arc(x, y - 8, 3.2, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,232,160,.9)';
+    c.beginPath(); c.arc(x, y - 8, 1.2, 0, 6.3); c.fill();
+    return;
+  }
+  if(p.t === 'torch'){
+    c.fillStyle = '#8B6F57'; c.fillRect(x - 2, y - 22, 4, 20);
+    c.fillStyle = '#C98F76'; c.fillRect(x - 5, y - 26, 10, 6);
+    var fl = 4 + Math.abs(Math.sin(t/220 + p.x)) * 4;
+    c.fillStyle = 'rgba(255,190,110,.35)';
+    c.beginPath(); c.arc(x, y - 30, 12 + fl, 0, 6.3); c.fill();
+    c.fillStyle = '#FFB347';
+    c.beginPath(); c.ellipse(x, y - 30, 3.4, fl, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#FFE9A8';
+    c.beginPath(); c.ellipse(x, y - 29, 1.8, fl*0.6, 0, 0, 6.3); c.fill();
+    return;
+  }
+  if(p.t === 'crystal'){
+    var gl = 0.45 + 0.35*Math.sin(t/500 + p.x);
+    c.fillStyle = 'rgba(180,225,255,' + gl*0.35 + ')';
+    c.beginPath(); c.arc(x, y - 10, 18, 0, 6.3); c.fill();
+    c.fillStyle = '#A9DDF5';
+    c.beginPath(); c.moveTo(x, y - 26); c.lineTo(x + 7, y - 12); c.lineTo(x, y - 3); c.lineTo(x - 7, y - 12); c.closePath(); c.fill();
+    c.fillStyle = '#D6F1FF';
+    c.beginPath(); c.moveTo(x, y - 24); c.lineTo(x + 3.4, y - 13); c.lineTo(x, y - 6); c.closePath(); c.fill();
+    return;
+  }
   if(p.t === 'barrel'){
     c.fillStyle = '#C9A47C'; rrPath(c, x - 10, y - 20, 20, 20, 4); c.fill();
     c.fillStyle = '#B08A62'; c.fillRect(x - 10, y - 15, 20, 2.5); c.fillRect(x - 10, y - 6, 20, 2.5);
@@ -1020,10 +1059,9 @@ function renderWorld(t){
   var vw = CV._w, vh = CV._h;
   var map = MAPS[S.map];
   var mw = map.w*TILE, mh = map.h*TILE;
-  CAM.x = clamp(S.px - vw/2, 0, Math.max(0, mw - vw));
-  CAM.y = clamp(S.py - vh/2, 0, Math.max(0, mh - vh));
-  if(mw < vw) CAM.x = (mw - vw)/2;
-  if(mh < vh) CAM.y = (mh - vh)/2;
+  /* 고정 카메라: 맵 전체가 화면에 들어오도록 중앙 정렬 */
+  CAM.x = (vw - mw)/2;
+  CAM.y = (vh - mh)/2;
   c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : '#AEDFC0';
   c.fillRect(0,0,vw,vh);
 
