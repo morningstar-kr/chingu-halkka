@@ -377,7 +377,7 @@ body{overflow:hidden}
   animation:lg .25s ease}
 .chatlog>div b{color:#C4567B}
 @keyframes lg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
+.hint{position:absolute;left:50%;top:34px;transform:translateX(-50%);background:rgba(60,45,42,.86);color:#fff;
   font-size:11.5px;font-weight:700;padding:6px 14px;border-radius:999px;z-index:4;pointer-events:none;
   animation:hintp 1.6s ease infinite;white-space:nowrap}
 @keyframes hintp{0%,100%{opacity:.85}50%{opacity:1}}
@@ -1890,10 +1890,11 @@ function boot(){
   /* keyboard */
   window.addEventListener('keydown', function(e){
     var k = e.key;
-    if(k === 'ArrowUp' || k === 'w' || k === 'W'){ KS.up = true; e.preventDefault(); }
-    else if(k === 'ArrowDown' || k === 's' || k === 'S'){ KS.down = true; e.preventDefault(); }
-    else if(k === 'ArrowLeft' || k === 'a' || k === 'A'){ KS.left = true; e.preventDefault(); }
-    else if(k === 'ArrowRight' || k === 'd' || k === 'D'){ KS.right = true; e.preventDefault(); }
+    if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if(k === 'ArrowUp' || k === 'w' || k === 'W'){ KS.up = true; e.preventDefault(); if(!e.repeat) moveStep('up', 12); }
+    else if(k === 'ArrowDown' || k === 's' || k === 'S'){ KS.down = true; e.preventDefault(); if(!e.repeat) moveStep('down', 12); }
+    else if(k === 'ArrowLeft' || k === 'a' || k === 'A'){ KS.left = true; e.preventDefault(); if(!e.repeat) moveStep('left', 12); }
+    else if(k === 'ArrowRight' || k === 'd' || k === 'D'){ KS.right = true; e.preventDefault(); if(!e.repeat) moveStep('right', 12); }
     else if(k === ' ' || k === 'Enter'){ if(document.activeElement && document.activeElement.tagName === 'INPUT') return; e.preventDefault(); doAction(); }
   });
   window.addEventListener('keyup', function(e){
