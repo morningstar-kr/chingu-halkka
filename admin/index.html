@@ -58,9 +58,10 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 /* ===== 🧪 관리자·테스트 서버 배지 ===== */
 .sandbox-badge{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:2px 7px 3px;
   border-radius:99px;background:#EDE4FF;border:1.5px solid #C9B6F5;color:#7A5BC7;
-  font-family:'Jua',sans-serif;font-size:11px;line-height:1.2;letter-spacing:.2px;
+  font-family:'Jua',sans-serif;font-size:11px;line-height:1.2;letter-spacing:.2px;white-space:nowrap;
   box-shadow:0 2px 0 #DED1FA;cursor:pointer;user-select:none;vertical-align:middle}
 .sandbox-badge:active{transform:translateY(1px);box-shadow:none}
+.sandbox-float{position:absolute;top:6px;left:8px;z-index:7}
 .sandbox-note{margin-top:6px;padding:6px 9px;border-radius:10px;background:#F6F0FF;border:1px solid #E3D8FB;
   color:#7A5BC7;font-size:11px;line-height:1.45;text-align:center}
 .sandbox-note a{color:#7A5BC7;font-weight:700}
@@ -566,7 +567,7 @@ body{overflow:hidden}
 
   <!-- ===== HUD ===== -->
   <div class="hud">
-    <div class="logo">💗 친구할까<span class="sandbox-badge" id="sandboxBadge" title="테스트 서버 — 누르면 테스트 골드 +1000">🧪 테스트</span></div>
+    <div class="logo">💗 친구할까</div>
     <div class="sp"></div>
     <span class="pill hp">❤️ <span id="hpTxt">100</span></span>
     <span class="pill gold">🪙 <span id="goldTxt">0</span></span>
@@ -581,6 +582,7 @@ body{overflow:hidden}
   <div class="world" id="world">
     <canvas id="cv"></canvas>
     <div class="mapname" id="mapName">마을 광장</div>
+    <div class="sandbox-float"><span class="sandbox-badge" id="sandboxBadge" title="테스트 서버 — 누르면 테스트 골드 +1000">🧪 테스트</span></div>
     <div class="missionbar" id="missionBar">
       <span class="mchip">초보 미션</span>
       <span class="mtxt" id="missionTxt"></span>
@@ -1350,7 +1352,7 @@ function bossMotion(t){
     if(f >= 0 && f < 1){
       var amp = Math.sin(f*Math.PI);
       mo.hurt = amp;
-      mo.sx *= 1 + 0.09*amp; mo.sy *= 1 - 0.13*amp;
+      mo.sx *= 1 + 0.11*amp; mo.sy *= 1 - 0.16*amp;
     }
   }
   if(!mo.on && !mo.hurt && S.map === 'boss' && S.boss && S.boss.boss &&
@@ -1425,14 +1427,12 @@ function drawBossHurtFlash(c, x, y, amt){
   if(amt <= 0) return;
   c.save();
   c.globalCompositeOperation = 'lighter';
-  var fg = c.createRadialGradient(x, y - 44, 8, x, y - 44, 78);
-  fg.addColorStop(0, 'rgba(255,255,255,' + (0.68*amt) + ')');
-  fg.addColorStop(.65, 'rgba(255,236,246,' + (0.24*amt) + ')');
+  var fg = c.createRadialGradient(x, y - 44, 6, x, y - 44, 72);
+  fg.addColorStop(0, 'rgba(255,255,255,' + (0.72*amt) + ')');
+  fg.addColorStop(.45, 'rgba(255,242,249,' + (0.38*amt) + ')');
   fg.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = fg;
-  c.beginPath(); c.ellipse(x, y - 42, 74, 66, 0, 0, 6.3); c.fill();
-  c.strokeStyle = 'rgba(255,255,255,' + (0.5*amt) + ')'; c.lineWidth = 2.2;
-  c.beginPath(); c.ellipse(x, y - 42, 56, 50, 0, 0, 6.3); c.stroke();
+  c.beginPath(); c.ellipse(x, y - 42, 72, 66, 0, 0, 6.3); c.fill();
   c.restore();
 }
 function screenShake(t){

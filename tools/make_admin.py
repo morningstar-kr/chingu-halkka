@@ -57,19 +57,21 @@ sub(".logo .px-heart{font-size:18px;filter:drop-shadow(0 2px 0 #fff)}",
 /* ===== 🧪 관리자·테스트 서버 배지 ===== */
 .sandbox-badge{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:2px 7px 3px;
   border-radius:99px;background:#EDE4FF;border:1.5px solid #C9B6F5;color:#7A5BC7;
-  font-family:'Jua',sans-serif;font-size:11px;line-height:1.2;letter-spacing:.2px;
+  font-family:'Jua',sans-serif;font-size:11px;line-height:1.2;letter-spacing:.2px;white-space:nowrap;
   box-shadow:0 2px 0 #DED1FA;cursor:pointer;user-select:none;vertical-align:middle}
 .sandbox-badge:active{transform:translateY(1px);box-shadow:none}
+.sandbox-float{position:absolute;top:6px;left:8px;z-index:7}
 .sandbox-note{margin-top:6px;padding:6px 9px;border-radius:10px;background:#F6F0FF;border:1px solid #E3D8FB;
   color:#7A5BC7;font-size:11px;line-height:1.45;text-align:center}
 .sandbox-note a{color:#7A5BC7;font-weight:700}""",
     1, 'badge css')
 
-# 7) HUD 로고 옆 배지
-sub('<div class="logo">💗 친구할까</div>',
-    '<div class="logo">💗 친구할까<span class="sandbox-badge" id="sandboxBadge" '
+# 7) 월드 좌상단 배지 (HUD 로고는 좁아서 그대로 두고, 바로 아래 왼쪽에 띄운다)
+sub('<div class="mapname" id="mapName">마을 광장</div>',
+    '<div class="mapname" id="mapName">마을 광장</div>\n    '
+    '<div class="sandbox-float"><span class="sandbox-badge" id="sandboxBadge" '
     'title="테스트 서버 — 누르면 테스트 골드 +1000">🧪 테스트</span></div>',
-    1, 'hud badge')
+    1, 'world badge')
 
 # 8) 입장 화면 제목 아래 배지 + 안내
 sub("""        <div style="font-family:Jua,sans-serif;font-size:30px;color:#E2768F;text-shadow:0 3px 0 #fff;line-height:1.1">친구할까</div>""",
