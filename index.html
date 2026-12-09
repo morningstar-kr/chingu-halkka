@@ -215,6 +215,12 @@ h2.sec:first-child{margin-top:2px}
 .prog>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#BFE9D4,#FFC6D8);
   transition:width .3s linear}
 .soil{display:none}
+.crow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:12px}
+.crow:last-child{border-bottom:0}
+.crow .ce{font-size:17px}
+.crow .cn{flex:1;font-weight:700;color:#7A625D}
+.crow .ct{font-size:10.5px;color:var(--ink2)}
+.crow .cp{font-size:10.5px;color:#C08A3E;min-width:74px;text-align:right}
 .plot .plus{width:42px;height:42px;border-radius:50%;background:#fff;border:2px dashed #E7C7AE;
   display:flex;align-items:center;justify-content:center;font-size:22px;color:#DDB295;line-height:1}
 
@@ -410,6 +416,8 @@ h2.sec:first-child{margin-top:2px}
             <div class="tiny" id="harvestCount">0개</div>
           </div>
         </div>
+        <h2 class="sec">🌾 작물 도감</h2>
+        <div class="card soft" id="cropGuide" style="padding:6px 10px"></div>
       </section>
 
       <!-- dungeon -->
@@ -467,13 +475,13 @@ var CROPS = [
   { id:'goldapple',  name:'황금사과', em:'🍏', seed:80, grow:90, gold:240, xp:28 }
 ];
 var MONSTERS = [
-  { id:'jelly',        name:'말랑 젤리',      em:'🍡', hp:100, gold:12,  exp:8  },
+  { id:'jelly',        name:'말랑 젤리',      em:'🍮', hp:100, gold:12,  exp:8  },
   { id:'raccoon',      name:'삐죽 너구리',    em:'🦝', hp:200, gold:28,  exp:16 },
   { id:'cloudgolem',   name:'졸린 구름골렘',  em:'☁️', hp:380, gold:60,  exp:34 },
   { id:'bubbledragon', name:'핑크 버블드래곤', em:'🐲', hp:700, gold:140, exp:80 }
 ];
 var BOSSES = [
-  { id:'jellyboss',   name:'왕 젤리 슬라임',   em:'🫧', hp:300,  gold:70,  exp:45  },
+  { id:'jellyboss',   name:'왕 젤리 슬라임',   em:'🍮', hp:300,  gold:70,  exp:45  },
   { id:'raccoonboss', name:'너구리 두목',      em:'🦝', hp:700,  gold:150, exp:95  },
   { id:'cloudboss',   name:'구름 왕 골렘',     em:'☁️', hp:1400, gold:300, exp:190 },
   { id:'dragonboss',  name:'버블 여왕 드래곤', em:'🐉', hp:2600, gold:700, exp:430 }
@@ -560,7 +568,12 @@ async function fetchPlayer(id){
 /* ---------- RPC ---------- */
 async function rpc(fn, args){
   var r = await sb.rpc(fn, args || {});
-  if(r.error) throw new Error(errText(r.error));
+  if(r.error){
+    var e = new Error(errText(r.error));
+    e.raw = String(r.error.message || '');
+    e.code = r.error.code;
+    throw e;
+  }
   if(r.data && r.data.srv){ S.offset = new Date(r.data.srv).getTime() - Date.now(); }
   return r.data;
 }
@@ -1058,6 +1071,15 @@ function renderFarm(){
   }
   g.innerHTML = h;
   $('harvestCount').textContent = S.harvests + '개';
+  var guide = $('cropGuide');
+  if(guide){
+    guide.innerHTML = CROPS.map(function(c){
+      return '<div class="crow"><span class="ce">' + c.em + '</span>' +
+        '<span class="cn">' + c.name + '</span>' +
+        '<span class="ct">' + c.grow + '초</span>' +
+        '<span class="cp">🪙' + c.seed + ' → <b>🪙' + c.gold + '</b></span></div>';
+    }).join('');
+  }
 }
 function farmTick(){
   if(S.tab !== 'farm' || !S.crops.length) return;
@@ -1198,7 +1220,7 @@ async function soloKill(m){
     applyMe({ gold:r.gold, level:r.level, exp:r.exp });
     toast('💛 ' + m.name + ' 처치! 🪙 +' + r.gold_gain + ' · EXP +' + r.exp_gain, 'ok');
   }catch(e){
-    if(String(e.message).indexOf('TOO_FAST') >= 0){
+    if(String(e.raw || e.message).indexOf('TOO_FAST') >= 0){
       setTimeout(function(){ retryHunt(m); }, 1300);
     } else { toast(errText(e), 'bad'); }
   }
@@ -1347,6 +1369,10 @@ function renderPartyRoom(){
   } else {
     h += '<button class="btn pink wide mt10" id="partyAtk" style="padding:13px">👊 같이 공격!</button>';
   }
+  h += '<div class="card soft mt10" style="text-align:left">' +
+    '<div class="tiny" style="line-height:1.9">🙌 같이 잡으면 <b>보상 +20%</b>!<br>' +
+    '💬 파티를 열면 광장에 자동으로 알려져요<br>' +
+    '🍬 보스 HP는 모두가 함께 깎아요 (실시간)</div></div>';
   h += '</div>';
   w.innerHTML = h;
   var atk = $('partyAtk');
@@ -1378,7 +1404,7 @@ async function partyAttack(){
     renderPartyRoom();
     if(r.status === 'cleared') toast('🎉 보스를 처치했어요! 보상을 받아요', 'ok');
   }catch(e){
-    if(String(e.message).indexOf('ROOM_CLEARED') >= 0){
+    if(String(e.raw || e.message).indexOf('ROOM_CLEARED') >= 0){
       d.status = 'cleared'; renderPartyRoom();
     } else toast(errText(e), 'bad');
   }
