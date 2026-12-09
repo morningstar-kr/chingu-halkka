@@ -1001,13 +1001,26 @@ function startDMPoll(){
 function stopDMPoll(){
   if(S.dm.timer){ clearInterval(S.dm.timer); S.dm.timer = null; }
 }
+var dmBusy = false;
 async function loadDM(){
-  if(!S.dm.other || !S.me) return;
+  if(!S.dm.other || !S.me || dmBusy) return;
+  dmBusy = true;
   try{
     var d = await rpc('pt_dm_history', py({ p_other: S.dm.other }));
-    S.dm.msgs = d.messages || [];
-    if(S.sub === 'dm') renderSocial();
-  }catch(e){}
+    var next = d.messages || [];
+    var sig = function(arr){ return arr.map(function(m){ return m.created_at + '|' + m.content; }).join('~'); };
+    var same = sig(S.dm.msgs) === sig(next);
+    S.dm.msgs = next;
+    if(!same && S.sub === 'dm'){
+      var list = $('dmList');
+      if(list){
+        list.innerHTML = next.length
+          ? next.map(msgHtml).join('')
+          : '<div class="empty">아직 대화가 없어요<br>먼저 말을 걸어 볼까요? 💌</div>';
+        var sc = $('scr-social'); if(sc) sc.scrollTop = sc.scrollHeight;
+      }
+    }
+  }catch(e){} finally { dmBusy = false; }
 }
 async function sendDM(){
   var inp = $('dmInput'); if(!inp) return;
