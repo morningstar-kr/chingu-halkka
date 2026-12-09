@@ -1333,7 +1333,7 @@ function drawBoss(c, x, y, t, st){
 function drawShots(c, t){
   for(var i=0;i<S.shots.length;i++){
     var s = S.shots[i];
-    var x = s.x - CAM.x, y = s.y - CAM.y;
+    var x = s.x, y = s.y;
     var ang = Math.atan2(s.vy, s.vx);
     c.save(); c.translate(x, y);
     if(s.kind === 'arrow'){
@@ -1367,7 +1367,7 @@ function drawSwings(c, t){
     var s = S.swings[i];
     var k = (t - s.t0) / 240;
     if(k >= 1){ S.swings.splice(i,1); continue; }
-    var x = s.x - CAM.x, y = s.y - CAM.y;
+    var x = s.x, y = s.y;
     var base = s.dir === 'left' ? Math.PI : (s.dir === 'up' ? -Math.PI/2 : (s.dir === 'right' ? 0 : Math.PI/2));
     c.save(); c.translate(x, y); c.rotate(base);
     c.strokeStyle = 'rgba(255,255,255,' + (0.85 * (1-k)) + ')'; c.lineWidth = 7 - 4*k;
@@ -1382,7 +1382,7 @@ function drawHeals(c, t){
     var h = S.heals[i];
     var k = (t - h.t0) / 700;
     if(k >= 1){ S.heals.splice(i,1); continue; }
-    var x = h.x - CAM.x, y = h.y - CAM.y;
+    var x = h.x, y = h.y;
     c.save();
     c.strokeStyle = 'rgba(143,217,188,' + (0.8 * (1-k)) + ')'; c.lineWidth = 3;
     c.beginPath(); c.ellipse(x, y, 8 + 22*k, 5 + 12*k, 0, 0, 6.3); c.stroke();
@@ -1658,7 +1658,7 @@ function drawPlot(c, i, plot, t){
     c.beginPath(); c.arc(x + W/2, y + W/2, 9, 0, 6.3); c.stroke(); c.setLineDash([]);
   }
 }
-function drawBubble(c, x, y, text, w){
+function drawBubble(c, x, y, text, x0, x1){
   c.font = '10px "Gowun Dodum",sans-serif';
   var maxW = 112, words = String(text).split(''), lines = [], cur = '';
   for(var i=0;i<words.length;i++){
@@ -1670,7 +1670,7 @@ function drawBubble(c, x, y, text, w){
   for(i2=0;i2<lines.length;i2++) bw = Math.max(bw, c.measureText(lines[i2]).width);
   bw += 12;
   var bh = lines.length*lh + 8;
-  var bx = clamp(x - bw/2, 4, w - bw - 4), by = y - bh - 26;
+  var bx = clamp(x - bw/2, (x0||0) + 4, (x1||400) - bw - 4), by = y - bh - 26;
   c.fillStyle = 'rgba(255,255,255,.96)';
   rrPath(c, bx, by, bw, bh, 8); c.fill();
   c.beginPath(); c.moveTo(x - 4, by + bh); c.lineTo(x + 4, by + bh); c.lineTo(x, by + bh + 5); c.closePath(); c.fill();
@@ -1678,12 +1678,12 @@ function drawBubble(c, x, y, text, w){
   for(i2=0;i2<lines.length;i2++) c.fillText(lines[i2], bx + 6, by + 5 + i2*lh);
 }
 /* ---------- NPC 이름표 / 마을 밖 풍경 ---------- */
-function drawNpcTag(c, x, y, n){
+function drawNpcTag(c, x, y, n, x0, x1){
   var label = n.em + ' ' + n.name;
   c.font = '9px "Gowun Dodum",sans-serif';
   var tw = c.measureText(label).width;
   var cw = 18, bw = tw + cw + 12, bh = 13;
-  var bx = clamp(x - bw/2, 3, (CV._w || 400) - bw - 3), by = y - 63;
+  var bx = clamp(x - bw/2, (x0||0) + 3, (x1||400) - bw - 3), by = y - 63;
   c.fillStyle = 'rgba(255,255,255,.95)';
   rrPath(c, bx, by, bw, bh, 6); c.fill();
   c.strokeStyle = 'rgba(201,182,245,.85)'; c.lineWidth = 1;
@@ -1753,7 +1753,7 @@ function drawOutskirts(c, map, vw, vh, t){
   c.shadowColor = stone ? 'rgba(60,50,45,.35)' : 'rgba(52,92,70,.3)';
   c.shadowBlur = 14;
   c.fillStyle = 'rgba(0,0,0,.01)';
-  c.fillRect(CAM.x, CAM.y, mw, mh);
+  c.fillRect(-CAM.x, -CAM.y, mw, mh);
   c.restore();
 }
 function renderWorld(t){
@@ -1761,9 +1761,10 @@ function renderWorld(t){
   var vw = CV._w, vh = CV._h;
   var map = MAPS[S.map];
   var mw = map.w*TILE, mh = map.h*TILE;
-  /* 고정 카메라: 맵 전체가 화면에 들어오도록 중앙 정렬 */
-  CAM.x = (vw - mw)/2;
-  CAM.y = (vh - mh)/2;
+  /* 고정 카메라: 마을이 화면 한가운데 오도록 (screen = world - CAM) */
+  CAM.x = (mw - vw)/2;
+  CAM.y = (mh - vh)/2;
+  var wx0 = CAM.x, wy0 = CAM.y, wx1 = CAM.x + vw, wy1 = CAM.y + vh;
   if(map.kind === 'boss'){
     var vg = c.createRadialGradient(vw/2, vh*0.42, 40, vw/2, vh*0.5, Math.max(vw, vh)*0.8);
     vg.addColorStop(0, '#5D5375');
@@ -1779,11 +1780,15 @@ function renderWorld(t){
     drawOutskirts(c, map, vw, vh, t);
   }
 
-  var x0 = Math.floor(CAM.x/TILE), y0 = Math.floor(CAM.y/TILE);
-  var x1 = Math.ceil((CAM.x+vw)/TILE), y1 = Math.ceil((CAM.y+vh)/TILE);
+  /* 이 아래는 모두 월드 좌표로 그린다 */
+  c.save();
+  c.translate(-CAM.x, -CAM.y);
+
+  var x0 = Math.floor(wx0/TILE) - 1, y0 = Math.floor(wy0/TILE) - 1;
+  var x1 = Math.ceil(wx1/TILE) + 1, y1 = Math.ceil(wy1/TILE) + 1;
   for(var ty=y0; ty<=y1; ty++){
     for(var tx=x0; tx<=x1; tx++){
-      drawTile(c, map, tx, ty, Math.round(tx*TILE - CAM.x), Math.round(ty*TILE - CAM.y), t);
+      drawTile(c, map, tx, ty, tx*TILE, ty*TILE, t);
     }
   }
   /* border trees */
@@ -1791,8 +1796,8 @@ function renderWorld(t){
     for(var bx=0; bx<map.w; bx++){
       var onEdge = (bx===0 || by===0 || bx===map.w-1 || by===map.h-1);
       if(!onEdge) continue;
-      var ex = Math.round(bx*TILE - CAM.x + TILE/2), ey = Math.round(by*TILE - CAM.y + TILE*0.85);
-      if(ex < -40 || ey < -60 || ex > vw+40 || ey > vh+60) continue;
+      var ex = bx*TILE + TILE/2, ey = by*TILE + TILE*0.85;
+      if(ex < wx0-40 || ey < wy0-60 || ex > wx1+40 || ey > wy1+60) continue;
       if(map.kind === 'stone' || map.kind === 'boss') drawProp(c, {t:'rock', x:bx, y:by}, t);
       else drawTree(c, ex, ey, 0.92);
     }
@@ -1801,14 +1806,13 @@ function renderWorld(t){
   (map.houses||[]).forEach(function(h){ drawHouse(c, {x:h.x, y:h.y, w:h.w, h:h.h}, t); });
   if(map.fountain) drawFountain(c, map.fountain, t);
   (map.props||[]).forEach(function(p){
-    /* cull */
-    var px = p.x*TILE - CAM.x, py = p.y*TILE - CAM.y;
-    if(px < -80 || py < -80 || px > vw+80 || py > vh+80) return;
+    var px = p.x*TILE, py = p.y*TILE;
+    if(px < wx0-80 || py < wy0-80 || px > wx1+80 || py > wy1+80) return;
     drawProp(c, p, t);
   });
   (map.portals||[]).forEach(function(p){
-    var px = p.x*TILE - CAM.x, py = p.y*TILE - CAM.y;
-    if(px < -60 || py < -80 || px > vw+60 || py > vh+60) return;
+    var px = p.x*TILE, py = p.y*TILE;
+    if(px < wx0-60 || py < wy0-80 || px > wx1+60 || py > wy1+80) return;
     drawPortal(c, p, t);
   });
   if(map.plots){
@@ -1817,32 +1821,31 @@ function renderWorld(t){
   /* boss */
   if(S.map === 'boss'){
     var bp = bossPos();
-    drawBoss(c, bp.x - CAM.x, bp.y - CAM.y, t, S.boss ? S.boss.boss : null);
+    drawBoss(c, bp.x, bp.y, t, S.boss ? S.boss.boss : null);
   }
   /* monsters */
   S.monsters.forEach(function(m){
     if(m.dead) return;
-    m.screenX = m.x - CAM.x; m.screenY = m.y - CAM.y;
-    if(m.screenX < -60 || m.screenY < -80 || m.screenX > vw+60 || m.screenY > vh+80) return;
+    m.screenX = m.x - wx0; m.screenY = m.y - wy0;
+    if(m.x < wx0-60 || m.y < wy0-80 || m.x > wx1+60 || m.y > wy1+80) return;
     drawMonster(c, m, t);
   });
   /* AI 주민 NPC */
   if(S.map === 'town'){
     (S.npcs || []).forEach(function(n){
-      var nx = n.x - CAM.x, ny = n.y - CAM.y;
-      if(nx < -60 || ny < -80 || nx > vw + 60 || ny > vh + 80) return;
-      drawChar(c, nx, ny, n.dir, Math.floor(n.step), n.look, n.moving);
+      if(n.x < wx0-60 || n.y < wy0-90 || n.x > wx1+60 || n.y > wy1+80) return;
+      drawChar(c, n.x, n.y, n.dir, Math.floor(n.step), n.look, n.moving);
       if(n.id === (S.talkNpc || '')){
-        c.fillStyle = 'rgba(255,143,176,.9)';
-        c.beginPath(); c.ellipse(nx, ny + 1, 13, 6, 0, 0, 6.3); c.fill();
+        c.fillStyle = 'rgba(255,143,176,.85)';
+        c.beginPath(); c.ellipse(n.x, n.y + 1, 14, 6.5, 0, 0, 6.3); c.fill();
       }
-      drawNpcTag(c, nx, ny, n);
-      if(n.bubble && n.bubbleUntil > Date.now()) drawBubble(c, nx, ny - 20, n.bubble, vw);
+      drawNpcTag(c, n.x, n.y, n, wx0, wx1);
+      if(n.bubble && n.bubbleUntil > Date.now()) drawBubble(c, n.x, n.y - 20, n.bubble, wx0, wx1);
     });
   }
   /* target ring */
   if(S.target && S.target.kind === 'boss' && S.map === 'boss' && S.boss && S.boss.boss.status !== 'dead'){
-    var bpp = bossPos(), bx2 = bpp.x - CAM.x, by2 = bpp.y - CAM.y;
+    var bpp = bossPos(), bx2 = bpp.x, by2 = bpp.y;
     c.save();
     var bpulse = 0.55 + 0.45*Math.sin(t/180);
     c.strokeStyle = 'rgba(255,107,154,' + bpulse + ')';
@@ -1854,7 +1857,7 @@ function renderWorld(t){
   }
   if(S.target && S.target.kind === 'monster' && S.target.m && !S.target.m.dead){
     var tm = S.target.m;
-    var tx2 = tm.x - CAM.x, ty2 = tm.y - CAM.y;
+    var tx2 = tm.x, ty2 = tm.y;
     c.save();
     var pulse = 0.6 + 0.4*Math.sin(t/180);
     c.strokeStyle = 'rgba(255,107,154,' + pulse + ')';
@@ -1872,8 +1875,8 @@ function renderWorld(t){
     if(o.map !== S.map) return;
     o.dx = o.dx == null ? o.x : o.dx + (o.x - o.dx) * 0.25;
     o.dy = o.dy == null ? o.y : o.dy + (o.y - o.dy) * 0.25;
-    var sx = o.dx - CAM.x, sy = o.dy - CAM.y;
-    if(sx < -60 || sy < -80 || sx > vw+60 || sy > vh+80) return;
+    var sx = o.dx, sy = o.dy;
+    if(sx < wx0-60 || sy < wy0-80 || sx > wx1+60 || sy > wy1+80) return;
     var lk = lookFor(o);
     if(o.nick){
       var jem = (JOBS[o.job] || {}).em || '';
@@ -1887,14 +1890,14 @@ function renderWorld(t){
     }
     drawChar(c, sx, sy, o.dir || 'down', o.step || 0, lk, !!o.moving);
     var b = S.bubbles[id];
-    if(b && b.until > Date.now()) drawBubble(c, sx, sy - 20, b.text, vw);
+    if(b && b.until > Date.now()) drawBubble(c, sx, sy - 20, b.text, wx0, wx1);
   });
   /* me */
-  var sx = S.px - CAM.x, sy = S.py - CAM.y;
+  var sx2 = S.px, sy2 = S.py;
   var myLook = lookFor(S.me || {});
-  drawChar(c, sx, sy, S.dir, Math.floor(S.step), myLook, S.moving);
+  drawChar(c, sx2, sy2, S.dir, Math.floor(S.step), myLook, S.moving);
   var mb = S.bubbles[S.me ? S.me.id : 'me'];
-  if(mb && mb.until > Date.now()) drawBubble(c, sx, sy - 20, mb.text, vw);
+  if(mb && mb.until > Date.now()) drawBubble(c, sx2, sy2 - 20, mb.text, wx0, wx1);
 
   drawSwings(c, t);
   drawShots(c, t);
@@ -1910,10 +1913,11 @@ function renderWorld(t){
     c.font = 'bold 13px Jua, sans-serif'; c.textAlign = 'center';
     c.fillStyle = f.col || '#E2768F';
     c.strokeStyle = '#fff'; c.lineWidth = 3;
-    c.strokeText(f.text, f.x - CAM.x, f.y - CAM.y - age*26);
-    c.fillText(f.text, f.x - CAM.x, f.y - CAM.y - age*26);
+    c.strokeText(f.text, f.x, f.y - age*26);
+    c.fillText(f.text, f.x, f.y - age*26);
     c.restore();
   }
+  c.restore();
 }
 
 /* ---------------- input / update ---------------- */
