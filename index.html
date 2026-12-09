@@ -1312,7 +1312,7 @@ function bossMotion(t){
     if(p >= 0 && p < 1){
       mo.on = true; mo.p = p;
       var v = bossAtkDir(a);
-      var reach = Math.min(104, Math.max(34, v.d * 0.52));
+      var reach = Math.min(124, Math.max(40, v.d * 0.58));
       if(p < 0.22){
         var k1 = p/0.22, e1 = 1 - Math.pow(1-k1, 3);
         mo.sx = 1 + 0.20*e1; mo.sy = 1 - 0.24*e1;
@@ -1320,7 +1320,7 @@ function bossMotion(t){
       } else if(p < 0.46){
         var k2 = (p-0.22)/0.24, e2 = Math.pow(k2, 0.55);
         mo.sx = 1 - 0.12*e2; mo.sy = 1 + 0.16*e2;
-        mo.dx = v.ux*reach*e2; mo.dy = v.uy*reach*e2 - 22*Math.sin(e2*Math.PI);
+        mo.dx = v.ux*reach*e2; mo.dy = v.uy*reach*e2 - 10*Math.sin(e2*Math.PI);
       } else if(p < 0.8){
         var k3 = (p-0.46)/0.34, e3 = k3 < 0.5 ? 2*k3*k3 : 1 - Math.pow(-2*k3+2, 2)/2;
         var back = 1 - e3;
@@ -1359,6 +1359,21 @@ function drawBossShock(c, x, y, p, id){
   if(k < 0 || k > 1) return;
   var col = bossCol(id), e = 1 - Math.pow(1-k, 2);
   c.save();
+  var a = S.bossAtkFx;
+  if(a && p > 0.17 && p < 0.52){
+    var v = bossAtkDir(a);
+    var sk = (p - 0.17) / 0.35;
+    c.strokeStyle = 'rgba(255,210,232,' + (0.45*(1-sk)) + ')';
+    c.lineWidth = 2; c.lineCap = 'round';
+    for(var s=-2; s<=2; s++){
+      var ox2 = -v.uy*s*13, oy2 = v.ux*s*13;
+      var l0 = 26 + (2-Math.abs(s))*10, l1 = l0 + 34*(0.4+sk);
+      c.beginPath();
+      c.moveTo(x + ox2 - v.ux*l0, y - 34 + oy2 - v.uy*l0);
+      c.lineTo(x + ox2 - v.ux*l1, y - 34 + oy2 - v.uy*l1);
+      c.stroke();
+    }
+  }
   c.strokeStyle = 'rgba(255,140,178,' + (0.72*(1-k)) + ')';
   c.lineWidth = 4.6*(1-k) + 1;
   c.beginPath(); c.ellipse(x, y + 5, 34 + 134*e, 12 + 50*e, 0, 0, 6.3); c.stroke();
@@ -1473,10 +1488,10 @@ function drawBossJellyShot(c, px, py, ang, col, t){
   }
   c.globalAlpha = 1;
   c.fillStyle = 'rgba(255,160,195,.3)';
-  c.beginPath(); c.arc(px, py, 15, 0, 6.3); c.fill();
-  var w = 9 + Math.sin(t/70)*1.5;
+  c.beginPath(); c.arc(px, py, 16, 0, 6.3); c.fill();
+  var w = 10.5 + Math.sin(t/70)*1.5;
   c.fillStyle = col.main;
-  c.beginPath(); c.ellipse(px, py, w, 8.5, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(px, py, w, 9.5, 0, 0, 6.3); c.fill();
   c.fillStyle = 'rgba(255,255,255,.78)';
   c.beginPath(); c.arc(px - 2.6, py - 2.6, 2.6, 0, 6.3); c.fill();
   c.fillStyle = 'rgba(255,190,215,.7)';
@@ -1564,13 +1579,13 @@ function drawBossAtkFx(c, t){
   var col = bossCol(id);
   var ox = a.x, oy = a.y - 46;
   var tx = a.tx, ty = a.ty - 26;
-  var q = Math.max(0, Math.min(1, (p - 0.2) / 0.3));
+  var q = Math.max(0, Math.min(1, (p - 0.14) / 0.36));
   var qe = q*q*(3-2*q);
-  var px = ox + (tx-ox)*qe, py = oy + (ty-oy)*qe - Math.sin(qe*Math.PI)*26;
+  var px = ox + (tx-ox)*qe, py = oy + (ty-oy)*qe - Math.sin(qe*Math.PI)*30;
   var ang = Math.atan2(ty - oy, tx - ox);
   var impact = (p - 0.52) / 0.48;
 
-  if(p >= 0.2 && p <= 0.58){
+  if(p >= 0.14 && p <= 0.56){
     c.save();
     if(id === 'cloudboss') drawBossStorm(c, px, py, col, t);
     else if(id === 'raccoonboss') drawBossClaw(c, px, py, ang, col, t);
@@ -1590,7 +1605,7 @@ function drawBossAtkFx(c, t){
     c.beginPath(); c.ellipse(tx, ty + 4, 48, 58, 0, 0, 6.3); c.fill();
     c.strokeStyle = 'rgba(255,150,180,' + (0.75*(1-k)) + ')';
     c.lineWidth = 3.4*(1-k) + 1;
-    c.beginPath(); c.ellipse(tx, ty + 24, 16 + 72*e, 7 + 26*e, 0, 0, 6.3); c.stroke();
+    c.beginPath(); c.ellipse(tx, ty + 22, 16 + 72*e, 7 + 26*e, 0, 0, 6.3); c.stroke();
     for(var i=0;i<8;i++){
       var sa = i/8*6.283 + (a.t0 % 100)/40;
       var r0 = 8 + 32*e, r1 = 16 + 54*e;
