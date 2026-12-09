@@ -1679,21 +1679,21 @@ function drawBubble(c, x, y, text, x0, x1){
 }
 /* ---------- NPC 이름표 / 마을 밖 풍경 ---------- */
 function drawNpcTag(c, x, y, n, x0, x1){
-  var label = n.em + ' ' + n.name;
-  c.font = '9px "Gowun Dodum",sans-serif';
-  var tw = c.measureText(label).width;
-  var cw = 18, bw = tw + cw + 12, bh = 13;
-  var bx = clamp(x - bw/2, (x0||0) + 3, (x1||400) - bw - 3), by = y - 63;
-  c.fillStyle = 'rgba(255,255,255,.95)';
-  rrPath(c, bx, by, bw, bh, 6); c.fill();
-  c.strokeStyle = 'rgba(201,182,245,.85)'; c.lineWidth = 1;
-  rrPath(c, bx + .5, by + .5, bw - 1, bh - 1, 6); c.stroke();
-  c.fillStyle = '#6B5450'; c.textAlign = 'left'; c.textBaseline = 'middle';
-  c.fillText(label, bx + 5, by + bh/2 + .5);
-  c.fillStyle = '#C9B6F5';
-  rrPath(c, bx + bw - cw - 4, by + 2.5, cw, 8, 4); c.fill();
-  c.fillStyle = '#5B4A8A'; c.font = 'bold 6.3px "Gowun Dodum",sans-serif';
-  c.fillText('NPC', bx + bw - cw - .5, by + 6.8);
+  var label = (n.em ? n.em + ' ' : '') + n.name;
+  c.font = 'bold 8.5px "Gowun Dodum",sans-serif';
+  var full = 'NPC · ' + label;
+  var bw = c.measureText(full).width + 14, bh = 15;
+  var bx = clamp(x - bw/2, (x0||0) + 3, (x1||400) - bw - 3), by = Math.round(y) - 66;
+  c.fillStyle = 'rgba(240,235,255,.97)';
+  rrPath(c, bx, by, bw, bh, 7); c.fill();
+  c.strokeStyle = 'rgba(190,170,235,.95)'; c.lineWidth = 1;
+  rrPath(c, bx + .5, by + .5, bw - 1, bh - 1, 7); c.stroke();
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillStyle = '#7A62B8';
+  c.fillText('NPC', bx + 6, by + bh/2 + 1);
+  var nw = c.measureText('NPC').width;
+  c.fillStyle = '#6B5450';
+  c.fillText(' · ' + label, bx + 6 + nw, by + bh/2 + 1);
 }
 function drawMeadowTile(c, tx, ty, px, py, stone){
   if(stone){
@@ -3311,7 +3311,9 @@ function missionStep(n){
     if(r.gold != null) applyMe({ gold:r.gold });
     missionRender();
     if(!r.already){
-      toast('✅ 초보 미션 ' + n + '/3 완료! 🪙 +5', 'ok', 2600);
+      var dc = 0;
+      for(var di=0; di<3; di++) if((r.mask||0) & (1<<di)) dc++;
+      toast('✅ 초보 미션 ' + dc + '/3 완료! 🪙 +5', 'ok', 2600);
       S.fxs.push({ x:S.px, y:S.py - 46, text:'+🪙5', t0:performance.now() + 140, col:'#D9922A' });
     }
     if(S.mission === 7 && !r.already){
