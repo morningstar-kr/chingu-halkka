@@ -577,7 +577,9 @@ var MAPS = {
     fountain:{x:9,y:7,w:2,h:2},
     props:[ {t:'board',x:4,y:9,w:2,h:1}, {t:'bench',x:14,y:9,w:2,h:1},
             {t:'tree',x:6,y:4,w:1,h:1}, {t:'tree',x:15,y:4,w:1,h:1},
-            {t:'tree',x:5,y:8,w:1,h:1}, {t:'tree',x:16,y:8,w:1,h:1} ],
+            {t:'tree',x:5,y:8,w:1,h:1}, {t:'tree',x:16,y:8,w:1,h:1},
+            {t:'tree',x:2,y:3,w:1,h:1}, {t:'tree',x:18,y:6,w:1,h:1},
+            {t:'bench',x:12,y:8,w:2,h:1}, {t:'barrel',x:17,y:11,w:1,h:1} ],
     portals:[ {x:3,y:13,to:'farm',label:'내 농장',col:'#8FD6A8'},
               {x:16,y:13,to:'dungeon',label:'던전',col:'#C9B6F5'} ]
   },
@@ -826,11 +828,16 @@ function drawTile(c, map, tx, ty, px, py, t){
   } else {
     c.fillStyle = '#BFE7CC'; c.fillRect(px, py, TILE, TILE);
     if((tx + ty) % 2 === 0){ c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(px, py, TILE, TILE); }
-    var h = (tx*37 + ty*91) % 7;
+    var h = (tx*37 + ty*91) % 11;
     if(h < 3){
       c.fillStyle = 'rgba(126,190,150,.55)';
       c.fillRect(px + 8 + h*3, py + 12 + h*4, 4, 2);
       c.fillRect(px + 20, py + 22 - h*2, 3, 2);
+    } else if(h === 7 || h === 9){
+      var fl = (tx + ty) % 3;
+      c.fillStyle = fl === 0 ? '#FFC6D8' : (fl === 1 ? '#FFE9A8' : '#FFFFFF');
+      c.fillRect(px + 11, py + 15, 3, 3); c.fillRect(px + 14, py + 12, 3, 3);
+      c.fillStyle = '#8FD6A8'; c.fillRect(px + 13, py + 18, 2, 4);
     }
   }
 }
@@ -1022,6 +1029,17 @@ function renderWorld(t){
   for(var ty=y0; ty<=y1; ty++){
     for(var tx=x0; tx<=x1; tx++){
       drawTile(c, map, tx, ty, Math.round(tx*TILE - CAM.x), Math.round(ty*TILE - CAM.y), t);
+    }
+  }
+  /* border trees */
+  for(var by=0; by<map.h; by++){
+    for(var bx=0; bx<map.w; bx++){
+      var onEdge = (bx===0 || by===0 || bx===map.w-1 || by===map.h-1);
+      if(!onEdge) continue;
+      var ex = Math.round(bx*TILE - CAM.x + TILE/2), ey = Math.round(by*TILE - CAM.y + TILE*0.85);
+      if(ex < -40 || ey < -60 || ex > vw+40 || ey > vh+60) continue;
+      if(map.kind === 'stone') drawProp(c, {t:'rock', x:bx, y:by}, t);
+      else drawTree(c, ex, ey, 0.92);
     }
   }
   /* house shadows + houses */

@@ -32,7 +32,7 @@
       var ce = w.console.error, cw = w.console.warn;
       w.console.error = function(){ logErr('console.error: ' + Array.prototype.join.call(arguments,' ')); ce.apply(w.console, arguments); };
       w.console.warn = function(){ cw.apply(w.console, arguments); };
-      logErr('attached ' + new Date().toISOString());
+      errBox.style.display='none'; errBox.textContent='';
     }catch(e){ logErr('attach fail ' + e.message); setTimeout(attach, 500); }
   }
   document.getElementById('ph').addEventListener('load', attach);
