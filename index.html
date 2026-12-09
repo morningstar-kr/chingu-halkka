@@ -418,6 +418,7 @@ h2.sec:first-child{margin-top:2px}
 .mkrow .sub{font-size:10px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mkrow .right{text-align:right;flex:0 0 auto}
 .mkprice{font-family:'Jua',sans-serif;font-size:13.5px;color:#C08A3E;line-height:1.1}
+.mkrow .btn.mkok{background:linear-gradient(180deg,#FFE7A8,#F5C65A);color:#6B4A10;box-shadow:0 2px 0 #D9A63A}
 .sellbox{margin-top:9px;background:#fff;border:2px dashed #F0DCE4;border-radius:14px;padding:9px}
 .sellbox .input{margin-top:4px}
 
@@ -3965,11 +3966,26 @@ async function marketSell(){
     openMarket('mine');
   }catch(e){ toast(errText(e), 'bad'); }
 }
+var MK_CONFIRM = { id:0, at:0 };
 async function marketBuy(id){
+  var l = null;
+  (S.market.listings || []).forEach(function(x){ if(x.id === id) l = x; });
+  var nowT = Date.now();
+  if(!(MK_CONFIRM.id === id && nowT - MK_CONFIRM.at < 4000)){
+    MK_CONFIRM = { id:id, at:nowT };
+    var btn = document.querySelector('[data-mkbuy="' + id + '"]');
+    if(btn){ btn.textContent = '한 번 더!'; btn.classList.add('mkok'); }
+    toast('한 번 더 누르면 구매해요 · 🪙 ' + fmtN(l ? l.price : 0), 'ok', 2600);
+    setTimeout(function(){
+      if(MK_CONFIRM.id === id && Date.now() - MK_CONFIRM.at >= 3900){
+        var b2 = document.querySelector('[data-mkbuy="' + id + '"]');
+        if(b2){ b2.textContent = '구매'; b2.classList.remove('mkok'); }
+      }
+    }, 4000);
+    return;
+  }
+  MK_CONFIRM = { id:0, at:0 };
   try{
-    var l = null;
-    (S.market.listings || []).forEach(function(x){ if(x.id === id) l = x; });
-    if(l && !confirm('🪙 ' + fmtN(l.price) + '골드로 구매할까요?')) return;
     var r = await rpc('pt_market_buy', py({ p_listing_id:id }));
     S.market.listings = r.listings || []; S.market.gold = r.gold; S.market.myCount = r.my_count;
     if(r.gold != null) applyMe({ gold:r.gold });
