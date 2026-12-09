@@ -47,11 +47,11 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 }
 
 /* ---------- top bar ---------- */
-.topbar{display:flex;align-items:center;gap:8px;padding:9px 12px 8px;flex:0 0 auto;
+.topbar{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;flex:0 0 auto;
   background:rgba(255,248,241,.9);backdrop-filter:blur(10px);
   border-bottom:2px dashed var(--line);z-index:20}
 .logo{display:flex;align-items:center;gap:6px;font-family:'Jua','Gowun Dodum',sans-serif;
-  font-size:21px;line-height:1;letter-spacing:-.4px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC}
+  font-size:21px;line-height:1.25;padding-bottom:2px;letter-spacing:-.4px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC}
 .logo .px-heart{font-size:18px;filter:drop-shadow(0 2px 0 #fff)}
 .spacer{flex:1}
 .pill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);
@@ -612,8 +612,8 @@ function townSync(online){
     if(have[p.id]) continue;
     TO.actors.push({
       id:p.id, em:p.avatar || '🐰', nick:p.nickname,
-      x: 14 + rnd(150), y: 30 + rnd(44),
-      tx: 14 + rnd(150), ty: 30 + rnd(44),
+      x: 14 + rnd(150), y: 28 + rnd(36),
+      tx: 14 + rnd(150), ty: 28 + rnd(36),
       ph: Math.random()*6.28, t: 0
     });
   }
@@ -713,7 +713,7 @@ function drawScene(c, w, h, actors, t){
     var bob = Math.sin((t/380) + a.ph) * 0.8;
     c.fillStyle = 'rgba(110,90,85,.18)';
     c.beginPath(); c.ellipse(a.x, a.y+6, 4, 1.8, 0, 0, 6.3); c.fill();
-    c.font = '11px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    c.font = '12px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(a.em, a.x, a.y + bob);
     var nm = a.nick || '';
@@ -736,7 +736,7 @@ function townLoop(ts){
   for(var i=0;i<TO.actors.length;i++){
     var a = TO.actors[i];
     a.t += dt;
-    if(a.t > 2200 + (i%5)*400){ a.t = 0; a.tx = 12 + rnd(154); a.ty = 34 + rnd(40); }
+    if(a.t > 2200 + (i%5)*400){ a.t = 0; a.tx = 12 + rnd(154); a.ty = 28 + rnd(36); }
     var dx = a.tx - a.x, dy = a.ty - a.y;
     var d = Math.sqrt(dx*dx + dy*dy) || 1;
     if(d > 1){ a.x += dx/d * dt * 0.012; a.y += dy/d * dt * 0.012; }
