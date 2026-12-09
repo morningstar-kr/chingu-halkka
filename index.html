@@ -1186,7 +1186,7 @@ function nearestPortal(){
   (map.portals||[]).forEach(function(p){
     var cx = (p.x + 0.5)*TILE, cy = (p.y + 0.5)*TILE;
     var d = Math.hypot(cx - S.px, cy - S.py);
-    if(d < 44 && d < bd){ bd = d; best = p; }
+    if(d < 62 && d < bd){ bd = d; best = p; }
   });
   return best;
 }
@@ -1201,7 +1201,7 @@ function nearestMonster(){
 }
 function nearestPlot(){
   var map = MAPS[S.map]; if(!map.plots) return null;
-  var best = null, bd = 46;
+  var best = null, bd = 54;
   map.plots.forEach(function(p, i){
     var cx = (p.x + 0.5)*TILE, cy = (p.y + 0.5)*TILE;
     var d = Math.hypot(cx - S.px, cy - S.py);
