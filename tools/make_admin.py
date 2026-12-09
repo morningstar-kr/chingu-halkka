@@ -37,7 +37,7 @@ sub("var sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: fa
 sub("schema:'public'", "schema:'admin_town'", 4, 'realtime schema')
 
 # 3) realtime 채널 이름 (실서버 접속자와 presence/broadcast 가 섞이지 않도록)
-sub("sb.channel('world:' + key", "sb.channel('admin-world:' + key", 1, 'world channel')
+sub("sb.channel('world:' + worldKey", "sb.channel('admin-world:' + worldKey", 1, 'world channel')
 sub("sb.channel('boss-live')", "sb.channel('admin-boss-live')", 1, 'boss channel')
 sub("sb.channel('plaza-chat')", "sb.channel('admin-plaza-chat')", 1, 'chat channel')
 
