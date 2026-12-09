@@ -223,6 +223,19 @@ h2.sec:first-child{margin-top:2px}
 .prog>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#BFE9D4,#FFC6D8);
   transition:width .3s linear}
 .soil{display:none}
+.farmbox{position:relative;border-radius:20px;overflow:hidden;border:3px solid #fff;
+  box-shadow:0 4px 0 #F0DFD3,0 8px 18px rgba(214,178,160,.14);background:#BFE6FF}
+.farmbox canvas{display:block;width:100%;height:auto}
+.farmActor{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;
+  transition:left .42s cubic-bezier(.35,1.3,.6,1),top .42s cubic-bezier(.35,1.3,.6,1);pointer-events:none;z-index:3}
+.farmActor .e{font-size:21px;line-height:1;filter:drop-shadow(0 2px 1px rgba(120,90,85,.28));animation:bob 1.7s ease-in-out infinite}
+.farmActor.walk .e{animation:walkbob .32s ease-in-out infinite}
+.farmActor .n{font-size:8.5px;background:rgba(255,255,255,.92);border-radius:4px;padding:0 3px;color:#6B5450;margin-top:1px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes walkbob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-4px) rotate(5deg)}}
+.goldfloat{position:absolute;transform:translate(-50%,0);font-family:'Jua',sans-serif;color:#D9922A;font-size:17px;
+  text-shadow:0 2px 0 #fff,0 0 6px #FFF6C2;animation:gfloat 1.1s ease-out forwards;pointer-events:none;z-index:4}
+@keyframes gfloat{0%{opacity:0;transform:translate(-50%,4px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-44px) scale(1.12)}}
 .crow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:12px}
 .crow:last-child{border-bottom:0}
 .crow .ce{font-size:17px}
@@ -410,15 +423,15 @@ h2.sec:first-child{margin-top:2px}
 
       <!-- farm -->
       <section class="screen" id="scr-farm">
-        <div class="card soft row" style="gap:8px">
-          <div style="font-size:22px">🌷</div>
-          <div class="col" style="flex:1">
-            <div style="font-size:13px;font-weight:700">내 땅 · 6칸 텃밭</div>
-            <div class="tiny">씨앗을 심고 15~90초 뒤 수확하면 골드가 와요</div>
-          </div>
+        <div class="farmbox">
+          <canvas id="farmCv" width="360" height="300"></canvas>
+          <div class="farmActor" id="farmActor"><span class="e">🍓</span><span class="n">나</span></div>
+        </div>
+        <div class="card soft mt10 row gap8" style="padding:10px">
+          <div style="font-size:19px">🌷</div>
+          <div class="tiny" style="flex:1;line-height:1.6">밭을 터치하면 심고, 다 자라면 수확!<br>씨앗 → 새싹 → 잎 → 열매 순서로 자라요</div>
           <button class="btn mint sm" id="farmHelp">?</button>
         </div>
-        <div class="farmgrid mt10" id="farmGrid"></div>
         <h2 class="sec">🌾 작물 도감</h2>
         <div class="card soft" id="cropGuide" style="padding:6px 10px"></div>
       </section>
@@ -1064,32 +1077,267 @@ function cropById(id){
   for(var i=0;i<CROPS.length;i++) if(CROPS[i].id === id) return CROPS[i];
   return null;
 }
-function renderFarm(){
-  var g = $('farmGrid'); if(!g) return;
-  var h = '';
+var FARM = { ctx:null, w:360, h:300, plots:[], raf:null, actor:null, tap:null };
+
+function farmPlots(){
+  var arr=[], w=88, h=72, gx=30, gy=126, g2=16, v2=24;
   for(var i=0;i<6;i++){
-    var p = S.crops[i] || {i:i,crop:null};
-    if(!p.crop){
-      h += '<div class="plot" data-plant="' + i + '"><div class="plus">＋</div>' +
-           '<div class="lbl">심기</div><div class="soil"></div></div>';
-    } else {
-      var c = cropById(p.crop) || {em:'🌱',name:'작물',grow:30};
-      var left = p.ready - now();
-      var pct = 100;
-      if(p.grow !== 0 && p.planted){ pct = Math.max(0, Math.min(100, (now()-p.planted) / (p.ready-p.planted) * 100)); }
-      if(left <= 0){
-        h += '<div class="plot ready" data-harvest="' + i + '"><div class="crop">' + c.em + '</div>' +
-             '<div class="lbl">' + c.name + ' 수확!</div><div class="tm">터치해서 받기</div><div class="soil"></div></div>';
+    var col=i%3, row=(i/3)|0;
+    arr.push({ i:i, x:gx+col*(w+g2), y:gy+row*(h+v2), w:w, h:h });
+  }
+  return arr;
+}
+function rr(c,x,y,w,h,r){
+  c.beginPath();
+  if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h);
+}
+function fCloud(c,x,y,s){
+  c.fillStyle='rgba(255,255,255,.95)';
+  c.fillRect(x,y,16*s,5*s); c.fillRect(x+4*s,y-3*s,9*s,5*s); c.fillRect(x+12*s,y-1*s,7*s,4*s);
+  c.fillStyle='#EAF5FF'; c.fillRect(x+1*s,y+4*s,13*s,1.4*s);
+}
+function fSun(c,x,y){
+  c.fillStyle='rgba(255,228,155,.35)'; c.beginPath(); c.arc(x,y,22,0,6.3); c.fill();
+  c.fillStyle='#FFE49B'; c.beginPath(); c.arc(x,y,14,0,6.3); c.fill();
+  c.fillStyle='#FFF6CE'; c.beginPath(); c.arc(x,y,8,0,6.3); c.fill();
+}
+function drawFence(c, y){
+  c.fillStyle='#F6E7CF';
+  c.fillRect(0,y,360,4);
+  c.fillStyle='#E7D0B0';
+  c.fillRect(0,y+4,360,2);
+  for(var x=6;x<360;x+=26){
+    c.fillStyle='#FBF1DF'; c.fillRect(x, y-5, 5, 14);
+    c.fillStyle='#E7D0B0'; c.fillRect(x+3.4, y-5, 1.6, 14);
+  }
+}
+function drawHut(c, x, y){
+  /* wall */
+  c.fillStyle='#FFF3E2'; c.fillRect(x, y, 58, 34);
+  c.strokeStyle='rgba(122,98,93,.28)'; c.lineWidth=1; c.strokeRect(x+.5, y+.5, 57, 33);
+  /* roof */
+  c.fillStyle='#F0A48C';
+  c.beginPath(); c.moveTo(x-6, y+2); c.lineTo(x+29, y-20); c.lineTo(x+64, y+2); c.closePath(); c.fill();
+  c.fillStyle='#FFC4B0';
+  c.beginPath(); c.moveTo(x-2, y); c.lineTo(x+29, y-16); c.lineTo(x+60, y); c.closePath(); c.fill();
+  /* door + window */
+  c.fillStyle='#C98F76'; rr(c, x+22, y+14, 14, 20, 3); c.fill();
+  c.fillStyle='#FFE7B8'; c.fillRect(x+6, y+10, 10, 9);
+  c.strokeStyle='#E7D0B0'; c.strokeRect(x+6.5, y+10.5, 9, 8);
+  /* chimney smoke */
+  c.fillStyle='rgba(255,255,255,.7)';
+  c.beginPath(); c.arc(x+48, y-22, 3.2, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(x+53, y-30, 4, 0, 6.3); c.fill();
+}
+function drawBarrel(c, x, y){
+  c.fillStyle='#C9A47C'; rr(c, x, y, 20, 22, 4); c.fill();
+  c.fillStyle='#B08A62'; c.fillRect(x, y+5, 20, 2); c.fillRect(x, y+15, 20, 2);
+  c.fillStyle='#DCEFFF'; c.fillRect(x+2, y+8, 16, 6);
+}
+function drawPlant(c, cx, cy, id, prog, ts){
+  var sway = Math.sin(ts/620 + cx*0.7) * 1.3;
+  if(prog < 0.14){
+    c.fillStyle = '#9A7A58';
+    c.beginPath(); c.arc(cx, cy-2, 2.2, 0, 6.3); c.fill();
+    c.fillStyle = '#7FBE96'; c.fillRect(cx-.8, cy-5.5, 1.6, 3.4);
+    return;
+  }
+  var hgt = 7 + Math.min(1, prog) * 24;
+  c.strokeStyle = '#5FAE7C'; c.lineWidth = 2.6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(cx, cy);
+  c.quadraticCurveTo(cx + sway*0.6, cy - hgt*0.55, cx + sway, cy - hgt);
+  c.stroke();
+  var leaves = prog < 0.38 ? 1 : (prog < 0.72 ? 2 : 3);
+  for(var i=0;i<leaves;i++){
+    var ly = cy - hgt*(0.32 + i*0.2);
+    var dir = (i%2===0) ? 1 : -1;
+    c.fillStyle = i===0 ? '#8FD6A8' : '#78C795';
+    c.beginPath(); c.ellipse(cx + dir*(5.5+i*1.4) + sway*0.4, ly, 6 - i*0.5, 3.4, dir*0.45, 0, 6.3); c.fill();
+  }
+  if(prog >= 0.995) drawFruit(c, cx + sway, cy - hgt, id, ts);
+}
+function drawFruit(c, x, y, id, ts){
+  var bob = Math.sin(ts/480 + x) * 0.9; y += bob;
+  if(id === 'strawberry'){
+    c.fillStyle = '#F2596F';
+    c.beginPath(); c.moveTo(x-5.4, y-4); c.quadraticCurveTo(x, y+7.5, x+5.4, y-4);
+    c.quadraticCurveTo(x, y-9.5, x-5.4, y-4); c.fill();
+    c.fillStyle = '#6FBF8E'; c.fillRect(x-4.4, y-8.6, 8.8, 3); c.fillRect(x-1.6, y-11.4, 3.2, 3);
+    c.fillStyle = '#FFE1E7';
+    c.fillRect(x-2.4, y-1.6, 1.3, 1.3); c.fillRect(x+1, y-0.2, 1.3, 1.3); c.fillRect(x-0.8, y+2.6, 1.3, 1.3);
+  } else if(id === 'carrot'){
+    c.fillStyle = '#F08A3C';
+    c.beginPath(); c.moveTo(x-4.4, y-6.4); c.lineTo(x+4.4, y-6.4); c.lineTo(x, y+8); c.closePath(); c.fill();
+    c.fillStyle = '#FFB073'; c.fillRect(x-2.8, y-5, 2, 8);
+    c.fillStyle = '#6FBF8E'; c.fillRect(x-4.4, y-10.6, 3, 4.4); c.fillRect(x-0.4, y-11.6, 3, 5.4); c.fillRect(x+2.8, y-9.8, 3, 3.4);
+  } else if(id === 'peach'){
+    c.fillStyle = '#FAB6C6'; c.beginPath(); c.arc(x, y, 5.8, 0, 6.3); c.fill();
+    c.fillStyle = '#F79AAE'; c.beginPath(); c.arc(x+2.2, y+1, 3.2, 0, 6.3); c.fill();
+    c.fillStyle = '#FFD9E2'; c.beginPath(); c.arc(x-2, y-2.4, 1.6, 0, 6.3); c.fill();
+    c.fillStyle = '#6FBF8E'; c.beginPath(); c.ellipse(x+4.6, y-6.2, 3.6, 1.9, -0.5, 0, 6.3); c.fill();
+  } else if(id === 'tulip'){
+    c.fillStyle = '#F26D9A';
+    c.beginPath(); c.moveTo(x-5.6, y-4); c.quadraticCurveTo(x, y+4, x+5.6, y-4);
+    c.quadraticCurveTo(x+2.6, y-12, x, y-6); c.quadraticCurveTo(x-2.6, y-12, x-5.6, y-4); c.fill();
+    c.fillStyle = '#FFA3C1'; c.fillRect(x-2, y-8, 4, 5);
+  } else {
+    c.fillStyle = '#F5C84B'; c.beginPath(); c.arc(x, y-1, 5.8, 0, 6.3); c.fill();
+    c.fillStyle = '#FFE79B'; c.beginPath(); c.arc(x-2.2, y-3.2, 2.1, 0, 6.3); c.fill();
+    c.fillStyle = '#6FBF8E'; c.beginPath(); c.ellipse(x+3, y-7.6, 3.2, 1.7, -0.6, 0, 6.3); c.fill();
+  }
+}
+function fSparkle(c, x, y, r, a){
+  c.save(); c.globalAlpha = a; c.strokeStyle = '#FFF6C2'; c.lineWidth = 1.7; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x-r, y); c.lineTo(x+r, y); c.moveTo(x, y-r); c.lineTo(x, y+r); c.stroke();
+  c.restore();
+}
+function drawFarmScene(ts){
+  var c = FARM.ctx; if(!c) return;
+  var W = 360, H = 300;
+  /* sky */
+  var sky = c.createLinearGradient(0,0,0,84);
+  sky.addColorStop(0,'#A9DDFF'); sky.addColorStop(1,'#E8F7FF');
+  c.fillStyle = sky; c.fillRect(0,0,W,84);
+  fSun(c, 312, 26);
+  fCloud(c, 30, 26, 1); fCloud(c, 96, 14, 0.8); fCloud(c, 176, 30, 0.9); fCloud(c, 250, 12, 0.7);
+  /* hills */
+  c.fillStyle = '#BFE7CC';
+  c.beginPath(); c.ellipse(80, 92, 110, 26, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(290, 90, 100, 24, 0, 0, 6.3); c.fill();
+  /* grass */
+  var gg = c.createLinearGradient(0,76,0,H);
+  gg.addColorStop(0,'#C8EDD4'); gg.addColorStop(1,'#AEDFC0');
+  c.fillStyle = gg; c.fillRect(0,76,W,H-76);
+  /* grass tufts */
+  c.fillStyle = 'rgba(126,190,150,.55)';
+  for(var i=0;i<70;i++){
+    var gx = (i*53)%354 + 3, gy = 84 + (i*37)%(H-92);
+    c.fillRect(gx, gy, 3.4, 1.3);
+  }
+  /* fence */
+  drawFence(c, 78);
+  /* hut & barrel */
+  drawHut(c, 18, 40);
+  drawBarrel(c, 316, 96);
+  /* dirt under hut */
+  c.fillStyle = '#EAD6B8';
+  c.beginPath(); c.ellipse(48, 92, 34, 9, 0, 0, 6.3); c.fill();
+  /* plots */
+  for(var k=0;k<FARM.plots.length;k++){
+    var p = FARM.plots[k];
+    var crop = S.crops[p.i] || null;
+    /* soil rim */
+    c.fillStyle = 'rgba(120,90,70,.10)';
+    rr(c, p.x-3, p.y-1, p.w+6, p.h+7, 13); c.fill();
+    c.fillStyle = '#D3A87F';
+    rr(c, p.x-2, p.y-2, p.w+4, p.h+4, 12); c.fill();
+    var soil = c.createLinearGradient(0, p.y, 0, p.y+p.h);
+    soil.addColorStop(0,'#C79A6E'); soil.addColorStop(1,'#B8885C');
+    c.fillStyle = soil;
+    rr(c, p.x, p.y, p.w, p.h, 10); c.fill();
+    /* furrows */
+    c.fillStyle = 'rgba(150,110,78,.45)';
+    for(var f=0;f<4;f++){ rr(c, p.x+7, p.y+9+f*16, p.w-14, 5, 2.5); c.fill(); }
+    c.fillStyle = 'rgba(255,236,214,.28)';
+    for(var f2=0;f2<4;f2++){ rr(c, p.x+7, p.y+9+f2*16, p.w-14, 1.6, 0.8); c.fill(); }
+    /* content */
+    var cx = p.x + p.w/2, base = p.y + p.h - 12;
+    if(crop && crop.crop){
+      var cd = cropById(crop.crop) || {id:'strawberry'};
+      var prog = (now() - crop.planted) / Math.max(1, (crop.ready - crop.planted));
+      prog = Math.max(0, Math.min(1, prog));
+      drawPlant(c, cx, base, crop.crop, prog, ts);
+      if(prog >= 1){
+        var a = 0.55 + Math.sin(ts/220)*0.45;
+        fSparkle(c, p.x+16, p.y+18, 4.2, a);
+        fSparkle(c, p.x+p.w-16, p.y+26, 3.6, 1-a);
+        fSparkle(c, p.x+p.w/2+18, p.y+12, 3, a*0.8);
+        c.fillStyle = 'rgba(255,246,194,.9)';
+        rr(c, p.x+p.w/2-24, p.y+p.h-13, 48, 12, 6); c.fill();
+        c.fillStyle = '#8A6A2E'; c.font = '8.5px Jua, sans-serif';
+        c.textAlign='center'; c.textBaseline='middle';
+        c.fillText('수확!', p.x+p.w/2, p.y+p.h-7);
       } else {
-        h += '<div class="plot grow"><div class="crop" style="opacity:.85;transform:scale(.82)">' + c.em + '</div>' +
-             '<div class="lbl">' + c.name + '</div>' +
-             '<div class="prog"><i style="width:' + pct.toFixed(0) + '%"></i></div>' +
-             '<div class="tm" data-left="' + i + '">' + fmtSec(left) + '</div><div class="soil"></div></div>';
+        var pw = (p.w-20) * prog;
+        c.fillStyle = 'rgba(255,255,255,.55)'; rr(c, p.x+10, p.y+p.h-12, p.w-20, 5, 2.5); c.fill();
+        c.fillStyle = '#8FD6A8'; rr(c, p.x+10, p.y+p.h-12, Math.max(2,pw), 5, 2.5); c.fill();
       }
+    } else {
+      /* empty: little dimples + plus */
+      c.fillStyle = 'rgba(120,88,62,.35)';
+      c.beginPath(); c.arc(cx-14, p.y+24, 1.6, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(cx+12, p.y+38, 1.6, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(cx-6, p.y+50, 1.6, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      c.beginPath(); c.arc(cx, p.y+p.h/2-2, 15, 0, 6.3); c.fill();
+      c.strokeStyle = '#D9B893'; c.lineWidth = 2; c.setLineDash([4,3]);
+      c.beginPath(); c.arc(cx, p.y+p.h/2-2, 15, 0, 6.3); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#C79A6E';
+      c.fillRect(cx-6, p.y+p.h/2-3.4, 12, 2.8); c.fillRect(cx-1.4, p.y+p.h/2-9, 2.8, 12);
     }
   }
-  g.innerHTML = h;
-  var hc = $('harvestCount'); if(hc) hc.textContent = S.harvests + '개';
+}
+function farmLoop(ts){
+  if(!FARM.ctx) return;
+  drawFarmScene(ts);
+  if(S.tab === 'farm') FARM.raf = requestAnimationFrame(farmLoop);
+  else { FARM.raf = null; }
+}
+function startFarmLoop(){
+  var cv = $('farmCv'); if(!cv) return;
+  if(!FARM.ctx){
+    var W = 360, H = 300, dpr = 2;
+    cv.width = W*dpr; cv.height = H*dpr;
+    var c = cv.getContext('2d');
+    c.setTransform(dpr,0,0,dpr,0,0);
+    FARM.ctx = c;
+    FARM.plots = farmPlots();
+    cv.addEventListener('click', function(e){
+      var r = cv.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width * W;
+      var y = (e.clientY - r.top) / r.height * H;
+      for(var i=0;i<FARM.plots.length;i++){
+        var p = FARM.plots[i];
+        if(x >= p.x-6 && x <= p.x+p.w+6 && y >= p.y-6 && y <= p.y+p.h+6){ farmTap(p.i); return; }
+      }
+    });
+  }
+  if(!FARM.raf) FARM.raf = requestAnimationFrame(farmLoop);
+}
+function moveActor(i){
+  var el = $('farmActor');
+  if(!el) return;
+  var p = FARM.plots[i]; if(!p) return;
+  el.style.left = ((p.x + p.w/2) / 360 * 100) + '%';
+  el.style.top = ((p.y + p.h - 4) / 300 * 100) + '%';
+  el.classList.add('walk');
+  clearTimeout(el._wt);
+  el._wt = setTimeout(function(){ el.classList.remove('walk'); }, 520);
+}
+function farmTap(i){
+  if(!S.me) return;
+  var crop = S.crops[i];
+  var p = FARM.plots[i];
+  moveActor(i);
+  if(!crop || !crop.crop){
+    setTimeout(function(){ openCropPicker(i); }, 380);
+    return;
+  }
+  var left = crop.ready - now();
+  var cd = cropById(crop.crop);
+  if(left > 0){
+    setTimeout(function(){ toast((cd ? cd.name : '작물') + ' ' + fmtSec(left) + ' 뒤에 다 자라요 🌱'); }, 320);
+    return;
+  }
+  setTimeout(function(){ doHarvest(i); }, 400);
+}
+function renderFarm(){
+  startFarmLoop();
+  var el = $('farmActor');
+  if(el && S.me){
+    var e = el.querySelector('.e');
+    if(e) e.textContent = S.me.avatar || '🍓';
+  }
   var guide = $('cropGuide');
   if(guide){
     guide.innerHTML = CROPS.map(function(c){
@@ -1101,17 +1349,7 @@ function renderFarm(){
   }
 }
 function farmTick(){
-  if(S.tab !== 'farm' || !S.crops.length) return;
-  var needs = false;
-  for(var i=0;i<S.crops.length;i++){
-    var p = S.crops[i];
-    if(!p || !p.crop) continue;
-    var left = p.ready - now();
-    var el = document.querySelector('[data-left="' + i + '"]');
-    if(left <= 0){ needs = true; break; }
-    if(el) el.textContent = fmtSec(left);
-  }
-  if(needs) renderFarm();
+  /* 캔버스 애니메이션이 계속 그리므로 별도 갱신 없음 */
 }
 function openCropPicker(idx){
   var h = '<h3>무엇을 심을까요?</h3><div class="tiny" style="text-align:center;margin-bottom:8px">내 골드 🪙 ' + fmtN(S.me.gold) + '</div>';
@@ -1125,6 +1363,18 @@ function openCropPicker(idx){
       (ok ? '' : ' disabled') + '>심기</button></div>';
   });
   openSheet(h);
+}
+function floatGold(i, amount){
+  var box = document.querySelector('.farmbox');
+  var p = FARM.plots[i];
+  if(!box || !p) return;
+  var d = document.createElement('div');
+  d.className = 'goldfloat';
+  d.textContent = '+🪙' + amount;
+  d.style.left = ((p.x + p.w/2) / 360 * 100) + '%';
+  d.style.top = ((p.y + 8) / 300 * 100) + '%';
+  box.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 1150);
 }
 async function doPlant(idx, cropId){
   try{
@@ -1146,8 +1396,9 @@ async function doHarvest(idx){
     S.crops[idx] = { i:idx, crop:null };
     S.harvests++;
     renderFarm();
+    floatGold(idx, r.gold_gain);
     toast('🎉 ' + (c ? c.name : '작물') + ' 수확! 🪙 +' + r.gold_gain, 'ok');
-    fxEmoji(c ? c.em : '🌾', window.innerWidth/2, window.innerHeight/2);
+    fxEmoji('✨', window.innerWidth/2, window.innerHeight/2);
   }catch(e){ toast(errText(e), 'bad'); }
 }
 
