@@ -2932,6 +2932,10 @@ function openMe(){
     '<div class="ti">' + esc(m.title) + '</div>' +
     '<div class="tiny mt6">Lv.' + m.level + ' · ' + fmtN(m.exp) + '/' + fmtN(need) + ' EXP</div>' +
     '<div class="xpbar"><i style="width:' + pct + '%"></i></div></div></div>';
+  var e = equipOf(m.job), wlv = m.weapon_lv || 0, alv = m.armor_lv || 0;
+  h += '<div class="eqline"><span>' + e.wem + ' ' + esc(e.wname) + ' <b>+' + wlv + '</b></span>' +
+    '<span>' + e.aem + ' ' + esc(e.aname) + ' <b>+' + alv + '</b></span></div>' +
+    '<button class="btn pink wide mt10" id="meEnh">⚒️ 장비 / 강화</button>';
   h += '<h2 class="sec">🧭 직업</h2><div class="jobgrid">';
   JOB_ORDER.forEach(function(id){
     var j = JOBS[id], on = (m.job === id);
@@ -2948,6 +2952,7 @@ function openMe(){
   document.querySelectorAll('[data-setjob]').forEach(function(b){
     b.onclick = function(){ setJob(b.getAttribute('data-setjob')); };
   });
+  var meEnh = $('meEnh'); if(meEnh) meEnh.onclick = function(){ openBag('eq'); };
   $('bioSave').onclick = async function(){
     try{
       var r = await rpc('pt_set', py({ p_avatar:'', p_title:'', p_bio: $('bioInput').value || '' }));
