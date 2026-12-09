@@ -914,11 +914,181 @@ function drawMonster(c, m, t){
 
 /* ---------------- boss ---------------- */
 function bossPos(){ var m = MAPS.boss; return { x:(m.w/2)*TILE, y:(m.h/2)*TILE + 12 }; }
+function drawCrown(c, cy, sc){
+  sc = sc || 1;
+  c.save(); c.translate(0, cy); c.scale(sc, sc);
+  c.fillStyle = '#FFD75E';
+  c.beginPath();
+  c.moveTo(-30, -18); c.lineTo(-26, -36); c.lineTo(-12, -24); c.lineTo(0, -42);
+  c.lineTo(12, -24); c.lineTo(26, -36); c.lineTo(30, -18); c.closePath(); c.fill();
+  c.fillStyle = '#F0B840'; c.fillRect(-30, -21, 60, 5);
+  c.fillStyle = '#E2768F'; c.beginPath(); c.arc(0, -29, 3.4, 0, 6.3); c.fill();
+  c.fillStyle = '#8FD9BC'; c.beginPath(); c.arc(-15, -27, 2.4, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(15, -27, 2.4, 0, 6.3); c.fill();
+  c.restore();
+}
+function bossFace(c, eyeY, spread, angry, eyeCol){
+  c.fillStyle = eyeCol || '#4A3B36';
+  c.beginPath(); c.ellipse(-spread, eyeY, 5.4, angry ? 4.4 : 6, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(spread, eyeY, 5.4, angry ? 4.4 : 6, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#fff';
+  c.beginPath(); c.arc(-spread + 2, eyeY - 3, 1.9, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(spread + 2, eyeY - 3, 1.9, 0, 6.3); c.fill();
+  if(angry){
+    c.strokeStyle = '#4A3B36'; c.lineWidth = 2.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-spread - 7, eyeY - 10); c.lineTo(-spread + 6, eyeY - 6); c.stroke();
+    c.beginPath(); c.moveTo(spread + 7, eyeY - 10); c.lineTo(spread - 6, eyeY - 6); c.stroke();
+  }
+}
+function drawBossJelly(c, t, angry){
+  var bg = c.createLinearGradient(0, -56, 0, 26);
+  bg.addColorStop(0, angry ? '#F5A9C4' : '#FFD3E8');
+  bg.addColorStop(.55, angry ? '#E98BB0' : '#F7B3C6');
+  bg.addColorStop(1, '#E58FAF');
+  c.fillStyle = bg;
+  c.beginPath();
+  c.moveTo(-56, 24);
+  c.bezierCurveTo(-64, -14, -40, -54, 0, -54);
+  c.bezierCurveTo(40, -54, 64, -14, 56, 24);
+  c.bezierCurveTo(30, 36, -30, 36, -56, 24);
+  c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  c.beginPath(); c.ellipse(-22, -30, 15, 9, -.35, 0, 6.3); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.28)';
+  c.beginPath(); c.ellipse(24, -18, 9, 5, .4, 0, 6.3); c.fill();
+  c.fillStyle = '#F2A2BC';
+  c.beginPath(); c.ellipse(-58, 4, 10, 13, .3, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(58, 4, 10, 13, -.3, 0, 6.3); c.fill();
+  bossFace(c, -14, 19, angry);
+  c.fillStyle = 'rgba(226,118,143,.42)';
+  c.beginPath(); c.arc(-30, -4, 6, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(30, -4, 6, 0, 6.3); c.fill();
+  c.strokeStyle = '#4A3B36'; c.lineWidth = 1.8; c.lineCap = 'round';
+  if(angry){ c.beginPath(); c.arc(0, 8, 6, 3.5, 5.9); c.stroke(); }
+  else { c.beginPath(); c.arc(0, 1, 7, .35, 2.8); c.stroke(); }
+  drawCrown(c, -50, 1);
+}
+function drawBossRaccoon(c, t, angry){
+  /* tail */
+  c.fillStyle = '#C9A88C';
+  c.beginPath(); c.ellipse(58, 8, 12, 26, -.5, 0, 6.3); c.fill();
+  c.fillStyle = '#8B6F57';
+  c.beginPath(); c.ellipse(62, -2, 8, 5, -.5, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(54, 18, 8, 5, -.5, 0, 6.3); c.fill();
+  /* body */
+  var g = c.createLinearGradient(0, -54, 0, 26);
+  g.addColorStop(0, angry ? '#D8BB9E' : '#E4CDB4');
+  g.addColorStop(1, '#C9A88C');
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(-54, 24);
+  c.bezierCurveTo(-62, -16, -38, -52, 0, -52);
+  c.bezierCurveTo(38, -52, 62, -16, 54, 24);
+  c.bezierCurveTo(28, 36, -28, 36, -54, 24);
+  c.closePath(); c.fill();
+  /* ears */
+  c.fillStyle = '#8B6F57';
+  c.beginPath(); c.arc(-34, -44, 13, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(34, -44, 13, 0, 6.3); c.fill();
+  c.fillStyle = '#E9BFC6';
+  c.beginPath(); c.arc(-33, -44, 7, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(33, -44, 7, 0, 6.3); c.fill();
+  /* mask */
+  c.fillStyle = '#6B5445';
+  c.beginPath();
+  c.ellipse(-19, -16, 17, 11, -.15, 0, 6.3); c.fill();
+  c.beginPath();
+  c.ellipse(19, -16, 17, 11, .15, 0, 6.3); c.fill();
+  c.fillStyle = '#fff';
+  c.beginPath(); c.ellipse(-19, -15, 5.4, 6, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(19, -15, 5.4, 6, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#3B2C29';
+  c.beginPath(); c.arc(-19, -14, 2.8, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(19, -14, 2.8, 0, 6.3); c.fill();
+  if(angry){
+    c.strokeStyle = '#5A4436'; c.lineWidth = 2.4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-34, -27); c.lineTo(-10, -22); c.stroke();
+    c.beginPath(); c.moveTo(34, -27); c.lineTo(10, -22); c.stroke();
+  }
+  /* muzzle */
+  c.fillStyle = '#F6E6D6';
+  c.beginPath(); c.ellipse(0, 2, 17, 11, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#4A3B36';
+  c.beginPath(); c.ellipse(0, -2, 5, 3.6, 0, 0, 6.3); c.fill();
+  c.strokeStyle = '#4A3B36'; c.lineWidth = 1.7; c.lineCap = 'round';
+  if(angry){ c.beginPath(); c.arc(0, 8, 5, 3.4, 5.9); c.stroke(); }
+  else { c.beginPath(); c.arc(0, 4, 7, .35, 2.8); c.stroke(); }
+  c.fillStyle = 'rgba(226,118,143,.35)';
+  c.beginPath(); c.arc(-36, 2, 5.4, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(36, 2, 5.4, 0, 6.3); c.fill();
+  drawCrown(c, -48, .95);
+}
+function drawBossCloud(c, t, angry){
+  var drift = Math.sin(t/700) * 3;
+  c.fillStyle = angry ? '#E6DDF2' : '#F2F6FF';
+  var puff = [[-40, -18, 22], [-14, -34, 24], [18, -34, 23], [40, -16, 20], [0, -12, 30], [-30, 6, 24], [30, 6, 24]];
+  for(var i=0;i<puff.length;i++){
+    c.beginPath(); c.arc(puff[i][0] + drift*(i%2?1:-1), puff[i][1], puff[i][2], 0, 6.3); c.fill();
+  }
+  c.fillStyle = 'rgba(190,215,245,.55)';
+  c.beginPath(); c.ellipse(-10, -6, 34, 16, 0, 0, 6.3); c.fill();
+  bossFace(c, -16, 18, angry, '#4A4C6B');
+  /* sleepy lids */
+  c.strokeStyle = '#4A4C6B'; c.lineWidth = 2; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-25, -22); c.lineTo(-13, -22); c.stroke();
+  c.beginPath(); c.moveTo(13, -22); c.lineTo(25, -22); c.stroke();
+  c.strokeStyle = '#4A3B36'; c.lineWidth = 1.8;
+  if(angry){ c.beginPath(); c.arc(0, 6, 6, 3.5, 5.9); c.stroke(); }
+  else { c.beginPath(); c.arc(0, 2, 6, .35, 2.8); c.stroke(); }
+  drawCrown(c, -50, 1);
+}
+function drawBossDragon(c, t, angry){
+  /* wings */
+  c.fillStyle = '#D9B7F0';
+  c.beginPath(); c.moveTo(-46, -8); c.lineTo(-84, -40); c.lineTo(-70, -2); c.lineTo(-88, 12); c.lineTo(-46, 18); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(46, -8); c.lineTo(84, -40); c.lineTo(70, -2); c.lineTo(88, 12); c.lineTo(46, 18); c.closePath(); c.fill();
+  /* tail */
+  c.fillStyle = '#B98FE0';
+  c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(46, 40, 62, 22); c.quadraticCurveTo(44, 30, 0, 14); c.closePath(); c.fill();
+  /* body */
+  var g = c.createLinearGradient(0, -60, 0, 30);
+  g.addColorStop(0, angry ? '#CDA8EA' : '#E7CCFA');
+  g.addColorStop(1, '#B98FE0');
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(-52, 24);
+  c.bezierCurveTo(-60, -20, -34, -58, 0, -58);
+  c.bezierCurveTo(34, -58, 60, -20, 52, 24);
+  c.bezierCurveTo(26, 36, -26, 36, -52, 24);
+  c.closePath(); c.fill();
+  /* belly */
+  c.fillStyle = 'rgba(255,225,240,.55)';
+  c.beginPath(); c.ellipse(0, 6, 26, 18, 0, 0, 6.3); c.fill();
+  /* horns */
+  c.fillStyle = '#FFE9A8';
+  c.beginPath(); c.moveTo(-30, -50); c.lineTo(-40, -72); c.lineTo(-20, -58); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(30, -50); c.lineTo(40, -72); c.lineTo(20, -58); c.closePath(); c.fill();
+  /* snout */
+  c.fillStyle = '#F6D9F2';
+  c.beginPath(); c.ellipse(0, 4, 22, 14, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#8E5FA8';
+  c.beginPath(); c.arc(-6, 2, 2.2, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(6, 2, 2.2, 0, 6.3); c.fill();
+  bossFace(c, -18, 20, angry, '#4A3B36');
+  c.strokeStyle = '#4A3B36'; c.lineWidth = 1.8; c.lineCap = 'round';
+  if(angry){ c.beginPath(); c.arc(0, 10, 6, 3.5, 5.9); c.stroke(); }
+  else { c.beginPath(); c.arc(0, 6, 7, .35, 2.8); c.stroke(); }
+  /* tiny fangs */
+  c.fillStyle = '#fff';
+  c.beginPath(); c.moveTo(-9, 10); c.lineTo(-6, 16); c.lineTo(-3, 10); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(3, 10); c.lineTo(6, 16); c.lineTo(9, 10); c.closePath(); c.fill();
+  drawCrown(c, -56, .9);
+}
 function drawBoss(c, x, y, t, st){
+  var id = (st && st.id) || 'jellyboss';
   var dead = st && st.status === 'dead';
   var hpPct = st ? Math.max(0, Math.min(1, st.hp / Math.max(1, st.max_hp))) : 1;
   var bob = Math.sin(t/400) * 3.2;
-  var wob = 1 + Math.sin(t/260) * 0.025;
   /* arena carpet */
   c.save();
   c.fillStyle = 'rgba(255,211,228,.07)';
@@ -935,7 +1105,8 @@ function drawBoss(c, x, y, t, st){
     c.fillStyle = 'rgba(255,255,255,.35)';
     c.beginPath(); c.ellipse(x - 12, y - 3, 12, 4, 0, 0, 6.3); c.fill();
     c.save(); c.translate(x + 16, y - 8); c.rotate(0.4);
-    c.fillStyle = '#FFD75E'; c.beginPath();
+    c.fillStyle = '#FFD75E';
+    c.beginPath();
     c.moveTo(-11, 0); c.lineTo(-8, -11); c.lineTo(-2, -4); c.lineTo(3, -13); c.lineTo(8, -4); c.lineTo(13, -10); c.lineTo(11, 2);
     c.closePath(); c.fill();
     c.fillStyle = '#E2768F'; c.fillRect(-9, 2, 20, 4);
@@ -951,61 +1122,14 @@ function drawBoss(c, x, y, t, st){
   c.fillStyle = grad;
   c.beginPath(); c.arc(x, y - 46 + bob, 92, 0, 6.3); c.fill();
 
-  /* body (big jelly) */
+  var angry = hpPct < .3;
   c.save();
   c.translate(x, y - 42 + bob);
-  c.scale(wob, 2 - wob);
-  var bg = c.createLinearGradient(0, -56, 0, 26);
-  bg.addColorStop(0, hpPct < .3 ? '#F5A9C4' : '#FFD3E8');
-  bg.addColorStop(.55, hpPct < .3 ? '#E98BB0' : '#F7B3C6');
-  bg.addColorStop(1, '#E58FAF');
-  c.fillStyle = bg;
-  c.beginPath();
-  c.moveTo(-56, 24);
-  c.bezierCurveTo(-64, -14, -40, -54, 0, -54);
-  c.bezierCurveTo(40, -54, 64, -14, 56, 24);
-  c.bezierCurveTo(30, 36, -30, 36, -56, 24);
-  c.closePath(); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.55)';
-  c.beginPath(); c.ellipse(-22, -30, 15, 9, -.35, 0, 6.3); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.28)';
-  c.beginPath(); c.ellipse(24, -18, 9, 5, .4, 0, 6.3); c.fill();
-  /* arms */
-  c.fillStyle = '#F2A2BC';
-  c.beginPath(); c.ellipse(-58, 4, 10, 13, .3, 0, 6.3); c.fill();
-  c.beginPath(); c.ellipse(58, 4, 10, 13, -.3, 0, 6.3); c.fill();
-  /* eyes */
-  var angry = hpPct < .3;
-  c.fillStyle = '#4A3B36';
-  c.beginPath(); c.ellipse(-19, -14, 5.4, angry ? 4.4 : 6, 0, 0, 6.3); c.fill();
-  c.beginPath(); c.ellipse(19, -14, 5.4, angry ? 4.4 : 6, 0, 0, 6.3); c.fill();
-  c.fillStyle = '#fff';
-  c.beginPath(); c.arc(-17, -17, 1.9, 0, 6.3); c.fill();
-  c.beginPath(); c.arc(21, -17, 1.9, 0, 6.3); c.fill();
-  if(angry){
-    c.strokeStyle = '#4A3B36'; c.lineWidth = 2.2; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-26, -24); c.lineTo(-13, -20); c.stroke();
-    c.beginPath(); c.moveTo(26, -24); c.lineTo(13, -20); c.stroke();
-  }
-  /* cheeks + mouth */
-  c.fillStyle = 'rgba(226,118,143,.42)';
-  c.beginPath(); c.arc(-30, -4, 6, 0, 6.3); c.fill();
-  c.beginPath(); c.arc(30, -4, 6, 0, 6.3); c.fill();
-  c.strokeStyle = '#4A3B36'; c.lineWidth = 1.8; c.lineCap = 'round';
-  if(angry){
-    c.beginPath(); c.arc(0, 8, 6, 3.5, 5.9); c.stroke();
-  } else {
-    c.beginPath(); c.arc(0, 1, 7, .35, 2.8); c.stroke();
-  }
-  /* crown */
-  c.fillStyle = '#FFD75E';
-  c.beginPath();
-  c.moveTo(-30, -52); c.lineTo(-26, -70); c.lineTo(-12, -58); c.lineTo(0, -76);
-  c.lineTo(12, -58); c.lineTo(26, -70); c.lineTo(30, -52); c.closePath(); c.fill();
-  c.fillStyle = '#F0B840'; c.fillRect(-30, -55, 60, 5);
-  c.fillStyle = '#E2768F'; c.beginPath(); c.arc(0, -63, 3.4, 0, 6.3); c.fill();
-  c.fillStyle = '#8FD9BC'; c.beginPath(); c.arc(-15, -61, 2.4, 0, 6.3); c.fill();
-  c.beginPath(); c.arc(15, -61, 2.4, 0, 6.3); c.fill();
+  c.scale(1 + Math.sin(t/260) * 0.02, 1 - Math.sin(t/260) * 0.02);
+  if(id === 'raccoonboss') drawBossRaccoon(c, t, angry);
+  else if(id === 'cloudboss') drawBossCloud(c, t, angry);
+  else if(id === 'dragonboss') drawBossDragon(c, t, angry);
+  else drawBossJelly(c, t, angry);
   c.restore();
 }
 function drawShots(c, t){
