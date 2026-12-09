@@ -727,6 +727,10 @@ function drawScene(c, w, h, actors, t){
     var bob = Math.sin((t/380) + a.ph) * 0.8;
     c.fillStyle = 'rgba(110,90,85,.16)';
     c.beginPath(); c.ellipse(a.x, a.y+6.5, 4.5, 1.9, 0, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    c.beginPath(); c.arc(a.x, a.y + bob, 7.2, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = '#3B2C29';
     c.font = '13px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(a.em, a.x, a.y + bob);
