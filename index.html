@@ -755,14 +755,6 @@ function townLoop(ts){
   if(!TO.last) TO.last = ts;
   var dt = Math.min(64, ts - TO.last); TO.last = ts;
   var c = TO.ctx; if(!c) return;
-  for(var i=0;i<TO.actors.length;i++){
-    var a = TO.actors[i];
-    a.t += dt;
-    if(a.t > 2200 + (i%5)*400){ a.t = 0; a.tx = 12 + rnd(154); a.ty = 28 + rnd(36); }
-    var dx = a.tx - a.x, dy = a.ty - a.y;
-    var d = Math.sqrt(dx*dx + dy*dy) || 1;
-    if(d > 1){ a.x += dx/d * dt * 0.012; a.y += dy/d * dt * 0.012; }
-  }
   drawScene(c, TO.w, TO.h, [], ts);
   if(S.tab === 'plaza') TO.raf = requestAnimationFrame(townLoop);
   else TO.raf = null;
