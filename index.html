@@ -640,24 +640,27 @@ function drawCloud(c, x, y){
 }
 function drawScene(c, w, h, actors, t){
   /* sky */
-  var sky = c.createLinearGradient(0,0,0,18);
-  sky.addColorStop(0,'#DDF1FF'); sky.addColorStop(1,'#F4FBFF');
-  c.fillStyle = sky; c.fillRect(0,0,w,18);
-  c.fillStyle = '#FFEFB8'; c.beginPath(); c.arc(w-14, 7, 5, 0, 6.3); c.fill();
-  c.fillStyle = '#FFF9DF'; c.beginPath(); c.arc(w-14, 7, 2.6, 0, 6.3); c.fill();
-  drawCloud(c, 16 + ((t/90)%8), 4);
-  drawCloud(c, 70, 8);
+  var sky = c.createLinearGradient(0,0,0,20);
+  sky.addColorStop(0,'#BEE6FF'); sky.addColorStop(1,'#EAF8FF');
+  c.fillStyle = sky; c.fillRect(0,0,w,20);
+  c.fillStyle = '#FFE7A0'; c.beginPath(); c.arc(w-16, 8, 6, 0, 6.3); c.fill();
+  c.fillStyle = '#FFF6CF'; c.beginPath(); c.arc(w-16, 8, 3.2, 0, 6.3); c.fill();
+  drawCloud(c, 14, 5);
+  drawCloud(c, 66, 9);
+  drawCloud(c, 108, 3);
 
   /* ground */
-  var g = c.createLinearGradient(0,14,0,h);
-  g.addColorStop(0,'#E3F7E9'); g.addColorStop(1,'#D3F0DF');
-  c.fillStyle = g; c.fillRect(0,14,w,h-14);
-  for(var y=16;y<h;y+=6) for(var x=0;x<w;x+=6){
-    if((((x/6)|0)+((y/6)|0))%2===0){ c.fillStyle='rgba(168,219,188,.28)'; c.fillRect(x,y,6,6); }
+  var g = c.createLinearGradient(0,16,0,h);
+  g.addColorStop(0,'#D6F2E1'); g.addColorStop(1,'#C2E9D4');
+  c.fillStyle = g; c.fillRect(0,16,w,h-16);
+  for(var y=18;y<h;y+=6) for(var x=0;x<w;x+=6){
+    if((((x/6)|0)+((y/6)|0))%2===0){ c.fillStyle='rgba(150,212,180,.45)'; c.fillRect(x,y,6,6); }
   }
+  c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(0,16,w,1);
 
   /* path */
-  c.fillStyle = '#F8EAD6'; c.fillRect(0, 50, w, 11);
+  c.fillStyle = '#F7E4C9'; c.fillRect(0, 50, w, 11);
+  c.fillStyle = '#EBD3B2'; c.fillRect(0, 50, w, 1); c.fillRect(0, 60, w, 1);
   c.fillStyle = 'rgba(228,203,176,.6)';
   for(var px=0;px<w;px+=7){ c.fillRect(px+1, 52.5, 3, 1.6); c.fillRect(px+4, 56.5, 2, 1.6); }
 
@@ -668,13 +671,13 @@ function drawScene(c, w, h, actors, t){
   c.fillStyle = '#FFD9E5'; c.fillRect(21, 65.5, 1.6, 1.6);
 
   /* houses */
-  drawHouse(c, 96, 22, 20, 15, '#FFD3C4', '#FFF6EC');
-  drawHouse(c, 122, 27, 15, 12, '#E2D7FA', '#FFF8FF');
-  drawHouse(c, 64, 26, 17, 13, '#FFE9B4', '#FFFCF2');
+  drawHouse(c, 92, 24, 24, 18, '#FFC8B4', '#FFF6EC');
+  drawHouse(c, 128, 28, 18, 15, '#D9CCF7', '#FFF8FF');
+  drawHouse(c, 58, 28, 20, 16, '#FFE39A', '#FFFCF2');
 
   /* trees */
-  drawTree(c, 8, 32); drawTree(c, 46, 22); drawTree(c, 148, 38); drawTree(c, 166, 26);
-  drawTree(c, 36, 72); drawTree(c, 158, 70);
+  drawTree(c, 10, 34); drawTree(c, 42, 24); drawTree(c, 152, 40); drawTree(c, 168, 28);
+  drawTree(c, 32, 72); drawTree(c, 162, 70);
 
   /* flowers */
   var fl = ['#FFC0D3','#FFE9A8','#D9CBFA','#FFFFFF'];
@@ -828,7 +831,9 @@ function renderChat(){
 }
 function scrollChat(){
   var box = $('screens');
-  box.scrollTop = box.scrollHeight;
+  if(!box) return;
+  var go = function(){ box.scrollTop = box.scrollHeight + 200; };
+  go(); requestAnimationFrame(go); setTimeout(go, 120);
 }
 async function loadPlaza(){
   var r = await sb.from('chat_messages')
