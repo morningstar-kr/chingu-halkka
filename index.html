@@ -3287,14 +3287,14 @@ function missionRender(){
   var w = document.querySelector('.world');
   var mask = missionMask();
   if(mask === 7){
-    if(S.missionDoneAt){ bar.className = 'missionbar'; if(w) w.classList.remove('mission'); return; }
+    if(!S.missionCelebrate){ bar.className = 'missionbar'; if(w) w.classList.remove('mission'); return; }
     S.missionDoneAt = Date.now();
     bar.className = 'missionbar on done';
     var mt = $('missionTxt'); if(mt) mt.innerHTML = '<span class="ok">🎉 초보 미션 완료! 보너스까지 받았어요</span>';
     var dots0 = $('missionDots');
     if(dots0) [].forEach.call(dots0.children, function(d){ d.className = 'on'; });
     if(w) w.classList.add('mission');
-    setTimeout(function(){ bar.className = 'missionbar'; if(w) w.classList.remove('mission'); }, 5200);
+    setTimeout(function(){ bar.className = 'missionbar'; if(w) w.classList.remove('mission'); S.missionCelebrate = false; }, 5600);
     return;
   }
   var next = -1, i;
@@ -3325,6 +3325,7 @@ function missionStep(n){
       S.fxs.push({ x:S.px, y:S.py - 46, text:'+🪙5', t0:performance.now() + 140, col:'#D9922A' });
     }
     if(S.mission === 7 && !r.already){
+      S.missionCelebrate = true; missionRender();
       setTimeout(function(){ toast('🎉 초보 미션 모두 완료! 이제 인연을 찾아 떠나 볼까요 💗', 'ok', 3800); }, 1600);
     }
   }).catch(function(){});
