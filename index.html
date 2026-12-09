@@ -1142,7 +1142,7 @@ function drawPlant(c, cx, cy, id, prog, ts){
     c.fillStyle = '#7FBE96'; c.fillRect(cx-.8, cy-5.5, 1.6, 3.4);
     return;
   }
-  var hgt = 7 + Math.min(1, prog) * 24;
+  var hgt = 10 + Math.min(1, prog) * 30;
   c.strokeStyle = '#5FAE7C'; c.lineWidth = 2.6; c.lineCap = 'round';
   c.beginPath(); c.moveTo(cx, cy);
   c.quadraticCurveTo(cx + sway*0.6, cy - hgt*0.55, cx + sway, cy - hgt);
@@ -1152,7 +1152,7 @@ function drawPlant(c, cx, cy, id, prog, ts){
     var ly = cy - hgt*(0.32 + i*0.2);
     var dir = (i%2===0) ? 1 : -1;
     c.fillStyle = i===0 ? '#8FD6A8' : '#78C795';
-    c.beginPath(); c.ellipse(cx + dir*(5.5+i*1.4) + sway*0.4, ly, 6 - i*0.5, 3.4, dir*0.45, 0, 6.3); c.fill();
+    c.beginPath(); c.ellipse(cx + dir*(7+i*1.6) + sway*0.4, ly, 7 - i*0.6, 3.9, dir*0.45, 0, 6.3); c.fill();
   }
   if(prog >= 0.995) drawFruit(c, cx + sway, cy - hgt, id, ts);
 }
@@ -1337,6 +1337,7 @@ function renderFarm(){
   if(el && S.me){
     var e = el.querySelector('.e');
     if(e) e.textContent = S.me.avatar || '🍓';
+    if(!el.style.left){ el.style.left = '50%'; el.style.top = '94%'; }
   }
   var guide = $('cropGuide');
   if(guide){
