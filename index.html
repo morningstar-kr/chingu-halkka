@@ -63,8 +63,10 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .screens{flex:1 1 auto;min-height:0;overflow:hidden;position:relative}
 .screen{display:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:10px 12px 14px;
   -webkit-overflow-scrolling:touch;scrollbar-width:thin;animation:fade .18s ease}
-.screen::-webkit-scrollbar{width:0}
+.screen::-webkit-scrollbar{width:0;display:none}
+.screen{scrollbar-width:none}
 .screen.on{display:block}
+#scr-social.on{padding-top:15px}
 #scr-plaza.on{display:flex;flex-direction:column;overflow:hidden;padding-bottom:8px}
 #scr-plaza > .townbox{flex:0 0 auto}
 #scr-plaza > .online{flex:0 0 auto}
@@ -89,7 +91,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .mt6{margin-top:6px}.mt10{margin-top:10px}.mt14{margin-top:14px}
 .muted{color:var(--ink2);font-size:12px}
 .tiny{font-size:11px;color:var(--ink2)}
-h2.sec{font-family:'Jua',sans-serif;font-weight:400;font-size:16.5px;margin:14px 2px 8px;color:#5F4B47;display:flex;align-items:center;gap:6px}
+h2.sec{font-family:'Jua',sans-serif;font-weight:400;font-size:16.5px;line-height:1.45;padding-top:2px;margin:14px 2px 8px;color:#5F4B47;display:flex;align-items:center;gap:6px}
 h2.sec:first-child{margin-top:2px}
 .btn{border:none;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--ink);
   background:linear-gradient(180deg,#FFF6DC,#FFEAB0);box-shadow:0 3px 0 #EFD79A;cursor:pointer;
@@ -417,12 +419,6 @@ h2.sec:first-child{margin-top:2px}
           <button class="btn mint sm" id="farmHelp">?</button>
         </div>
         <div class="farmgrid mt10" id="farmGrid"></div>
-        <div class="card soft mt10">
-          <div class="row" style="justify-content:space-between">
-            <div class="tiny">오늘 수확한 작물</div>
-            <div class="tiny" id="harvestCount">0개</div>
-          </div>
-        </div>
         <h2 class="sec">🌾 작물 도감</h2>
         <div class="card soft" id="cropGuide" style="padding:6px 10px"></div>
       </section>
@@ -1093,7 +1089,7 @@ function renderFarm(){
     }
   }
   g.innerHTML = h;
-  $('harvestCount').textContent = S.harvests + '개';
+  var hc = $('harvestCount'); if(hc) hc.textContent = S.harvests + '개';
   var guide = $('cropGuide');
   if(guide){
     guide.innerHTML = CROPS.map(function(c){
