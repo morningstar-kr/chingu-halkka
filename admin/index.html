@@ -384,6 +384,9 @@ h2.sec:first-child{margin-top:2px}
   .hud .pill{font-size:10.5px;padding:2px 6px;gap:2px}
   .icobtn{width:27px;height:27px;border-radius:9px;font-size:14px}
 }
+@media (max-width:389px){
+  .hud .logo .lt{display:none}
+}
 
 /* ---------- 등급 장비 / 경매장 ---------- */
 .gtag{font-family:'Jua',sans-serif;font-size:9.5px;line-height:1.2;padding:1px 6px 2px;border-radius:999px;
@@ -486,7 +489,8 @@ body{overflow:hidden}
 /* top HUD */
 .hud{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:5px;padding:0 8px;
   background:rgba(255,248,241,.94);border-bottom:2px solid #F3E2D6;z-index:6;backdrop-filter:blur(8px)}
-.hud .logo{font-family:'Jua',sans-serif;font-size:16px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC;line-height:1.2}
+.hud .logo{font-family:'Jua',sans-serif;font-size:16px;color:#E2768F;text-shadow:0 2px 0 #FFE4EC;line-height:1.2;
+  flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:4px}
 .hud .sp{flex:1}
 .hud .pill{box-shadow:0 2px 0 #EFDCD0}
 .icobtn{width:31px;height:31px;border-radius:11px;font-size:15px;background:#fff;border:2px solid var(--line);
@@ -643,11 +647,19 @@ body{overflow:hidden}
   color:#fff;font-size:9px;font-weight:700;line-height:15px;text-align:center;padding:0 3px;
   border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .icobtn.has{background:linear-gradient(180deg,#FFF0F6,#FFE0EC)}
-.dgnnote{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:4;display:none;
+.dgnnote{position:absolute;left:50%;top:38px;transform:translateX(-50%);z-index:4;display:none;
   background:rgba(58,43,56,.58);border:1.5px solid rgba(255,255,255,.72);border-radius:999px;
   padding:4px 11px;color:#fff;font-size:9.5px;font-weight:700;white-space:nowrap;pointer-events:none;
   box-shadow:0 2px 8px rgba(60,40,60,.18)}
 .dgnnote.on{display:block}
+.world.dgnmode .missionbar{top:70px}
+.world.dgnmode .hint{top:100px}
+.pchip{position:absolute;top:6px;right:8px;z-index:5;display:flex;align-items:center;gap:3px;
+  height:26px;padding:0 9px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.93);
+  box-shadow:0 2px 8px rgba(140,110,100,.18);font-size:13px;line-height:1;color:#C4567B}
+.pchip .pn{font-size:10px;font-weight:700;color:#fff;background:#FF6D93;border-radius:99px;padding:1px 5px 2px}
+.pchip.has{background:linear-gradient(180deg,#FFF0F6,#FFE0EC);border-color:#FFC6D8}
+.world.bossmode .pchip{top:96px}
 .tiergrid{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .tierrow{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:#fff;
   border:2px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 3px 0 #F0DFD3}
@@ -701,12 +713,11 @@ body{overflow:hidden}
 
   <!-- ===== HUD ===== -->
   <div class="hud">
-    <div class="logo">💗 친구할까</div>
+    <div class="logo"><span class="px-heart">💗</span><span class="lt">친구할까</span></div>
     <div class="sp"></div>
     <span class="pill hp">❤️ <span id="hpTxt">100</span></span>
     <span class="pill gold">🪙 <span id="goldTxt">0</span></span>
     <span class="pill lv">Lv.<span id="lvTxt">1</span></span>
-    <button class="icobtn" id="btnParty" title="파티">🤝<span class="nbadge" id="partyN" style="display:none">0</span></button>
     <button class="icobtn" id="btnPeople" title="친구">👥</button>
     <button class="icobtn" id="btnShop" title="상점">🎀</button>
     <button class="icobtn" id="btnBag" title="가방">🎒</button>
@@ -719,6 +730,7 @@ body{overflow:hidden}
     <canvas id="cv"></canvas>
     <div class="mapname" id="mapName">마을 광장</div>
     <div class="sandbox-float"><span class="sandbox-badge" id="sandboxBadge" title="테스트 서버 — 누르면 테스트 골드 +1000">🧪 테스트</span></div>
+    <button class="pchip" id="btnParty" title="자유 파티">🤝<span class="pn" id="partyN" style="display:none">0</span></button>
     <div class="dgnnote" id="dgnNote">같은 단계 유저끼리 보여요 · 몬스터 스틸은 없어요</div>
     <div class="missionbar" id="missionBar">
       <span class="mchip">초보 미션</span>
@@ -2893,6 +2905,11 @@ function enterMap(key){
     dn.className = 'dgnnote' + (key === 'dungeon' ? ' on' : '');
     if(key === 'dungeon') dn.textContent = dungeonOf(S.tier || 1).tierName + ' · 같은 단계 유저끼리 보여요 · 몬스터 스틸은 없어요';
   }
+  var w = $('world');
+  if(w){
+    w.classList.toggle('dgnmode', key === 'dungeon');
+    w.classList.toggle('bossmode', key === 'boss');
+  }
   S.bubbles = {};
   S.shots = []; S.swings = []; S.target = null; S.talkNpc = '';
   spawnMonsters(key);
@@ -3834,7 +3851,10 @@ function bindPartyChat(){
 }
 
 /* ---- 파티 시트 ---- */
-function openParty(){
+async function openParty(){
+  if(S.me && S.pin){
+    try{ applyParty(await rpc('pt_party_info', py())); }catch(e){}
+  }
   var P = S.party, inv = S.partyInvites || [];
   var h = '<h3>🤝 자유 파티</h3>';
   if(P){
