@@ -788,6 +788,8 @@ function rrPath(c,x,y,w,h,r){
   if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h);
 }
 function fitCanvas(){
+  if(!CV) CV = $('cv');
+  if(!CV) return;
   var w = CV.parentElement;
   var cw = w.clientWidth, ch = w.clientHeight;
   var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1827,6 +1829,7 @@ function enter(me, pin){
   }, 15000);
 }
 function boot(){
+  CV = $('cv');
   fitCanvas();
   heroScene();
   initJoin();
