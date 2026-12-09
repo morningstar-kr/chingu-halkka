@@ -1404,17 +1404,17 @@ function drawBossGrowl(c, x, y, t, amt){
   c.fillStyle = '#FFD3E0';
   c.beginPath(); c.ellipse(x, y + 6, 40 + 16*amt, 14 + 6*amt, 0, 0, 6.3); c.fill();
   for(var i=0;i<3;i++){
-    var px = x + (i-1)*20, py = y - 100 - 13*amt - (i===1 ? 6 : 0);
+    var px = x + (i-1)*20, py = y - 136 - 12*amt - (i===1 ? 6 : 0);
     c.globalAlpha = (0.55 - i*0.08)*amt;
     c.fillStyle = i===1 ? '#FF8FAE' : '#FFC2D6';
-    c.beginPath(); c.arc(px, py, 4.5 + 2*amt, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(px, py, 5 + 2*amt, 0, 6.3); c.fill();
     c.globalAlpha = (0.32 - i*0.05)*amt;
-    c.beginPath(); c.arc(px, py - 9, 3 + amt, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(px, py - 10, 3.4 + amt, 0, 6.3); c.fill();
   }
-  c.globalAlpha = 0.6*amt;
-  c.strokeStyle = '#FF8FAE'; c.lineWidth = 2.2; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(x - 30, y - 84); c.lineTo(x - 23, y - 92); c.stroke();
-  c.beginPath(); c.moveTo(x + 30, y - 84); c.lineTo(x + 23, y - 92); c.stroke();
+  c.globalAlpha = 0.7*amt;
+  c.strokeStyle = '#FF8FAE'; c.lineWidth = 2.4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x + 40, y - 80); c.lineTo(x + 48, y - 88); c.stroke();
+  c.beginPath(); c.moveTo(x + 40, y - 88); c.lineTo(x + 48, y - 80); c.stroke();
   c.restore();
 }
 function drawBossHurtFlash(c, x, y, amt){
