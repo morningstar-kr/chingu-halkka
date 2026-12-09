@@ -3164,11 +3164,47 @@ function updateShots(dt){
 
 /* ---- 4인 보스방 ---- */
 var BOSS_TICK_HUD = 0;
+/* 보스 처치 → 5초 카운트다운 뒤 마을 광장(town)으로 자동 복귀 */
+var BOSS_RETURN_MS = 5000;
+function bossReturnLeft(){ return Math.max(0, Math.ceil((S.bossReturnAt - Date.now()) / 1000)); }
+function paintBossReturn(){
+  var b = $('killBanner'); if(!b) return;
+  var el = b.querySelector('.bossret'); if(!el) return;
+  el.innerHTML = '🏡 <b>' + bossReturnLeft() + '초</b> 뒤 마을 광장으로 복귀해요';
+}
+function cancelBossReturn(){
+  if(S.bossReturnT){ clearTimeout(S.bossReturnT); S.bossReturnT = null; }
+  if(S.bossReturnTick){ clearInterval(S.bossReturnTick); S.bossReturnTick = null; }
+  S.bossReturnAt = 0;
+}
+function scheduleBossReturn(){
+  if(!S.me) return;
+  if(S.bossReturnT){ paintBossReturn(); return; }   /* 같은 처치에 이미 예약됨 */
+  S.bossReturnAt = Date.now() + BOSS_RETURN_MS;
+  paintBossReturn();
+  S.bossReturnTick = setInterval(paintBossReturn, 200);
+  S.bossReturnT = setTimeout(function(){
+    S.bossReturnT = null;
+    if(S.bossReturnTick){ clearInterval(S.bossReturnTick); S.bossReturnTick = null; }
+    var b = $('killBanner'); if(b){ b.className = 'killbanner'; }
+    if(S.map !== 'boss') return;                 /* 그 전에 직접 나갔으면 중복 이동 없음 */
+    enterMap('town');                            /* leaveBossRoom → pt_boss_leave */
+    toast('🏡 마을 광장으로 돌아왔어요', 'ok');
+  }, BOSS_RETURN_MS);
+}
 function showKillBanner(txt){
   var b = $('killBanner'); if(!b) return;
-  b.innerHTML = txt || '💫 보스 처치!<br><span style="font-size:14px">10초 뒤 이 방에 같은 보스가 다시 나타나요</span>';
+  var inBoss = (S.map === 'boss');
+  b.innerHTML = txt || (inBoss
+    ? '💫 보스 처치!<br><span style="font-size:14px">보상을 받았어요</span>'
+    : '💫 보스 처치!<br><span style="font-size:14px">10초 뒤 이 방에 같은 보스가 다시 나타나요</span>');
+  if(inBoss && !txt) b.innerHTML += '<div class="bossret" style="font-size:15px;margin-top:6px;color:#FFF3B0;text-shadow:0 2px 0 #C8607C"></div>';
   b.className = 'killbanner on';
-  clearTimeout(b._t); b._t = setTimeout(function(){ b.className = 'killbanner'; }, 2600);
+  clearTimeout(b._t);
+  if(!inBoss || txt){ b._t = setTimeout(function(){ b.className = 'killbanner'; }, 2600); return; }
+  scheduleBossReturn();
+  /* 복귀 안내가 끝날 때까지 배너를 유지한다 */
+  b._t = setTimeout(function(){ b.className = 'killbanner'; }, BOSS_RETURN_MS + 400);
 }
 function bossHitFx(h, noHp){
   if(!h || !h.id || !h.dmg) return;
@@ -3297,7 +3333,7 @@ function stopBossAtkPoll(){ if(S.atkPoll){ clearInterval(S.atkPoll); S.atkPoll =
 async function attackBoss(){
   if(!S.me) return;
   if(!S.boss) return;
-  if(S.boss.boss.status === 'dead'){ toast('보스가 쓰러졌어요. 10초 뒤 같은 보스가 다시 나타나요 💫'); return; }
+  if(S.boss.boss.status === 'dead'){ toast('보스가 쓰러졌어요. 잠시 뒤 마을 광장으로 돌아가요 🏡'); return; }
   if(S.boss.me && S.boss.me.down){ toast('쓰러진 상태예요. 곧 일어나요'); return; }
   var j = jobOf(S.me), t = performance.now();
   if(t - S.bossAtkAt < j.cd) return;
@@ -3583,6 +3619,7 @@ async function enterBossRoom(idx){
   }
 }
 function leaveBossRoom(){
+  cancelBossReturn();          /* 직접 포탈로 나가면 자동 복귀 타이머 취소 */
   stopBossChannel();
   stopBossAtkPoll();
   if(S.beatTimer){ clearInterval(S.beatTimer); S.beatTimer = null; }
