@@ -392,14 +392,14 @@ body{overflow:hidden}
 .chatrow .sendbtn{width:40px;height:40px;border-radius:50%;border:none;background:linear-gradient(180deg,#FFD3E2,#FFA9C6);
   box-shadow:0 3px 0 #F0A0BE;color:#fff;font-size:15px}
 .padrow{display:flex;align-items:center;justify-content:space-between}
-.dpad{position:relative;width:124px;height:124px;flex:0 0 auto}
-.dbtn{position:absolute;width:40px;height:40px;border-radius:13px;background:#fff;border:2px solid var(--line);
+.dpad{position:relative;width:114px;height:114px;flex:0 0 auto}
+.dbtn{position:absolute;width:38px;height:38px;border-radius:13px;background:#fff;border:2px solid var(--line);
   box-shadow:0 3px 0 #EFDCD0;font-size:14px;color:#A08D88;display:flex;align-items:center;justify-content:center;padding:0}
 .dbtn.on{background:linear-gradient(180deg,#FFE1EC,#FFCFE0);color:#C4567B;box-shadow:0 1px 0 #EFDCD0}
-.du{left:42px;top:0}.dl{left:0;top:42px}.dr{left:84px;top:42px}.dd{left:42px;top:84px}
-.dcenter{position:absolute;left:42px;top:42px;width:40px;height:40px;border-radius:50%;
+.du{left:38px;top:0}.dl{left:0;top:38px}.dr{left:76px;top:38px}.dd{left:38px;top:76px}
+.dcenter{position:absolute;left:38px;top:38px;width:38px;height:38px;border-radius:50%;
   background:rgba(255,255,255,.5);border:2px dashed #EED9CB}
-.abtn{width:80px;height:80px;border-radius:50%;border:3px solid #fff;
+.abtn{width:76px;height:76px;border-radius:50%;border:3px solid #fff;
   background:linear-gradient(180deg,#FFD3E2,#FF9CBE);box-shadow:0 5px 0 #E78FAE,0 8px 16px rgba(231,143,174,.35);
   color:#fff;font-family:'Jua',sans-serif;font-size:26px;line-height:1;transition:transform .06s;padding:0}
 .abtn:active,.abtn.on{transform:translateY(4px);box-shadow:0 1px 0 #E78FAE}
@@ -1135,7 +1135,7 @@ function updateWorld(dt){
   var t = performance.now();
   if(t - lastNet > 110){
     lastNet = t;
-    if(chan){
+    if(chan && chan.state !== 'closed' && chan._joined){
       try{
         chan.send({ type:'broadcast', event:'pos', payload:{
           id: S.me.id, nick: S.me.nickname, avatar: S.me.avatar, title: S.me.title,
@@ -1273,6 +1273,7 @@ function enterMap(key){
 function joinChannel(key){
   if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
   S.others = {};
+  var prevJoined = false;
   chan = sb.channel('world:' + key, { config:{ presence:{ key: S.me.id }, broadcast:{ self:false } } });
   chan.on('presence', { event:'sync' }, function(){
     var st = {};
@@ -1298,6 +1299,7 @@ function joinChannel(key){
     S.others[p.id] = o;
   });
   chan.subscribe(function(status){
+    chan._joined = (status === 'SUBSCRIBED');
     if(status === 'SUBSCRIBED'){
       try{ chan.track({ id:S.me.id, nick:S.me.nickname, avatar:S.me.avatar, title:S.me.title, x:S.px, y:S.py }); }catch(e){}
     }

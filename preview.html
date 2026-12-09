@@ -31,7 +31,7 @@
       w.addEventListener('unhandledrejection', function(e){ logErr('REJECT: ' + (e.reason && (e.reason.message||e.reason))); });
       var ce = w.console.error, cw = w.console.warn;
       w.console.error = function(){ logErr('console.error: ' + Array.prototype.join.call(arguments,' ')); ce.apply(w.console, arguments); };
-      w.console.warn = function(){ logErr('console.warn: ' + Array.prototype.join.call(arguments,' ')); cw.apply(w.console, arguments); };
+      w.console.warn = function(){ cw.apply(w.console, arguments); };
       logErr('attached ' + new Date().toISOString());
     }catch(e){ logErr('attach fail ' + e.message); setTimeout(attach, 500); }
   }
