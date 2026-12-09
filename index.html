@@ -892,7 +892,7 @@ function spawnNpcs(key){
       x:(d.home.x + 0.5)*TILE, y:(d.home.y + 0.5)*TILE,
       tx:(d.home.x + 0.5)*TILE, ty:(d.home.y + 0.5)*TILE,
       dir:'down', moving:false, step:0, timer:1 + Math.random()*3,
-      bubble:'', bubbleUntil:0, nextSay: 3 + Math.random()*6, talk:0
+      bubble:'', bubbleUntil:0, nextSay: 4 + (S.npcs.length * 3.5) + Math.random()*5, talk:0
     });
   });
 }
@@ -2004,9 +2004,13 @@ function updateWorld(dt){
       } else n.moving = false;
       n.nextSay -= dt;
       if(n.nextSay <= 0 && !(n.bubbleUntil > tn)){
-        n.nextSay = 7 + Math.random()*8;
-        n.bubble = npcSay(n, pick(['hi','hi','tip','love']));
-        n.bubbleUntil = tn + 4200;
+        n.nextSay = 8 + Math.random()*8;
+        var talking = 0;
+        for(var ti=0; ti<S.npcs.length; ti++) if(S.npcs[ti].bubbleUntil > tn) talking++;
+        if(talking < 2){
+          n.bubble = npcSay(n, pick(['hi','hi','tip','love']));
+          n.bubbleUntil = tn + 4000;
+        }
       }
     }
   }
