@@ -1663,3 +1663,31 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 grant usage on all sequences in schema admin_town to anon, authenticated;
+
+-- ============================================================
+-- 샌드박스 전용: 🧪 테스트 배지가 부르는 골드/경험치 지급 RPC (admin_town 에만 존재)
+-- ============================================================
+create or replace function admin_town.pt_sandbox_grant(p_id uuid, p_gold int default 0, p_exp int default 0)
+returns jsonb
+language plpgsql security definer set search_path to admin_town as $$
+declare p players;
+begin
+  update players set gold = greatest(0, gold + coalesce(p_gold,0)),
+                     exp  = greatest(0, exp  + coalesce(p_exp,0))
+    where id = p_id returning * into p;
+  if not found then raise exception 'NO_PLAYER'; end if;
+  perform pt_levelup(p_id);
+  select * into p from players where id = p_id;
+  return jsonb_build_object('ok', true, 'gold', p.gold, 'exp', p.exp, 'level', p.level);
+end $$;
+grant execute on function admin_town.pt_sandbox_grant(uuid, int, int) to anon, authenticated;
+
+-- ============================================================
+-- PostgREST 노출 스키마에 admin_town 추가
+--   (Supabase 대시보드 > Project Settings > API > Exposed schemas 와 같은 설정)
+--   앱에서는 createClient(..., { db: { schema: 'admin_town' } }) / Accept-Profile, Content-Profile 헤더로 접근합니다.
+--   프로젝트 관리 권한이 있는 역할(postgres / SQL Editor)에서 한 번만 실행하세요.
+-- alter role authenticator set pgrst.db_schemas = 'public, graphql_public, admin_town';
+-- notify pgrst, 'reload config';
+-- ============================================================
+
