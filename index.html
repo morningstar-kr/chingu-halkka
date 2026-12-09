@@ -709,10 +709,10 @@ function pick(a){ return a[rnd(a.length)]; }
 function fmtN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function fmtSec(ms){ var s=Math.max(0,Math.ceil(ms/1000)); return s>=60 ? Math.floor(s/60)+':'+('0'+(s%60)).slice(-2) : s+'초'; }
 function xpNeed(lv){ return 60 + (lv-1)*40; }
-function toast(msg, kind){
+function toast(msg, kind, ms){
   var t = $('toast'); if(!t) return;
   t.textContent = msg; t.className = 'toast on' + (kind ? ' ' + kind : '');
-  clearTimeout(t._t); t._t = setTimeout(function(){ t.className = 'toast'; }, 2000);
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.className = 'toast'; }, ms || 2000);
 }
 function errText(e){
   var m = (e && e.message) ? String(e.message) : String(e);
@@ -2796,11 +2796,11 @@ async function doEnhance(slot){
     var r = await rpc('pt_enhance', py({ p_slot: slot }));
     applyMe({ gold: r.gold, weapon_lv: r.weapon_lv, armor_lv: r.armor_lv });
     if(r.success){
-      toast('✨ 강화 성공! +' + r.to_lv + '이 되었어요!', 'ok');
+      toast('✨ 강화 성공! +' + r.to_lv + '이 되었어요!', 'ok', 3200);
     } else if(r.from_lv === 0){
-      toast('💥 강화 실패... +0은 그대로예요', 'bad');
+      toast('💥 강화 실패... +0은 그대로예요', 'bad', 3200);
     } else {
-      toast('💥 강화 실패... +' + r.from_lv + ' → +' + r.to_lv + '로 하락했어요', 'bad');
+      toast('💥 강화 실패... +' + r.from_lv + ' → +' + r.to_lv + '로 하락했어요', 'bad', 3200);
     }
     /* 캐릭터 주변 반짝임 */
     for(var i=0;i<(r.success ? 5 : 2);i++){
@@ -2818,7 +2818,7 @@ async function doEnhance(slot){
       setTimeout(function(){ if(pop.parentNode) pop.parentNode.removeChild(pop); }, 1000);
     }
     if(r.success && r.to_lv === ENH_MAX){
-      setTimeout(function(){ toast('🎉 +5 MAX 달성! 장비가 반짝반짝 ✨', 'ok'); }, 950);
+      setTimeout(function(){ toast('🎉 +5 MAX 달성! 장비가 반짝반짝 ✨', 'ok', 3200); }, 950);
     }
   }catch(e){
     toast(errText(e), 'bad');
