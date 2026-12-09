@@ -60,11 +60,12 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .pill.lv{border-color:#DDD2F6;background:linear-gradient(180deg,#FDFBFF,#F1EAFF)}
 
 /* ---------- screens ---------- */
-.screens{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;position:relative;padding:10px 12px 14px;
-  scrollbar-width:thin}
-.screens::-webkit-scrollbar{width:0}
-.screen{display:none;animation:fade .18s ease}
+.screens{flex:1 1 auto;min-height:0;overflow:hidden;position:relative}
+.screen{display:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:10px 12px 14px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;animation:fade .18s ease}
+.screen::-webkit-scrollbar{width:0}
 .screen.on{display:block}
+#scr-plaza.on{display:flex;flex-direction:column;overflow:hidden;padding-bottom:8px}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ---------- tab bar ---------- */
@@ -161,7 +162,10 @@ h2.sec:first-child{margin-top:2px}
 .mem.on .face{border-color:var(--mint2);box-shadow:0 0 0 3px rgba(143,217,188,.35)}
 .mem .nm{font-size:9.5px;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
 
-.chat{display:flex;flex-direction:column;gap:7px;padding:4px 2px 6px}
+.chatcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:9px 9px 6px;margin-top:8px}
+.chatscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.chatscroll::-webkit-scrollbar{width:0}
+.chat{display:flex;flex-direction:column;gap:7px;padding:2px 2px 4px}
 .cmsg{display:flex;gap:6px;align-items:flex-start;max-width:100%}
 .cmsg .face{flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:#fff;border:2px solid var(--line);
   display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:14px}
@@ -185,7 +189,7 @@ h2.sec:first-child{margin-top:2px}
 .syscard{background:linear-gradient(135deg,#EAF7FF,#F2ECFF);border:2px dashed #D5C9F2;border-radius:16px;
   padding:10px 12px;font-size:12.5px;line-height:1.5}
 .syscard .go{margin-top:6px}
-.chatbar{position:sticky;bottom:0;display:flex;gap:6px;padding:8px 0 2px;background:linear-gradient(180deg,rgba(255,248,241,0),rgba(255,248,241,.96) 40%)}
+.chatbar{flex:0 0 auto;display:flex;gap:6px;padding:8px 0 2px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.9) 40%)}
 .chatbar .input{flex:1;border-radius:999px;padding:10px 14px;font-size:13.5px}
 .sendbtn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:none;
   background:linear-gradient(180deg,#FFD3E2,#FFA9C6);box-shadow:0 3px 0 #F0A0BE;font-size:16px;color:#fff}
@@ -378,8 +382,8 @@ h2.sec:first-child{margin-top:2px}
           </div>
         </div>
         <div class="online" id="onlineStrip"></div>
-        <div class="card soft" style="padding:10px 9px 6px;margin-top:8px">
-          <div class="chat" id="chatList"></div>
+        <div class="card soft chatcard">
+          <div class="chatscroll" id="chatScroll"><div class="chat" id="chatList"></div></div>
           <div class="chatbar">
             <input class="input" id="chatInput" placeholder="말랑하게 인사해 볼까요?" maxlength="200" autocomplete="off">
             <button class="sendbtn" id="chatSend">➤</button>
@@ -584,7 +588,7 @@ function setTab(name){
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === name);
   var scr = document.querySelectorAll('.screen');
   for(var j=0;j<scr.length;j++) scr[j].classList.toggle('on', scr[j].id === 'scr-' + name);
-  $('screens').scrollTop = 0;
+  var act = $('scr-' + name); if(act && act.scrollTop) act.scrollTop = 0;
   if(name === 'plaza'){ renderPlaza(); startTownLoop(); }
   if(name === 'farm'){ loadFarm(true); }
   if(name === 'dungeon'){ renderDungeon(); }
@@ -844,7 +848,7 @@ function renderChat(){
   scrollChat();
 }
 function scrollChat(){
-  var box = $('screens');
+  var box = $('chatScroll');
   if(!box) return;
   var go = function(){ box.scrollTop = box.scrollHeight + 200; };
   go(); requestAnimationFrame(go); setTimeout(go, 120);
@@ -1435,7 +1439,7 @@ function renderDM(){
   $('dmSend').addEventListener('click', sendDM);
   $('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
   setTimeout(function(){
-    var sc = $('screens'); sc.scrollTop = sc.scrollHeight;
+    var sc = $('scr-social'); if(sc) sc.scrollTop = sc.scrollHeight;
   }, 30);
 }
 async function loadFriends(){
