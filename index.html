@@ -3664,8 +3664,14 @@ function eqStatLine(x){
 }
 function eqCardHtml(slot){
   var m = S.me, e = equippedOf(slot);
-  var g = (e && e.grade) || (slot === 'weapon' ? m.weapon_grade : m.armor_grade) || 'normal';
-  var lv = e ? e.enh_lv : (slot === 'weapon' ? (m.weapon_lv || 0) : (m.armor_lv || 0));
+  if(!e){
+    return '<div class="eqcard eq-' + slot + '" id="eqcard-' + slot + '">' +
+      '<div class="eqtop"><div class="eqem">➕</div><div class="eqmeta">' +
+      '<div class="eqnm">장착된 ' + (slot === 'weapon' ? '무기' : '방어구') + '가 없어요</div>' +
+      '<div class="eqsub">아래 보유 장비에서 장착해 주세요</div></div></div></div>';
+  }
+  var g = e.grade || (slot === 'weapon' ? m.weapon_grade : m.armor_grade) || 'normal';
+  var lv = e.enh_lv;
   var G = gradeOf(g);
   var em = equipEm(slot, g, m.job), nm = equipName(slot, g, m.job);
   var sub = slot === 'weapon'

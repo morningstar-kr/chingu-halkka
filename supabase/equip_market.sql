@@ -163,17 +163,8 @@ begin
     insert into player_equipments (player_id, slot, grade, enh_lv, equipped, source)
       values (p_player, 'armor', 'normal', greatest(0, least(10, coalesce(a,0))), true, 'starter');
   end if;
-  -- 행은 있는데 장착된 것이 없으면 가장 좋은 장비를 장착
-  if not exists (select 1 from player_equipments where player_id = p_player and slot = 'weapon' and equipped) then
-    update player_equipments set equipped = true where id = (
-      select id from player_equipments where player_id = p_player and slot = 'weapon'
-        order by public.pt_grade_rank(grade) desc, enh_lv desc, created_at desc limit 1);
-  end if;
-  if not exists (select 1 from player_equipments where player_id = p_player and slot = 'armor' and equipped) then
-    update player_equipments set equipped = true where id = (
-      select id from player_equipments where player_id = p_player and slot = 'armor'
-        order by public.pt_grade_rank(grade) desc, enh_lv desc, created_at desc limit 1);
-  end if;
+  -- 보유 장비만 있고 장착 장비가 없는 상태(예: 선물받은 장비)는 그대로 둔다.
+  -- 장착은 유저가 가방에서 직접 고른다.
   perform public.pt_equip_mirror(p_player);
 end $$;
 
