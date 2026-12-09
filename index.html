@@ -1316,17 +1316,20 @@ function drawMonster(c, m, t){
     c.beginPath(); c.arc(-2.2, -7 + bob*0.4, 1.1, 0, 6.3); c.fill();
     c.beginPath(); c.arc(2.2, -7 + bob*0.4, 1.1, 0, 6.3); c.fill();
   } else if(m.id === 'crystal'){
-    /* 💎 고급 — 수정 골렘 */
-    c.fillStyle = '#B6D8F0';
-    c.beginPath(); c.moveTo(0, -26 + bob); c.lineTo(11, -14 + bob); c.lineTo(7, -2 + bob);
-    c.lineTo(-7, -2 + bob); c.lineTo(-11, -14 + bob); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.65)';
-    c.beginPath(); c.moveTo(0, -26 + bob); c.lineTo(4, -14 + bob); c.lineTo(0, -4 + bob); c.lineTo(-4, -14 + bob); c.closePath(); c.fill();
-    c.fillStyle = '#7FB3D8';
-    c.beginPath(); c.arc(-4, -13 + bob, 1.6, 0, 6.3); c.fill();
-    c.beginPath(); c.arc(4, -13 + bob, 1.6, 0, 6.3); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(-11, -14 + bob); c.lineTo(-7, -2 + bob); c.moveTo(11, -14 + bob); c.lineTo(7, -2 + bob); c.stroke();
+    /* 💎 고급 — 수정 골렘 (발판·뚜렷한 외곽선으로 배경 수정 장식과 구분) */
+    c.fillStyle = '#6E93B8';
+    c.beginPath(); c.ellipse(0, -2, 10, 4, 0, 0, 6.3); c.fill();
+    c.fillStyle = '#9CC8EC';
+    c.beginPath(); c.moveTo(0, -27 + bob); c.lineTo(12, -14 + bob); c.lineTo(8, -2 + bob);
+    c.lineTo(-8, -2 + bob); c.lineTo(-12, -14 + bob); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.6; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.7)';
+    c.beginPath(); c.moveTo(0, -27 + bob); c.lineTo(4, -14 + bob); c.lineTo(0, -4 + bob); c.lineTo(-4, -14 + bob); c.closePath(); c.fill();
+    c.fillStyle = '#2E5F8A';
+    c.beginPath(); c.arc(-4, -13 + bob, 1.8, 0, 6.3); c.fill();
+    c.beginPath(); c.arc(4, -13 + bob, 1.8, 0, 6.3); c.fill();
+    c.strokeStyle = '#2E5F8A'; c.lineWidth = 1;
+    c.beginPath(); c.arc(0, -8 + bob, 2, .4, 2.7); c.stroke();
   } else if(m.id === 'shadow'){
     /* 💎 고급 — 암흑 슬라임 */
     c.fillStyle = '#6B5A78';
