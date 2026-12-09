@@ -2177,3 +2177,12 @@ grant execute on function admin_town.pt_sandbox_grant(uuid, int, int) to anon, a
 -- notify pgrst, 'reload config';
 -- ============================================================
 
+
+-- ============================================================
+-- 2026-12-10 추가분은 별도 마이그레이션 파일로 적용한다 (이 덤프 이후에 실행)
+--   party_dungeon_tier_admin.sql
+--     · pt_hunt(p_monster, p_tier) — 던전 초급/중급/고급 골드·경험치·드랍률 정산
+--     · parties / party_members / party_invites + pt_party_info·make·invite·answer·exit·kick·find_player
+--     · pt_party_say / pt_party_chat — 파티 채팅(0골드, 파티원만)
+--     · pt_player_profile — 상대 프로필 능력치(atk_bonus·hp_bonus·max_hp)
+-- ============================================================
