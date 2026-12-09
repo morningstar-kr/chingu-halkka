@@ -2771,11 +2771,14 @@ async function openProfile(id){
       '<button class="btn mint" style="flex:1" data-dm="' + p.id + '">💌 1:1 대화</button></div>' +
       '<div class="row gap8 mt8">' +
       '<button class="btn lav" style="flex:1" data-friend="' + p.id + '">🤝 친구 신청</button>' +
-      '<button class="btn ghost" id="sheetClose">닫기</button></div>';
+      '<button class="btn ghost" style="flex:0 0 auto;min-width:70px" id="sheetClose">닫기</button></div>';
   }
   openSheet(h);
   bindActions();
   paintAff(p.id);
+  if(!S.socialAt || Date.now() - S.socialAt > 8000){
+    loadSocial().then(function(){ if($('affNum')) paintAff(p.id); });
+  }
   var pe = $('profEnh');
   if(pe) pe.onclick = function(){ openBag('eq'); };
 }
@@ -2825,7 +2828,8 @@ async function doGift(id, amt){
     var r = await rpc('pt_gift', py({ p_target:id, p_amount:amt, p_note:'' }));
     applyMe({ gold: r.gold });
     closeSheet();
-    toast('🎁 ' + fmtN(amt) + ' 골드를 선물했어요!', 'ok');
+    toast('🎁 ' + fmtN(amt) + ' 골드를 선물했어요!' + (r.affinity_add ? ' 호감도 +' + r.affinity_add : ''), 'ok');
+    loadSocial();
   }catch(e){ toast(errText(e), 'bad'); }
 }
 async function askFriend(id){
@@ -3350,7 +3354,7 @@ function affBoxHtml(id){
   var pts = affOf(id), lv = affLevel(pts);
   var pct = lv.next ? Math.max(5, Math.min(100, (pts - lv.min) / (lv.next - lv.min) * 100)) : 100;
   return '<div class="affbox">' +
-    '<div class="affrow">💗 호감도 <span class="lv">Lv.' + lv.lv + ' ' + lv.name + '</span>' +
+    '<div class="affrow">💗 호감도 <span class="lv" id="affLv">Lv.' + lv.lv + ' ' + lv.name + '</span>' +
     '<span class="num" id="affNum">' + pts + (lv.next ? ' / ' + lv.next : ' · MAX') + '</span></div>' +
     '<div class="affbar"><i id="affBar" style="width:' + pct + '%"></i></div>' +
     '<div class="affnote" id="affNote">' + affNoteTxt(id) + '</div></div>';
@@ -3365,7 +3369,8 @@ function heartBtnLabel(id){
 }
 function paintAff(id){
   var pts = affOf(id), lv = affLevel(pts);
-  var num = $('affNum'), bar = $('affBar'), note = $('affNote'), hb = $('heartBtn'), cb = $('confessBtn');
+  var num = $('affNum'), bar = $('affBar'), note = $('affNote'), hb = $('heartBtn'), cb = $('confessBtn'), lvEl = $('affLv');
+  if(lvEl) lvEl.textContent = 'Lv.' + lv.lv + ' ' + lv.name;
   if(num) num.textContent = pts + (lv.next ? ' / ' + lv.next : ' · MAX');
   if(bar) bar.style.width = (lv.next ? Math.max(5, Math.min(100, (pts - lv.min) / (lv.next - lv.min) * 100)) : 100) + '%';
   if(note) note.textContent = affNoteTxt(id);
@@ -3685,7 +3690,10 @@ function boot(){
   if(hb) hb.addEventListener('click', function(e){ e.preventDefault(); doHeal(); });
   $('chatSend').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendChat(); });
-  $('btnPeople').addEventListener('click', openFriends);
+  $('btnPeople').addEventListener('click', function(){
+    if(!S.socialAt || Date.now() - S.socialAt > 8000){ loadSocial().then(openFriends); }
+    else openFriends();
+  });
   $('btnShop').addEventListener('click', openShop);
   $('btnMe').addEventListener('click', openMe);
   $('btnBag').addEventListener('click', function(){ openBag(); });
