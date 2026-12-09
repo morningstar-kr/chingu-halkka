@@ -86,7 +86,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .mt6{margin-top:6px}.mt10{margin-top:10px}.mt14{margin-top:14px}
 .muted{color:var(--ink2);font-size:12px}
 .tiny{font-size:11px;color:var(--ink2)}
-h2.sec{font-family:'Jua',sans-serif;font-weight:400;font-size:16px;margin:14px 2px 8px;color:#7A625D;display:flex;align-items:center;gap:6px}
+h2.sec{font-family:'Jua',sans-serif;font-weight:400;font-size:16.5px;margin:14px 2px 8px;color:#5F4B47;display:flex;align-items:center;gap:6px}
 h2.sec:first-child{margin-top:2px}
 .btn{border:none;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--ink);
   background:linear-gradient(180deg,#FFF6DC,#FFEAB0);box-shadow:0 3px 0 #EFD79A;cursor:pointer;
@@ -118,10 +118,10 @@ h2.sec:first-child{margin-top:2px}
 .hero{position:relative;border-radius:22px;overflow:hidden;border:3px solid #fff;
   box-shadow:0 4px 0 #F0DFD3,0 10px 24px rgba(214,178,160,.18);
   background:linear-gradient(180deg,#E8F6FF,#FFF3E6 60%,#E9FBEF)}
-.hero canvas{display:block;width:100%;height:152px;image-rendering:pixelated}
+.hero canvas{display:block;width:100%;height:150px;image-rendering:pixelated}
 .hero .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;text-align:center;padding:6px;
-  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.05) 55%,rgba(255,255,255,.35))}
+  background:radial-gradient(ellipse 62% 46% at 50% 44%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.78) 52%, rgba(255,255,255,0) 78%)}
 .hero .title{font-family:'Jua',sans-serif;font-size:34px;color:#E2768F;line-height:1;
   text-shadow:0 3px 0 #fff,0 0 18px #fff}
 .hero .sub{margin-top:6px;font-size:11.5px;font-weight:700;color:#8B7270;background:rgba(255,255,255,.82);
@@ -138,6 +138,10 @@ h2.sec:first-child{margin-top:2px}
 .av.on{border-color:var(--pink2);background:#FFF0F5;box-shadow:0 0 0 3px rgba(255,198,216,.5)}
 .av .lock{position:absolute;right:-2px;bottom:-2px;font-size:10px;background:#fff;border-radius:50%;padding:0 2px}
 .joinfoot{font-size:11px;color:var(--ink2);text-align:center;line-height:1.7}
+.steps{display:flex;gap:6px}
+.step{flex:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 4px;text-align:center;box-shadow:var(--shadow)}
+.step .e{font-size:21px;line-height:1}
+.step .t{font-size:10.5px;font-weight:700;color:#7A625D;margin-top:4px;line-height:1.3}
 .err{color:#D05C7A;font-size:12px;font-weight:700;min-height:16px;text-align:center}
 
 /* ---------- plaza ---------- */
@@ -161,7 +165,7 @@ h2.sec:first-child{margin-top:2px}
 .cmsg{display:flex;gap:6px;align-items:flex-start;max-width:100%}
 .cmsg .face{flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:#fff;border:2px solid var(--line);
   display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:14px}
-.cmsg .body{max-width:76%}
+.cmsg .body{max-width:84%}
 .cmsg .who{font-size:10px;color:var(--ink2);margin:0 0 2px 4px;display:flex;gap:4px;align-items:center}
 .cmsg .who b{color:#7A625D;font-size:11px}
 .bubble{background:#fff;border:2px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 11px;
@@ -171,10 +175,12 @@ h2.sec:first-child{margin-top:2px}
 .cmsg.me .who{justify-content:flex-end;margin-right:4px}
 .cmsg.me .bubble{background:linear-gradient(180deg,#FFEAF1,#FFDDE8);border-color:#FFD2DF;border-radius:14px 4px 14px 14px}
 .giftcard{background:linear-gradient(135deg,#FFF3E0,#FFE7F0 60%,#EFE7FF);border:2px solid #FFD9E6;
-  border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 #F3DCE6;position:relative;overflow:hidden}
-.giftcard .gt{font-size:12.5px;font-weight:700;line-height:1.5}
-.giftcard .ga{font-family:'Jua',sans-serif;font-size:18px;color:#E2768F}
-.giftcard .heart{position:absolute;right:8px;top:6px;font-size:22px;animation:pop 1.4s ease infinite}
+  border-radius:16px;padding:9px 11px;box-shadow:0 3px 0 #F3DCE6;overflow:hidden}
+.giftcard .grow{display:flex;align-items:center;gap:9px}
+.giftcard .ginfo{flex:1;min-width:0}
+.giftcard .gt{font-size:12px;font-weight:700;line-height:1.45;color:#7A625D}
+.giftcard .ga{font-family:'Jua',sans-serif;font-size:17px;color:#E2768F;line-height:1.2}
+.giftcard .heart{flex:0 0 auto;font-size:26px;line-height:1;animation:pop 1.6s ease infinite}
 @keyframes pop{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.15) rotate(6deg)}}
 .syscard{background:linear-gradient(135deg,#EAF7FF,#F2ECFF);border:2px dashed #D5C9F2;border-radius:16px;
   padding:10px 12px;font-size:12.5px;line-height:1.5}
@@ -188,7 +194,7 @@ h2.sec:first-child{margin-top:2px}
 /* ---------- farm ---------- */
 .farmgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .plot{position:relative;border-radius:18px;border:2px solid var(--line);background:
-  repeating-linear-gradient(180deg,#FFF6EA 0 8px,#FFEFDE 8px 16px);
+  repeating-linear-gradient(180deg,#FCEEDD 0 9px,#F7E4CF 9px 18px);
   box-shadow:var(--shadow);padding:9px 8px;min-height:106px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:4px;overflow:hidden;transition:transform .1s}
 .plot:active{transform:scale(.98)}
@@ -202,9 +208,9 @@ h2.sec:first-child{margin-top:2px}
 .prog{width:100%;height:7px;border-radius:999px;background:#F1E5D9;overflow:hidden}
 .prog>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#BFE9D4,#FFC6D8);
   transition:width .3s linear}
-.soil{position:absolute;left:8px;right:8px;bottom:8px;height:18px;border-radius:8px;
-  background:repeating-linear-gradient(90deg,#F0D8C4 0 5px,#E8CBB4 5px 10px);opacity:.5}
-.plot .plus{font-size:24px;color:#DCBFAF}
+.soil{display:none}
+.plot .plus{width:42px;height:42px;border-radius:50%;background:#fff;border:2px dashed #E7C7AE;
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#DDB295;line-height:1}
 
 /* ---------- dungeon ---------- */
 .seg{display:flex;gap:4px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:3px;
@@ -342,6 +348,12 @@ h2.sec:first-child{margin-top:2px}
       <div class="err" id="joinErr"></div>
       <button class="btn pink wide" id="joinBtn" style="padding:13px;font-size:15px">3초 만에 입장하기 ✨</button>
       <div class="joinfoot">이메일 필요 없어요 · 처음이면 새 집이 생겨요<br>같은 닉네임+PIN으로 언제든 다시 들어와요</div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="e">🐰</div><div class="t">닉네임으로<br>바로 입장</div></div>
+      <div class="step"><div class="e">🌱</div><div class="t">6칸 텃밭<br>농사</div></div>
+      <div class="step"><div class="e">👫</div><div class="t">같이 보스<br>파티 사냥</div></div>
     </div>
   </div>
 
@@ -603,73 +615,94 @@ function townSync(online){
 }
 
 function drawHouse(c, x, y, w, h, roof, wall){
+  c.fillStyle = 'rgba(120,100,95,.10)'; c.fillRect(x-1, y+h, w+2, 1.5);
   c.fillStyle = wall; c.fillRect(x, y, w, h);
   c.fillStyle = roof;
-  c.fillRect(x-2, y-5, w+4, 5);
-  c.fillRect(x+2, y-8, w-4, 3);
+  c.fillRect(x-2, y-4, w+4, 4);
+  c.fillRect(x+2, y-7, w-4, 3);
   c.fillStyle = '#FFFFFF'; c.fillRect(x+2, y+2, 4, 4);
+  c.fillStyle = '#FFE3D9'; c.fillRect(x+3, y+3, 2, 2);
   c.fillStyle = '#F0B49E'; c.fillRect(x+w-6, y+2, 4, 4);
-  c.fillStyle = '#D9A98F'; c.fillRect(x+Math.floor(w/2)-2, y+h-7, 4, 7);
+  c.fillStyle = '#D9A98F'; c.fillRect(x+((w/2)|0)-2, y+h-6, 4, 6);
 }
 function drawTree(c, x, y){
-  c.fillStyle = '#C6A98C'; c.fillRect(x-1, y+3, 3, 5);
-  c.fillStyle = '#9ED9BC'; c.fillRect(x-5, y-2, 11, 7);
-  c.fillStyle = '#86CCA9'; c.fillRect(x-3, y-5, 7, 4);
-  c.fillStyle = '#B9E7CF'; c.fillRect(x-2, y-1, 3, 2);
+  c.fillStyle = 'rgba(120,100,95,.10)'; c.fillRect(x-2, y+6, 5, 1.5);
+  c.fillStyle = '#C6A98C'; c.fillRect(x-1, y+2, 3, 5);
+  c.fillStyle = '#9ED9BC'; c.fillRect(x-5, y-3, 11, 7);
+  c.fillStyle = '#86CCA9'; c.fillRect(x-3, y-6, 7, 4);
+  c.fillStyle = '#C4EBD3'; c.fillRect(x-2, y-2, 3, 2);
+  c.fillStyle = '#FFC6D8'; c.fillRect(x+2, y-4, 1.5, 1.5);
+}
+function drawCloud(c, x, y){
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(x, y, 12, 4); c.fillRect(x+3, y-2, 7, 4); c.fillRect(x+9, y-1, 5, 3);
+  c.fillStyle = '#F1F8FF'; c.fillRect(x+1, y+3, 10, 1);
 }
 function drawScene(c, w, h, actors, t){
-  var g = c.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,'#E9F7FF'); g.addColorStop(.45,'#F3FBEF'); g.addColorStop(1,'#E4F6E8');
-  c.fillStyle = g; c.fillRect(0,0,w,h);
+  /* sky */
+  var sky = c.createLinearGradient(0,0,0,18);
+  sky.addColorStop(0,'#DDF1FF'); sky.addColorStop(1,'#F4FBFF');
+  c.fillStyle = sky; c.fillRect(0,0,w,18);
+  c.fillStyle = '#FFEFB8'; c.beginPath(); c.arc(w-14, 7, 5, 0, 6.3); c.fill();
+  c.fillStyle = '#FFF9DF'; c.beginPath(); c.arc(w-14, 7, 2.6, 0, 6.3); c.fill();
+  drawCloud(c, 16 + ((t/90)%8), 4);
+  drawCloud(c, 70, 8);
 
-  /* grass tiles */
-  for(var y=14;y<h;y+=6) for(var x=0;x<w;x+=6){
-    if(((x/6|0)+(y/6|0))%2===0){ c.fillStyle='rgba(178,224,196,.25)'; c.fillRect(x,y,6,6); }
+  /* ground */
+  var g = c.createLinearGradient(0,14,0,h);
+  g.addColorStop(0,'#E3F7E9'); g.addColorStop(1,'#D3F0DF');
+  c.fillStyle = g; c.fillRect(0,14,w,h-14);
+  for(var y=16;y<h;y+=6) for(var x=0;x<w;x+=6){
+    if((((x/6)|0)+((y/6)|0))%2===0){ c.fillStyle='rgba(168,219,188,.28)'; c.fillRect(x,y,6,6); }
   }
+
   /* path */
-  c.fillStyle = '#F7E7D2';
-  c.fillRect(0, 46, w, 12);
-  for(var px=0;px<w;px+=7){ c.fillStyle='rgba(230,206,180,.65)'; c.fillRect(px+1, 49, 3, 2); c.fillRect(px+4, 54, 2, 2); }
+  c.fillStyle = '#F8EAD6'; c.fillRect(0, 50, w, 11);
+  c.fillStyle = 'rgba(228,203,176,.6)';
+  for(var px=0;px<w;px+=7){ c.fillRect(px+1, 52.5, 3, 1.6); c.fillRect(px+4, 56.5, 2, 1.6); }
 
   /* pond */
-  c.fillStyle = '#C9E9F8'; c.beginPath(); c.ellipse(20, 62, 14, 6, 0, 0, 6.3); c.fill();
-  c.fillStyle = '#B4DDF2'; c.beginPath(); c.ellipse(20, 63, 9, 4, 0, 0, 6.3); c.fill();
-  c.fillStyle = '#FFFFFF'; c.fillRect(15, 60, 3, 1); c.fillRect(23, 62, 2, 1);
+  c.fillStyle = '#CBEAF9'; c.beginPath(); c.ellipse(22, 68, 15, 5.5, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#B6DEF3'; c.beginPath(); c.ellipse(22, 69, 10, 3.6, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#FFFFFF'; c.fillRect(16, 66, 4, 1); c.fillRect(25, 68, 3, 1);
+  c.fillStyle = '#FFD9E5'; c.fillRect(21, 65.5, 1.6, 1.6);
 
   /* houses */
-  drawHouse(c, 96, 20, 18, 14, '#FFD3C4', '#FFF3EA');
-  drawHouse(c, 122, 24, 14, 12, '#E2D7FA', '#FFF7FF');
-  drawHouse(c, 66, 24, 16, 12, '#FFE9B4', '#FFFCF0');
+  drawHouse(c, 96, 22, 20, 15, '#FFD3C4', '#FFF6EC');
+  drawHouse(c, 122, 27, 15, 12, '#E2D7FA', '#FFF8FF');
+  drawHouse(c, 64, 26, 17, 13, '#FFE9B4', '#FFFCF2');
 
   /* trees */
-  drawTree(c, 6, 30); drawTree(c, 46, 26); drawTree(c, 148, 36); drawTree(c, 166, 24);
-  drawTree(c, 34, 70); drawTree(c, 158, 66);
+  drawTree(c, 8, 32); drawTree(c, 46, 22); drawTree(c, 148, 38); drawTree(c, 166, 26);
+  drawTree(c, 36, 72); drawTree(c, 158, 70);
 
   /* flowers */
   var fl = ['#FFC0D3','#FFE9A8','#D9CBFA','#FFFFFF'];
-  for(var i=0;i<26;i++){
-    var fx2 = (i*37)%w, fy = 34 + (i*23)%(h-38);
-    if(fy > 44 && fy < 60) continue;
-    c.fillStyle = fl[i%4]; c.fillRect(fx2, fy, 1, 1);
+  for(var i=0;i<30;i++){
+    var fx2 = (i*37)%w, fy = 34 + (i*23)%(h-36);
+    if(fy > 47 && fy < 62) continue;
+    c.fillStyle = fl[i%4]; c.fillRect(fx2, fy, 1.4, 1.4);
   }
 
   /* actors */
   for(var k=0;k<actors.length;k++){
     var a = actors[k];
-    var bob = Math.sin((t/380) + a.ph) * 0.7;
-    c.font = '9px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    var bob = Math.sin((t/380) + a.ph) * 0.8;
+    c.fillStyle = 'rgba(120,100,95,.16)';
+    c.beginPath(); c.ellipse(a.x, a.y+6, 4, 1.8, 0, 0, 6.3); c.fill();
+    c.font = '11px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(120,100,95,.18)';
-    c.beginPath(); c.ellipse(a.x, a.y+5, 3.5, 1.5, 0, 0, 6.3); c.fill();
     c.fillText(a.em, a.x, a.y + bob);
     var nm = a.nick || '';
     if(nm.length > 7) nm = nm.slice(0,7);
-    c.font = '5px "Gowun Dodum",sans-serif';
-    var tw = c.measureText(nm).width;
-    c.fillStyle = 'rgba(255,255,255,.82)';
-    c.fillRect(a.x - tw/2 - 1, a.y + 7.5, tw + 2, 6);
-    c.fillStyle = '#7A625D';
-    c.fillText(nm, a.x, a.y + 10.6);
+    if(nm){
+      c.font = '5.2px "Gowun Dodum",sans-serif';
+      var tw = c.measureText(nm).width;
+      c.fillStyle = 'rgba(255,255,255,.9)';
+      c.fillRect(a.x - tw/2 - 1.2, a.y + 8, tw + 2.4, 6.4);
+      c.fillStyle = '#7A625D';
+      c.fillText(nm, a.x, a.y + 11.4);
+    }
   }
 }
 
@@ -680,7 +713,7 @@ function townLoop(ts){
   for(var i=0;i<TO.actors.length;i++){
     var a = TO.actors[i];
     a.t += dt;
-    if(a.t > 2200 + (i%5)*400){ a.t = 0; a.tx = 12 + rnd(154); a.ty = 30 + rnd(42); }
+    if(a.t > 2200 + (i%5)*400){ a.t = 0; a.tx = 12 + rnd(154); a.ty = 34 + rnd(40); }
     var dx = a.tx - a.x, dy = a.ty - a.y;
     var d = Math.sqrt(dx*dx + dy*dy) || 1;
     if(d > 1){ a.x += dx/d * dt * 0.012; a.y += dy/d * dt * 0.012; }
@@ -696,13 +729,34 @@ function startTownLoop(){
 }
 function drawHero(){
   var cv = $('heroCv'); if(!cv) return;
-  var c = cv.getContext('2d');
-  var actors = [
-    {x:44,y:44,em:'🐰',nick:'',ph:0},
-    {x:70,y:38,em:'🐻',nick:'',ph:2},
-    {x:104,y:46,em:'🍓',nick:'',ph:4}
-  ];
-  drawScene(c, cv.width, cv.height, actors, 0);
+  var c = cv.getContext('2d'), w = cv.width, h = cv.height;
+  var g = c.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#EAF7FF'); g.addColorStop(.55,'#FFF3E9'); g.addColorStop(1,'#EFFBEE');
+  c.fillStyle = g; c.fillRect(0,0,w,h);
+  c.fillStyle = '#FFEFB8'; c.beginPath(); c.arc(w-24, 16, 9, 0, 6.3); c.fill();
+  c.fillStyle = '#FFF9DF'; c.beginPath(); c.arc(w-24, 16, 5, 0, 6.3); c.fill();
+  drawCloud(c, 26, 12); drawCloud(c, 104, 8); drawCloud(c, 150, 22);
+
+  c.fillStyle = '#DCF3E4';
+  c.beginPath(); c.ellipse(30, h-6, 62, 26, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(150, h-4, 70, 24, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#CFEEDA'; c.fillRect(0, h-16, w, 16);
+  c.fillStyle = '#C2E7D1';
+  for(var x=0;x<w;x+=8){ c.fillRect(x, h-16, 4, 2); }
+
+  drawHouse(c, 20, 44, 22, 17, '#FFD3C4', '#FFF7EE');
+  drawHouse(c, 130, 48, 17, 14, '#E2D7FA', '#FFF9FF');
+  drawHouse(c, 74, 36, 19, 15, '#FFE9B4', '#FFFCF3');
+  drawTree(c, 6, 56); drawTree(c, 56, 54); drawTree(c, 108, 60); drawTree(c, 160, 52);
+
+  var chars = [{x:52,y:66,em:'🐰',ph:0},{x:88,y:68,em:'🐻',ph:2},{x:114,y:64,em:'🍑',ph:4}];
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  chars.forEach(function(ch){
+    c.fillStyle = 'rgba(120,100,95,.16)';
+    c.beginPath(); c.ellipse(ch.x, ch.y+7, 4.5, 2, 0, 0, 6.3); c.fill();
+    c.font = '15px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    c.fillText(ch.em, ch.x, ch.y + Math.sin(ch.ph) * 0.8);
+  });
 }
 
 /* ============================================================
@@ -737,11 +791,11 @@ function msgHtml(m){
     var g = {};
     try{ g = JSON.parse(m.content); }catch(e){}
     return '<div class="cmsg' + (mine ? ' me' : '') + '"><div class="face">🎁</div><div class="body">' +
-      '<div class="giftcard"><div class="heart">💝</div>' +
+      '<div class="giftcard"><div class="grow"><div class="ginfo">' +
       '<div class="gt"><b>' + esc(m.sender_nick) + '</b>님이 <b>' + esc(g.to_nick || '친구') + '</b>님에게</div>' +
       '<div class="ga">🪙 ' + fmtN(g.amount || 0) + ' 골드</div>' +
-      (g.note ? '<div class="tiny mt6">“' + esc(g.note) + '”</div>' : '') +
-      '</div></div></div>';
+      (g.note ? '<div class="tiny">“' + esc(g.note) + '”</div>' : '') +
+      '</div><div class="heart">💝</div></div></div></div></div>';
   }
   if(m.msg_type === 'system'){
     var s = {};
