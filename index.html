@@ -1107,6 +1107,21 @@ function renderWorld(t){
     if(m.screenX < -60 || m.screenY < -80 || m.screenX > vw+60 || m.screenY > vh+80) return;
     drawMonster(c, m, t);
   });
+  /* target ring */
+  if(S.target && S.target.kind === 'monster' && S.target.m && !S.target.m.dead){
+    var tm = S.target.m;
+    var tx2 = tm.x - CAM.x, ty2 = tm.y - CAM.y;
+    c.save();
+    var pulse = 0.6 + 0.4*Math.sin(t/180);
+    c.strokeStyle = 'rgba(255,107,154,' + pulse + ')';
+    c.lineWidth = 2.6;
+    c.beginPath(); c.ellipse(tx2, ty2 + 1, 17, 8, 0, 0, 6.3); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.2;
+    c.beginPath(); c.ellipse(tx2, ty2 + 1, 20, 10, 0, 0, 6.3); c.stroke();
+    c.fillStyle = 'rgba(255,107,154,' + pulse + ')';
+    c.beginPath(); c.moveTo(tx2, ty2 - 38); c.lineTo(tx2 - 5, ty2 - 45); c.lineTo(tx2 + 5, ty2 - 45); c.closePath(); c.fill();
+    c.restore();
+  }
   /* other players */
   Object.keys(S.others).forEach(function(id){
     var o = S.others[id];
@@ -1228,13 +1243,38 @@ function nearestPortal(){
   });
   return best;
 }
+function facingVec(){
+  if(S.dir === 'left') return [-1, 0];
+  if(S.dir === 'right') return [1, 0];
+  if(S.dir === 'up') return [0, -1];
+  return [0, 1];
+}
+function monsterScore(m){
+  var dx = m.x - S.px, dy = m.y - S.py;
+  var d = Math.hypot(dx, dy);
+  if(d > 92) return null;
+  var f = facingVec();
+  var dot = d > 0.001 ? (dx/d)*f[0] + (dy/d)*f[1] : 1;
+  return { d:d, score:d - dot*30 };
+}
 function nearestMonster(){
-  var best = null, bd = 52;
+  var best = null, bs = 1e9;
   S.monsters.forEach(function(m){
     if(m.dead) return;
-    var d = Math.hypot(m.x - S.px, m.y - S.py);
-    if(d < bd){ bd = d; best = m; }
+    var r = monsterScore(m);
+    if(!r) return;
+    if(r.score < bs){ bs = r.score; best = m; }
   });
+  /* 이미 잡은 대상은 조금 멀어도 유지(대상이 튀지 않게) */
+  var prev = S.atkTarget;
+  if(prev && !prev.dead){
+    var pd = Math.hypot(prev.x - S.px, prev.y - S.py);
+    if(pd < 96){
+      if(!best) return prev;
+      var bd = Math.hypot(best.x - S.px, best.y - S.py);
+      if(bd > pd * 0.72) return prev;
+    }
+  }
   return best;
 }
 function nearestPlot(){
@@ -1261,7 +1301,8 @@ function updateTarget(){
   var p = nearestPortal();
   if(p){ S.target = { kind:'portal', portal:p }; setHint('이동 · ' + p.label); return; }
   var m = nearestMonster();
-  if(m){ S.target = { kind:'monster', m:m }; setHint('공격 · ' + m.name); return; }
+  if(m){ S.atkTarget = m; S.target = { kind:'monster', m:m }; setHint('공격 · ' + m.name); return; }
+  S.atkTarget = null;
   var pl = nearestPlot();
   if(pl){
     var crop = S.crops[pl.i];
@@ -1283,7 +1324,7 @@ function updateTarget(){
 function setHint(txt){
   var h = $('hint');
   if(!h) return;
-  if(!txt){ h.style.display = 'none'; return; }
+  if(!txt){ h.style.display = 'none'; var al = $('aLabel'); if(al) al.textContent = '행동'; return; }
   h.style.display = 'block';
   h.textContent = 'A · ' + txt;
   $('aLabel').textContent = txt.length > 10 ? txt.slice(0,10) : txt;
