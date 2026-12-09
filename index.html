@@ -2283,6 +2283,9 @@ async function tryEnterBoss(){
   if(!S.me) return;
   try{
     var st = await rpc('pt_boss_enter', py());
+    /* 입장 시에는 지난 보상·피격을 다시 알리지 않는다 */
+    S.lastRewardKill = st.boss.kills;
+    if(st.boss.last_hit && st.boss.last_hit.at) S.lastHitAt = st.boss.last_hit.at;
     applyBossState(st);
     enterMap('boss');
     var mn = $('mapName'); if(mn) mn.style.display = 'none';
