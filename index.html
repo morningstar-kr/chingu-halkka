@@ -405,6 +405,56 @@ body{overflow:hidden}
 .abtn:active,.abtn.on{transform:translateY(4px);box-shadow:0 1px 0 #E78FAE}
 .abtn small{display:block;font-family:'Gowun Dodum',sans-serif;font-size:9px;margin-top:-2px}
 
+/* ===== jobs & 4인 보스방 ===== */
+.jobpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.jobcard{border:2px solid var(--line);background:#FFFDFA;border-radius:14px;padding:7px 3px;text-align:center;
+  box-shadow:0 2px 0 #F0DFD3;transition:transform .1s}
+.jobcard .je{font-size:20px;line-height:1.1}
+.jobcard .jn{font-size:10.5px;font-weight:700;margin-top:2px;color:#7A625D}
+.jobcard.on{border-color:var(--pink2);background:#FFF0F5;box-shadow:0 0 0 3px rgba(255,198,216,.5),0 2px 0 #F0DFD3}
+.jobcard:active{transform:scale(.97)}
+.jobgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jobbtn{display:flex;gap:8px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:14px;
+  padding:8px 9px;box-shadow:0 2px 0 #F0DFD3;text-align:left}
+.jobbtn .je{font-size:20px}
+.jobbtn .jm{flex:1;min-width:0}
+.jobbtn .jn{font-size:12.5px;font-weight:700}
+.jobbtn .jd{font-size:9.5px;color:var(--ink2);line-height:1.3}
+.jobbtn.on{border-color:var(--pink2);background:#FFF6FA;box-shadow:0 0 0 3px rgba(255,198,216,.35),0 2px 0 #F0DFD3}
+.pill.hp{border-color:#F7C6CE;background:linear-gradient(180deg,#FFF8F9,#FFEFF2)}
+.bosshud{position:absolute;left:8px;right:8px;top:6px;z-index:4;pointer-events:none;
+  background:rgba(58,43,56,.55);border:2px solid rgba(255,255,255,.78);border-radius:16px;padding:7px 9px 8px;
+  backdrop-filter:blur(4px);box-shadow:0 3px 12px rgba(60,40,60,.22)}
+.bosshud .brow{display:flex;align-items:center;gap:6px}
+.bosshud .bname{font-family:'Jua',sans-serif;font-size:13.5px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bosshud .bcount{font-size:10px;font-weight:700;color:#fff;background:rgba(255,255,255,.24);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.bosshud .bhp{position:relative;height:13px;border-radius:999px;background:rgba(255,255,255,.28);margin-top:5px;overflow:hidden}
+.bosshud .bhp>i{display:block;height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,#FFB3C9,#C9B6F5);transition:width .18s}
+.bosshud .bhp>span{position:absolute;inset:0;font-size:9px;font-weight:700;color:#fff;text-align:center;line-height:13px;
+  text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.bosshud .bparty{display:flex;gap:4px;margin-top:5px}
+.bosshud .pm{flex:1;min-width:0;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 4px}
+.bosshud .pm .pn{font-size:8.5px;font-weight:700;color:#6B5450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bosshud .pm .pb{height:4px;border-radius:999px;background:#EFE2E6;overflow:hidden;margin-top:2px}
+.bosshud .pm .pb>i{display:block;height:100%;background:linear-gradient(90deg,#8FD9BC,#5FCB9B)}
+.bosshud .pm.down{opacity:.55}
+.bosshud .pm.down .pb>i{background:#D9B6C0}
+.bosshud .pm.me{outline:2px solid rgba(255,255,255,.95)}
+.healbtn{width:62px;height:62px;border-radius:50%;border:3px solid #fff;margin-right:8px;
+  background:linear-gradient(180deg,#DFF8EC,#B6EBD4);box-shadow:0 4px 0 #9BD6BC,0 6px 14px rgba(120,190,160,.28);
+  color:#2F8F6B;font-family:'Jua',sans-serif;font-size:19px;line-height:1;display:none;flex-direction:column;
+  align-items:center;justify-content:center;padding:0}
+.healbtn.show{display:flex}
+.healbtn small{font-family:'Gowun Dodum',sans-serif;font-size:9px;margin-top:1px}
+.healbtn.cd{filter:grayscale(.45);opacity:.7}
+.healbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #9BD6BC}
+.killbanner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.8);z-index:5;
+  font-family:'Jua',sans-serif;font-size:22px;color:#fff;text-align:center;pointer-events:none;opacity:0;line-height:1.35;
+  text-shadow:0 3px 0 #E2768F,0 0 18px rgba(255,255,255,.9);transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.killbanner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
 /* join overlay */
 .joinview{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:center;gap:10px;
   padding:16px 14px 20px;overflow-y:auto;background:
@@ -422,6 +472,7 @@ body{overflow:hidden}
   <div class="hud">
     <div class="logo">💗 친구할까</div>
     <div class="sp"></div>
+    <span class="pill hp">❤️ <span id="hpTxt">100</span></span>
     <span class="pill gold">🪙 <span id="goldTxt">0</span></span>
     <span class="pill lv">Lv.<span id="lvTxt">1</span></span>
     <button class="icobtn" id="btnPeople" title="친구">👥</button>
@@ -435,6 +486,12 @@ body{overflow:hidden}
     <canvas id="cv"></canvas>
     <div class="mapname" id="mapName">마을 광장</div>
     <div class="hint" id="hint" style="display:none">A 버튼을 눌러요</div>
+    <div class="bosshud" id="bossHud" style="display:none">
+      <div class="brow"><span class="bname" id="bossName">왕 젤리 슬라임</span><span class="bcount" id="bossCount">0/4명</span></div>
+      <div class="bhp"><i id="bossHpBar"></i><span id="bossHpTxt"></span></div>
+      <div class="bparty" id="bossParty"></div>
+    </div>
+    <div class="killbanner" id="killBanner"></div>
     <div class="chatlog" id="chatLog"></div>
   </div>
 
@@ -452,6 +509,7 @@ body{overflow:hidden}
         <button class="dbtn dr" data-dir="right">▶</button>
         <button class="dbtn dd" data-dir="down">▼</button>
       </div>
+      <button class="healbtn" id="healBtn">💖<small id="healCd">힐</small></button>
       <button class="abtn" id="aBtn">A<small id="aLabel">행동</small></button>
     </div>
   </div>
@@ -475,6 +533,10 @@ body{overflow:hidden}
       <div>
         <div class="label"><span>나의 얼굴</span><span class="tiny">상점에서 더 살 수 있어요</span></div>
         <div class="avpick" id="joinAv"></div>
+      </div>
+      <div>
+        <div class="label"><span>직업</span><span class="tiny">프로필에서 언제든 바꿀 수 있어요</span></div>
+        <div class="jobpick" id="joinJob"></div>
       </div>
       <div class="err" id="joinErr"></div>
       <button class="btn pink wide" id="joinBtn" style="padding:13px;font-size:15px">3초 만에 입장하기 ✨</button>
@@ -525,6 +587,20 @@ var TITLES = [
   {t:'새내기 주민',price:0},{t:'딸기 농부',price:300},{t:'말랑 요정',price:500},
   {t:'광장 인싸',price:800},{t:'하트 부자',price:1200},{t:'픽셀타운 스타',price:2000}
 ];
+var JOBS = {
+  warrior:{ id:'warrior', name:'전사',   em:'🛡️', col:'#F0A36B', hp:140, hpLv:14, dmg:1.18, cd:340, range:74,  ranged:false, proj:null,
+            desc:'근접 검기 · 체력이 높아요' },
+  archer: { id:'archer',  name:'궁수',   em:'🏹', col:'#8FD6A8', hp:100, hpLv:10, dmg:0.90, cd:245, range:225, ranged:true,  proj:'arrow',
+            desc:'빠른 화살 · 사거리 길어요' },
+  mage:   { id:'mage',    name:'마법사', em:'🔮', col:'#C9B6F5', hp:90,  hpLv:9,  dmg:1.45, cd:520, range:210, ranged:true,  proj:'orb',
+            desc:'강력한 별빛 마법탄' },
+  healer: { id:'healer',  name:'힐러',   em:'💖', col:'#FFA9C6', hp:105, hpLv:10, dmg:0.85, cd:380, range:185, ranged:true,  proj:'light',
+            desc:'빛탄 공격 + 파티 힐' }
+};
+var JOB_ORDER = ['warrior','archer','mage','healer'];
+function jobOf(p){ return JOBS[(p && p.job)] || JOBS.warrior; }
+function maxHpFor(job, lv){ var j = JOBS[job] || JOBS.warrior; return j.hp + j.hpLv * Math.max(1, lv || 1); }
+function healAmtFor(lv){ return 22 + Math.max(1, lv || 1) * 2; }
 var ERR = {
   BAD_NICK:'닉네임은 2~12자로 해 주세요', PIN_MISMATCH:'이미 있는 닉네임이에요. PIN을 확인해 주세요',
   BAD_PIN_FORMAT:'PIN을 다시 확인해 주세요', NO_PLAYER:'다시 입장해 주세요', BAD_PIN:'PIN이 달라요',
@@ -535,7 +611,10 @@ var ERR = {
   ROOM_CLEARED:'이미 끝난 방이에요', NO_ROOM:'방이 사라졌어요', NOT_JOINED:'방에 먼저 들어가 주세요',
   BAD_ITEM:'상점에 없는 아이템이에요', NOT_OWNED:'먼저 구매해 주세요', EMPTY:'내용을 적어 주세요',
   NOT_ENOUGH_GOLD_CHAT:'골드가 부족해요! 농장이나 던전에서 모아 보세요 🪙', NOT_ENOUGH_ITEM:'아이템이 부족해요',
-  NOT_ALLOWED:'할 수 없어요', NO_TARGET:'상대를 찾을 수 없어요'
+  NOT_ALLOWED:'할 수 없어요', NO_TARGET:'상대를 찾을 수 없어요',
+  BOSS_FULL:'보스방이 가득 찼어요 (4/4)', BOSS_DEAD:'보스가 쓰러져 있어요',
+  DOWNED:'쓰러져서 공격할 수 없어요', NOT_HEALER:'힐러만 쓸 수 있어요',
+  HEAL_COOLDOWN:'힐 쿨다운 중이에요', BAD_JOB:'알 수 없는 직업이에요'
 };
 
 var S = {
@@ -544,7 +623,9 @@ var S = {
   others:{}, monsters:[], fxs:[], bubbles:{},
   crops:[], friends:[], reqs:[], sent:[], people:{},
   dm:{other:null, nick:null, avatar:null, msgs:[], timer:null},
-  joinAv:'🐰', target:null, party:null, cd:{}
+  joinAv:'🐰', joinJob:'warrior', target:null, party:null, cd:{},
+  hp:100, maxHp:100, shots:[], swings:[], heals:[], healAt:0, hurtAt:0,
+  boss:null, bossChan:null, beatTimer:null, lastHitAt:'', lastBossStatus:'', lastRewardKill:0, lastBossKill:0, bossAtkAt:0
 };
 var LS = { uid:'chingu.uid.v1', pin:'chingu.pin.v1' };
 
@@ -613,7 +694,18 @@ var MAPS = {
       {t:'torch',x:1,y:12,w:1,h:1},{t:'torch',x:11,y:12,w:1,h:1},
       {t:'crystal',x:5,y:7,w:1,h:1},{t:'crystal',x:7,y:10,w:1,h:1},
       {t:'crystal',x:4,y:12,w:1,h:1} ],
-    portals:[ {x:6,y:17,to:'town',label:'마을로',col:'#FFD3C4'} ]
+    portals:[ {x:6,y:17,to:'town',label:'마을로',col:'#FFD3C4'},
+              {x:6,y:3,to:'boss',label:'보스방',col:'#C9B6F5'} ]
+  },
+  boss: {
+    name:'보스방 · 최대 4인', w:13, h:20, kind:'boss', spawn:{x:6, y:15},
+    paths:[], houses:[],
+    props:[ {t:'torch',x:1,y:4,w:1,h:1},{t:'torch',x:11,y:4,w:1,h:1},
+      {t:'torch',x:1,y:13,w:1,h:1},{t:'torch',x:11,y:13,w:1,h:1},
+      {t:'crystal',x:4,y:3,w:1,h:1},{t:'crystal',x:8,y:3,w:1,h:1},
+      {t:'rock',x:2,y:7,w:1,h:1},{t:'rock',x:10,y:7,w:1,h:1},
+      {t:'rock',x:2,y:12,w:1,h:1},{t:'rock',x:10,y:12,w:1,h:1} ],
+    portals:[ {x:6,y:18,to:'dungeon',label:'던전으로',col:'#FFD3C4'} ]
   }
 };
 var SOLID = {};
@@ -643,7 +735,8 @@ function hashStr(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i
 function lookFor(p){
   var h = hashStr((p && p.id) || (p && p.nickname) || 'x');
   var av = (p && p.avatar) || '🐰';
-  return { hair: HAIRS[h % HAIRS.length], shirt: SHIRTS[(h>>3) % SHIRTS.length], skin:'#FFE1C9', av:av };
+  return { hair: HAIRS[h % HAIRS.length], shirt: SHIRTS[(h>>3) % SHIRTS.length], skin:'#FFE1C9', av:av,
+           job:(p && p.job) || 'warrior' };
 }
 function drawChar(c, x, y, dir, step, look, moving, alpha){
   c.save();
@@ -730,6 +823,30 @@ function drawChar(c, x, y, dir, step, look, moving, alpha){
     c.beginPath(); c.arc(-5 + ex, -22.4 + bob, 1.5, 0, 6.3); c.fill();
     c.beginPath(); c.arc(5 + ex, -22.4 + bob, 1.5, 0, 6.3); c.fill();
   }
+  /* 직업 소품 */
+  var jb = look.job || 'warrior';
+  if(jb === 'warrior'){
+    c.save(); c.rotate(-0.45);
+    c.fillStyle = '#B8C4D9'; c.fillRect(-15, -20 + bob, 3, 15);
+    c.fillStyle = '#8B7BA8'; c.fillRect(-17.4, -22 + bob, 7.8, 3);
+    c.restore();
+  } else if(jb === 'archer'){
+    c.save(); c.rotate(-0.3);
+    c.strokeStyle = '#B0795A'; c.lineWidth = 2.1;
+    c.beginPath(); c.arc(-13, -12 + bob, 8.5, -1.15, 1.15); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = .9;
+    c.beginPath(); c.moveTo(-14.6, -19.6 + bob); c.lineTo(-14.6, -4.4 + bob); c.stroke();
+    c.restore();
+  } else if(jb === 'mage' || jb === 'healer'){
+    c.fillStyle = '#B08A6A'; c.fillRect(8.8, -23 + bob, 2.2, 20);
+    c.fillStyle = jb === 'mage' ? '#C9B6F5' : '#FFA9C6';
+    c.beginPath(); c.arc(9.9, -26 + bob, 3.6, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.82)';
+    c.beginPath(); c.arc(8.9, -27.2 + bob, 1.35, 0, 6.3); c.fill();
+    if(jb === 'healer'){
+      c.fillStyle = '#FF7FA8'; c.fillRect(9.1, -29.2 + bob, 1.6, 3.4); c.fillRect(8.2, -28.2 + bob, 3.4, 1.6);
+    }
+  }
   c.restore();
 }
 
@@ -795,6 +912,166 @@ function drawMonster(c, m, t){
   }
 }
 
+/* ---------------- boss ---------------- */
+function bossPos(){ var m = MAPS.boss; return { x:(m.w/2)*TILE, y:(m.h/2)*TILE + 12 }; }
+function drawBoss(c, x, y, t, st){
+  var dead = st && st.status === 'dead';
+  var hpPct = st ? Math.max(0, Math.min(1, st.hp / Math.max(1, st.max_hp))) : 1;
+  var bob = Math.sin(t/400) * 3.2;
+  var wob = 1 + Math.sin(t/260) * 0.025;
+  /* arena carpet */
+  c.save();
+  c.fillStyle = 'rgba(255,211,228,.07)';
+  c.beginPath(); c.ellipse(x, y, 96, 58, 0, 0, 6.3); c.fill();
+  c.strokeStyle = 'rgba(201,182,245,.28)'; c.lineWidth = 2; c.setLineDash([5,6]);
+  c.beginPath(); c.ellipse(x, y, 96, 58, 0, 0, 6.3); c.stroke(); c.setLineDash([]);
+  c.restore();
+  c.fillStyle = 'rgba(30,22,38,.28)';
+  c.beginPath(); c.ellipse(x, y + 6, 56, 17, 0, 0, 6.3); c.fill();
+
+  if(dead){
+    c.fillStyle = 'rgba(247,179,198,.5)';
+    c.beginPath(); c.ellipse(x, y, 44, 14, 0, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)';
+    c.beginPath(); c.ellipse(x - 12, y - 3, 12, 4, 0, 0, 6.3); c.fill();
+    c.save(); c.translate(x + 16, y - 8); c.rotate(0.4);
+    c.fillStyle = '#FFD75E'; c.beginPath();
+    c.moveTo(-11, 0); c.lineTo(-8, -11); c.lineTo(-2, -4); c.lineTo(3, -13); c.lineTo(8, -4); c.lineTo(13, -10); c.lineTo(11, 2);
+    c.closePath(); c.fill();
+    c.fillStyle = '#E2768F'; c.fillRect(-9, 2, 20, 4);
+    c.restore();
+    return;
+  }
+
+  /* aura */
+  var gl = 0.16 + 0.06 * Math.sin(t/330);
+  var grad = c.createRadialGradient(x, y - 46 + bob, 8, x, y - 46 + bob, 92);
+  grad.addColorStop(0, 'rgba(255,192,220,' + (gl + .16) + ')');
+  grad.addColorStop(1, 'rgba(255,192,220,0)');
+  c.fillStyle = grad;
+  c.beginPath(); c.arc(x, y - 46 + bob, 92, 0, 6.3); c.fill();
+
+  /* body (big jelly) */
+  c.save();
+  c.translate(x, y - 42 + bob);
+  c.scale(wob, 2 - wob);
+  var bg = c.createLinearGradient(0, -56, 0, 26);
+  bg.addColorStop(0, hpPct < .3 ? '#F5A9C4' : '#FFD3E8');
+  bg.addColorStop(.55, hpPct < .3 ? '#E98BB0' : '#F7B3C6');
+  bg.addColorStop(1, '#E58FAF');
+  c.fillStyle = bg;
+  c.beginPath();
+  c.moveTo(-56, 24);
+  c.bezierCurveTo(-64, -14, -40, -54, 0, -54);
+  c.bezierCurveTo(40, -54, 64, -14, 56, 24);
+  c.bezierCurveTo(30, 36, -30, 36, -56, 24);
+  c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  c.beginPath(); c.ellipse(-22, -30, 15, 9, -.35, 0, 6.3); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.28)';
+  c.beginPath(); c.ellipse(24, -18, 9, 5, .4, 0, 6.3); c.fill();
+  /* arms */
+  c.fillStyle = '#F2A2BC';
+  c.beginPath(); c.ellipse(-58, 4, 10, 13, .3, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(58, 4, 10, 13, -.3, 0, 6.3); c.fill();
+  /* eyes */
+  var angry = hpPct < .3;
+  c.fillStyle = '#4A3B36';
+  c.beginPath(); c.ellipse(-19, -14, 5.4, angry ? 4.4 : 6, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.ellipse(19, -14, 5.4, angry ? 4.4 : 6, 0, 0, 6.3); c.fill();
+  c.fillStyle = '#fff';
+  c.beginPath(); c.arc(-17, -17, 1.9, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(21, -17, 1.9, 0, 6.3); c.fill();
+  if(angry){
+    c.strokeStyle = '#4A3B36'; c.lineWidth = 2.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-26, -24); c.lineTo(-13, -20); c.stroke();
+    c.beginPath(); c.moveTo(26, -24); c.lineTo(13, -20); c.stroke();
+  }
+  /* cheeks + mouth */
+  c.fillStyle = 'rgba(226,118,143,.42)';
+  c.beginPath(); c.arc(-30, -4, 6, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(30, -4, 6, 0, 6.3); c.fill();
+  c.strokeStyle = '#4A3B36'; c.lineWidth = 1.8; c.lineCap = 'round';
+  if(angry){
+    c.beginPath(); c.arc(0, 8, 6, 3.5, 5.9); c.stroke();
+  } else {
+    c.beginPath(); c.arc(0, 1, 7, .35, 2.8); c.stroke();
+  }
+  /* crown */
+  c.fillStyle = '#FFD75E';
+  c.beginPath();
+  c.moveTo(-30, -52); c.lineTo(-26, -70); c.lineTo(-12, -58); c.lineTo(0, -76);
+  c.lineTo(12, -58); c.lineTo(26, -70); c.lineTo(30, -52); c.closePath(); c.fill();
+  c.fillStyle = '#F0B840'; c.fillRect(-30, -55, 60, 5);
+  c.fillStyle = '#E2768F'; c.beginPath(); c.arc(0, -63, 3.4, 0, 6.3); c.fill();
+  c.fillStyle = '#8FD9BC'; c.beginPath(); c.arc(-15, -61, 2.4, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(15, -61, 2.4, 0, 6.3); c.fill();
+  c.restore();
+}
+function drawShots(c, t){
+  for(var i=0;i<S.shots.length;i++){
+    var s = S.shots[i];
+    var x = s.x - CAM.x, y = s.y - CAM.y;
+    var ang = Math.atan2(s.vy, s.vx);
+    c.save(); c.translate(x, y);
+    if(s.kind === 'arrow'){
+      c.rotate(ang);
+      c.fillStyle = '#B0795A'; c.fillRect(-11, -1.4, 18, 2.8);
+      c.fillStyle = '#F7B3C6';
+      c.beginPath(); c.moveTo(9, 0); c.lineTo(3, -4); c.lineTo(3, 4); c.closePath(); c.fill();
+      c.fillStyle = '#FFF'; c.fillRect(-12, -3.4, 4, 2.4); c.fillRect(-12, 1, 4, 2.4);
+    } else if(s.kind === 'orb'){
+      var p2 = 0.7 + 0.3 * Math.sin(t/90);
+      c.fillStyle = 'rgba(201,182,245,.35)';
+      c.beginPath(); c.arc(0, 0, 13 * p2, 0, 6.3); c.fill();
+      c.fillStyle = '#C9B6F5'; c.beginPath(); c.arc(0, 0, 7, 0, 6.3); c.fill();
+      c.fillStyle = '#FFF'; c.beginPath(); c.arc(-2, -2, 2.6, 0, 6.3); c.fill();
+      c.fillStyle = '#FFE9A8';
+      c.beginPath(); c.moveTo(0, -12); c.lineTo(2.4, -6.4); c.lineTo(0, -4); c.lineTo(-2.4, -6.4); c.closePath(); c.fill();
+    } else {
+      c.fillStyle = 'rgba(255,214,168,.4)';
+      c.beginPath(); c.arc(0, 0, 11, 0, 6.3); c.fill();
+      c.fillStyle = '#FFE9A8'; c.beginPath(); c.arc(0, 0, 5.4, 0, 6.3); c.fill();
+      c.fillStyle = '#FFA9C6';
+      c.beginPath(); c.arc(0, -6.4, 3, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(-3.2, -3.4, 3, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(3.2, -3.4, 3, 0, 6.3); c.fill();
+    }
+    c.restore();
+  }
+}
+function drawSwings(c, t){
+  for(var i=S.swings.length-1;i>=0;i--){
+    var s = S.swings[i];
+    var k = (t - s.t0) / 240;
+    if(k >= 1){ S.swings.splice(i,1); continue; }
+    var x = s.x - CAM.x, y = s.y - CAM.y;
+    var base = s.dir === 'left' ? Math.PI : (s.dir === 'up' ? -Math.PI/2 : (s.dir === 'right' ? 0 : Math.PI/2));
+    c.save(); c.translate(x, y); c.rotate(base);
+    c.strokeStyle = 'rgba(255,255,255,' + (0.85 * (1-k)) + ')'; c.lineWidth = 7 - 4*k;
+    c.beginPath(); c.arc(0, 0, 34 + 10*k, -0.95, 0.95); c.stroke();
+    c.strokeStyle = 'rgba(255,214,120,' + (0.7 * (1-k)) + ')'; c.lineWidth = 3;
+    c.beginPath(); c.arc(0, 0, 39 + 12*k, -0.8, 0.8); c.stroke();
+    c.restore();
+  }
+}
+function drawHeals(c, t){
+  for(var i=S.heals.length-1;i>=0;i--){
+    var h = S.heals[i];
+    var k = (t - h.t0) / 700;
+    if(k >= 1){ S.heals.splice(i,1); continue; }
+    var x = h.x - CAM.x, y = h.y - CAM.y;
+    c.save();
+    c.strokeStyle = 'rgba(143,217,188,' + (0.8 * (1-k)) + ')'; c.lineWidth = 3;
+    c.beginPath(); c.ellipse(x, y, 8 + 22*k, 5 + 12*k, 0, 0, 6.3); c.stroke();
+    c.strokeStyle = 'rgba(255,169,198,' + (0.6 * (1-k)) + ')'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(x, y, 4 + 34*k, 3 + 18*k, 0, 0, 6.3); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,' + (0.9 * (1-k)) + ')'; c.font = 'bold 12px Jua,sans-serif';
+    c.textAlign = 'center'; c.fillText('+', x, y - 26 - 20*k);
+    c.restore();
+  }
+}
+
 /* ============================================================
    친구할까 — part 2: world render / input / realtime / UI
    ============================================================ */
@@ -831,6 +1108,20 @@ function tileAt(map, tx, ty){
 }
 function drawTile(c, map, tx, ty, px, py, t){
   var k = tileAt(map, tx, ty);
+  if(k === 'boss'){
+    var alt2 = ((tx + ty) % 2 === 0);
+    c.fillStyle = alt2 ? '#57506A' : '#4F4862';
+    c.fillRect(px, py, TILE, TILE);
+    c.fillStyle = 'rgba(255,255,255,.045)';
+    c.fillRect(px, py, TILE, 1); c.fillRect(px, py, 1, TILE);
+    c.fillStyle = 'rgba(201,182,245,.18)';
+    if(alt2) c.fillRect(px + 8, py + 11, 3, 2);
+    if((tx * 7 + ty * 5) % 13 === 0){
+      c.fillStyle = 'rgba(255,211,228,.22)';
+      c.beginPath(); c.arc(px + 15, py + 16, 1.6, 0, 6.3); c.fill();
+    }
+    return;
+  }
   if(map.kind === 'stone' || k === 'stone'){
     var alt = ((tx + ty) % 2 === 0);
     c.fillStyle = alt ? '#D9D0CA' : '#D1C7C0';
@@ -994,7 +1285,7 @@ function drawPortal(c, p, t){
   c.beginPath(); c.ellipse(x, y, 12, 6.5, 0, 0, 6.3); c.fill();
   c.fillStyle = '#fff';
   c.font = '10px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(p.to === 'town' ? '🏡' : (p.to === 'farm' ? '🌱' : '⚔️'), x, y + 0.5);
+  c.fillText(p.to === 'town' ? '🏡' : (p.to === 'farm' ? '🌱' : (p.to === 'boss' ? '👑' : '⚔️')), x, y + 0.5);
   /* label */
   var lw = c.measureText(p.label).width;
   c.fillStyle = 'rgba(255,255,255,.9)';
@@ -1071,7 +1362,7 @@ function renderWorld(t){
   /* 고정 카메라: 맵 전체가 화면에 들어오도록 중앙 정렬 */
   CAM.x = (vw - mw)/2;
   CAM.y = (vh - mh)/2;
-  c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : '#AEDFC0';
+  c.fillStyle = map.kind === 'stone' ? '#C9BFB8' : (map.kind === 'boss' ? '#4F4862' : '#AEDFC0');
   c.fillRect(0,0,vw,vh);
 
   var x0 = Math.floor(CAM.x/TILE), y0 = Math.floor(CAM.y/TILE);
@@ -1088,7 +1379,7 @@ function renderWorld(t){
       if(!onEdge) continue;
       var ex = Math.round(bx*TILE - CAM.x + TILE/2), ey = Math.round(by*TILE - CAM.y + TILE*0.85);
       if(ex < -40 || ey < -60 || ex > vw+40 || ey > vh+60) continue;
-      if(map.kind === 'stone') drawProp(c, {t:'rock', x:bx, y:by}, t);
+      if(map.kind === 'stone' || map.kind === 'boss') drawProp(c, {t:'rock', x:bx, y:by}, t);
       else drawTree(c, ex, ey, 0.92);
     }
   }
@@ -1109,6 +1400,11 @@ function renderWorld(t){
   if(map.plots){
     map.plots.forEach(function(p, i){ drawPlot(c, i, p, t); });
   }
+  /* boss */
+  if(S.map === 'boss'){
+    var bp = bossPos();
+    drawBoss(c, bp.x - CAM.x, bp.y - CAM.y, t, S.boss ? S.boss.boss : null);
+  }
   /* monsters */
   S.monsters.forEach(function(m){
     if(m.dead) return;
@@ -1117,6 +1413,17 @@ function renderWorld(t){
     drawMonster(c, m, t);
   });
   /* target ring */
+  if(S.target && S.target.kind === 'boss' && S.map === 'boss' && S.boss && S.boss.boss.status !== 'dead'){
+    var bpp = bossPos(), bx2 = bpp.x - CAM.x, by2 = bpp.y - CAM.y;
+    c.save();
+    var bpulse = 0.55 + 0.45*Math.sin(t/180);
+    c.strokeStyle = 'rgba(255,107,154,' + bpulse + ')';
+    c.lineWidth = 3;
+    c.beginPath(); c.ellipse(bx2, by2 - 6, 62, 26, 0, 0, 6.3); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(bx2, by2 - 6, 68, 30, 0, 0, 6.3); c.stroke();
+    c.restore();
+  }
   if(S.target && S.target.kind === 'monster' && S.target.m && !S.target.m.dead){
     var tm = S.target.m;
     var tx2 = tm.x - CAM.x, ty2 = tm.y - CAM.y;
@@ -1141,12 +1448,14 @@ function renderWorld(t){
     if(sx < -60 || sy < -80 || sx > vw+60 || sy > vh+80) return;
     var lk = lookFor(o);
     if(o.nick){
+      var jem = (JOBS[o.job] || {}).em || '';
+      var label = (jem ? jem + ' ' : '') + o.nick;
       c.font = '9px "Gowun Dodum",sans-serif';
-      var tw = c.measureText(o.nick).width;
+      var tw = c.measureText(label).width;
       c.fillStyle = 'rgba(255,255,255,.92)';
       rrPath(c, sx - tw/2 - 4, sy - 48, tw + 8, 13, 6); c.fill();
       c.fillStyle = '#6B5450'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(o.nick, sx, sy - 41);
+      c.fillText(label, sx, sy - 41);
     }
     drawChar(c, sx, sy, o.dir || 'down', o.step || 0, lk, !!o.moving);
     var b = S.bubbles[id];
@@ -1158,6 +1467,10 @@ function renderWorld(t){
   drawChar(c, sx, sy, S.dir, Math.floor(S.step), myLook, S.moving);
   var mb = S.bubbles[S.me ? S.me.id : 'me'];
   if(mb && mb.until > Date.now()) drawBubble(c, sx, sy - 20, mb.text, vw);
+
+  drawSwings(c, t);
+  drawShots(c, t);
+  drawHeals(c, t);
 
   /* fx (damage numbers / gold) */
   for(var i=S.fxs.length-1;i>=0;i--){
@@ -1189,6 +1502,14 @@ function moveStep(dir, dist){
   S.moving = true;
   S.step += dist/6;
   setTimeout(function(){ if(!KS.up && !KS.down && !KS.left && !KS.right) S.moving = false; }, 180);
+}
+function downSelf(){
+  var m = MAPS[S.map];
+  S.hp = Math.round(S.maxHp * 0.5);
+  S.px = (m.spawn.x + 0.5)*TILE; S.py = (m.spawn.y + 0.8)*TILE;
+  S.shots = [];
+  toast('💫 정신을 차렸어요… 잠시 쉬었어요', 'bad');
+  updateHpHud();
 }
 function blockedAt(x, y){
   var map = MAPS[S.map];
@@ -1228,6 +1549,28 @@ function updateWorld(dt){
     if(d > 4 && !(m.hurt > 0)){ m.x += ddx/d * 16 * dt; m.y += ddy/d * 16 * dt; }
     if(m.hurt > 0) m.hurt -= dt;
   }
+  /* 발사체 */
+  updateShots(dt);
+
+  /* 몬스터 접촉 피해 (던전) · 마을에서는 천천히 회복 */
+  var tt = performance.now();
+  if(S.map === 'dungeon'){
+    for(var mi=0; mi<S.monsters.length; mi++){
+      var mm = S.monsters[mi];
+      if(mm.dead) continue;
+      if(Math.hypot(mm.x - S.px, mm.y - S.py) < 24 && tt - S.hurtAt > 950){
+        S.hurtAt = tt;
+        var hitD = 2 + rnd(3);
+        S.hp = Math.max(0, S.hp - hitD);
+        S.fxs.push({ x:S.px, y:S.py - 46, text:'-' + hitD, t0:tt, col:'#E05A7B' });
+        updateHpHud();
+        if(S.hp <= 0) downSelf();
+      }
+    }
+  } else if(S.map !== 'boss'){
+    if(S.hp < S.maxHp){ S.hp = Math.min(S.maxHp, S.hp + 2.5*dt); updateHpHud(); }
+  }
+
   /* send position */
   var t = performance.now();
   if(t - lastNet > 110){
@@ -1309,6 +1652,10 @@ function nearestPlayer(){
 function updateTarget(){
   var p = nearestPortal();
   if(p){ S.target = { kind:'portal', portal:p }; setHint('이동 · ' + p.label); return; }
+  if(S.map === 'boss' && S.boss){
+    if(S.boss.boss.status === 'dead'){ S.target = null; S.atkTarget = null; setHint('새 보스를 기다리는 중'); return; }
+    S.atkTarget = null; S.target = { kind:'boss' }; setHint('공격 · ' + (S.boss.boss.name || '보스')); return;
+  }
   var m = nearestMonster();
   if(m){ S.atkTarget = m; S.target = { kind:'monster', m:m }; setHint('공격 · ' + m.name); return; }
   S.atkTarget = null;
@@ -1341,7 +1688,11 @@ function setHint(txt){
 function doAction(){
   var t = S.target;
   if(!t){ toast('가까이 다가가면 행동할 수 있어요'); return; }
-  if(t.kind === 'portal'){ enterMap(t.portal.to); return; }
+  if(t.kind === 'portal'){
+    if(t.portal.to === 'boss'){ tryEnterBoss(); return; }
+    enterMap(t.portal.to); return;
+  }
+  if(t.kind === 'boss'){ attackBoss(); return; }
   if(t.kind === 'monster'){ attackMonster(t.m); return; }
   if(t.kind === 'plot'){ tapPlot(t.i); return; }
   if(t.kind === 'player'){ openProfile(t.o.id); return; }
@@ -1354,9 +1705,15 @@ var chan = null, loopStarted = false, chatChan = null;
 
 function applyMe(patch){
   if(!S.me) return;
+  var prevJob = S.me.job, prevLv = S.me.level;
   for(var k in patch) S.me[k] = patch[k];
+  if(S.me.job !== prevJob || S.me.level !== prevLv){
+    S.maxHp = maxHpFor(S.me.job, S.me.level);
+    S.hp = Math.min(S.hp || S.maxHp, S.maxHp);
+  }
   var g = $('goldTxt'); if(g) g.textContent = fmtN(S.me.gold);
   var l = $('lvTxt'); if(l) l.textContent = S.me.level;
+  updateHpHud();
 }
 
 /* ---------------- maps ---------------- */
@@ -1382,13 +1739,15 @@ function spawnMonsters(key){
   }
 }
 function enterMap(key){
+  if(S.map === 'boss' && key !== 'boss') leaveBossRoom();
   S.map = key;
   var m = MAPS[key];
   S.px = (m.spawn.x + 0.5)*TILE;
   S.py = (m.spawn.y + 0.8)*TILE;
   S.dir = 'down'; S.moving = false;
-  var nm = $('mapName'); if(nm) nm.textContent = m.name;
+  var nm = $('mapName'); if(nm){ nm.textContent = m.name; nm.style.display = (key === 'boss' ? 'none' : ''); }
   S.bubbles = {};
+  S.shots = []; S.swings = [];
   spawnMonsters(key);
   if(key === 'farm') loadFarm();
   joinChannel(key);
@@ -1396,7 +1755,6 @@ function enterMap(key){
 function joinChannel(key){
   if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
   S.others = {};
-  var prevJoined = false;
   chan = sb.channel('world:' + key, { config:{ presence:{ key: S.me.id }, broadcast:{ self:false } } });
   chan.on('presence', { event:'sync' }, function(){
     var st = {};
@@ -1406,7 +1764,7 @@ function joinChannel(key){
       var meta = arr[0];
       if(!meta || meta.id === S.me.id) return;
       var o = S.others[meta.id] || { dx: meta.x, dy: meta.y };
-      o.id = meta.id; o.nick = meta.nick; o.avatar = meta.avatar; o.title = meta.title;
+      o.id = meta.id; o.nick = meta.nick; o.avatar = meta.avatar; o.title = meta.title; o.job = meta.job;
       o.x = meta.x; o.y = meta.y; o.map = key; o.dir = 'down'; o.moving = false;
       S.others[meta.id] = o;
     });
@@ -1417,14 +1775,31 @@ function joinChannel(key){
   chan.on('broadcast', { event:'pos' }, function(msg){
     var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
     var o = S.others[p.id] || { dx:p.x, dy:p.y };
-    o.id = p.id; o.nick = p.nick; o.avatar = p.avatar; o.title = p.title;
+    o.id = p.id; o.nick = p.nick; o.avatar = p.avatar; o.title = p.title; o.job = p.job;
     o.x = p.x; o.y = p.y; o.dir = p.dir; o.moving = p.moving; o.map = p.map;
     S.others[p.id] = o;
+  });
+  chan.on('broadcast', { event:'bfx' }, function(msg){
+    var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
+    var bp = bossPos();
+    S.fxs.push({ x:bp.x + (Math.random()*30-15), y:bp.y - 86, text:'' + p.dmg, t0:performance.now(), col:'#FFE1EC' });
+  });
+  chan.on('broadcast', { event:'heal' }, function(msg){
+    var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
+    var o = S.others[p.id];
+    var d = o ? Math.hypot(o.x - S.px, o.y - S.py) : 999;
+    if(d < 190){
+      var amt = healAmtFor(S.me.level);
+      S.hp = Math.min(S.maxHp, S.hp + amt);
+      S.heals.push({ x:S.px, y:S.py - 8, t0:performance.now() });
+      S.fxs.push({ x:S.px, y:S.py - 40, text:'+' + amt, t0:performance.now(), col:'#2F8F6B' });
+      updateHpHud();
+    }
   });
   chan.subscribe(function(status){
     chan._joined = (status === 'SUBSCRIBED');
     if(status === 'SUBSCRIBED'){
-      try{ chan.track({ id:S.me.id, nick:S.me.nickname, avatar:S.me.avatar, title:S.me.title, x:S.px, y:S.py }); }catch(e){}
+      try{ chan.track({ id:S.me.id, nick:S.me.nickname, avatar:S.me.avatar, title:S.me.title, job:S.me.job, x:S.px, y:S.py }); }catch(e){}
     }
   });
 }
@@ -1493,13 +1868,18 @@ async function harvest(i){
 }
 
 /* ---------------- combat ---------------- */
-function attackMonster(m){
+function jobDmg(){
+  var j = jobOf(S.me), lv = (S.me && S.me.level) || 1;
+  var base = 8 + Math.round(lv * 1.8) + rnd(4);
+  return Math.max(1, Math.round(base * j.dmg));
+}
+function monsterInFront(m, range){
+  var dx = m.x - S.px, dy = m.y - S.py, d = Math.hypot(dx, dy) || 1;
+  var f = facingVec();
+  return d <= range && (dx/d)*f[0] + (dy/d)*f[1] > -0.2;
+}
+function hitMonster(m, dmg, crit){
   var t = performance.now();
-  if(t - lastAtk < 330) return;
-  lastAtk = t;
-  var dmg = 8 + Math.round(S.me.level * 1.8) + rnd(4);
-  var crit = Math.random() < 0.14;
-  if(crit) dmg *= 2;
   m.hp -= dmg; m.hurt = 0.16;
   S.fxs.push({ x:m.x, y:m.y - 20, text:(crit ? '💥' : '') + dmg, t0:t, col: crit ? '#E05A7B' : '#C4567B' });
   if(m.hp <= 0){
@@ -1507,6 +1887,152 @@ function attackMonster(m){
     S.fxs.push({ x:m.x, y:m.y - 34, text:'+🪙' + m.gold, t0:t + 120, col:'#D9922A' });
     awardKill(m);
   }
+}
+function attackMonster(m){
+  var j = jobOf(S.me), t = performance.now();
+  if(t - lastAtk < j.cd) return;
+  lastAtk = t;
+  var crit = Math.random() < 0.14;
+  var dmg = Math.round(jobDmg() * (crit ? 2 : 1));
+  if(!j.ranged){
+    if(!monsterInFront(m, j.range + 12)){ toast('조금 더 가까이 다가가 주세요'); return; }
+    S.swings.push({ x:S.px + facingVec()[0]*26, y:S.py - 12 + facingVec()[1]*20, dir:S.dir, t0:t });
+    hitMonster(m, dmg, crit);
+  } else {
+    shootAt(m.x, m.y - 12, { kind:'monster', m:m }, dmg, crit);
+  }
+}
+function shootAt(tx, ty, target, dmg, crit){
+  var j = jobOf(S.me);
+  var dx = tx - S.px, dy = ty - (S.py - 16), d = Math.hypot(dx, dy) || 1;
+  var sp = j.proj === 'arrow' ? 660 : (j.proj === 'orb' ? 500 : 560);
+  S.shots.push({ x:S.px, y:S.py - 16, vx:dx/d*sp, vy:dy/d*sp, ttl:1.6, kind:j.proj || 'light',
+                 target:target, dmg:dmg, crit:crit });
+}
+function updateShots(dt){
+  for(var i=S.shots.length-1;i>=0;i--){
+    var s = S.shots[i];
+    s.x += s.vx*dt; s.y += s.vy*dt; s.ttl -= dt;
+    var done = false;
+    if(s.target && s.target.kind === 'monster'){
+      var m = s.target.m;
+      if(!m || m.dead) done = true;
+      else if(Math.hypot(m.x - s.x, (m.y - 12) - s.y) < 20){ hitMonster(m, s.dmg, s.crit); done = true; }
+    } else if(s.target && s.target.kind === 'boss'){
+      var bp = bossPos();
+      if(Math.hypot(bp.x - s.x, (bp.y - 46) - s.y) < 56){ bossHit(); done = true; }
+    }
+    if(done || s.ttl <= 0) S.shots.splice(i,1);
+  }
+}
+
+/* ---- 4인 보스방 ---- */
+var BOSS_TICK_HUD = 0;
+function showKillBanner(txt){
+  var b = $('killBanner'); if(!b) return;
+  b.innerHTML = txt || '💫 보스 처치!<br><span style="font-size:14px">잠시 뒤 새 보스가 나타나요</span>';
+  b.className = 'killbanner on';
+  clearTimeout(b._t); b._t = setTimeout(function(){ b.className = 'killbanner'; }, 2600);
+}
+function bossHitFx(h, noHp){
+  if(!h || !h.id) return;
+  var mine = (S.me && h.id === S.me.id);
+  var who = mine ? { x:S.px, y:S.py } : S.others[h.id];
+  if(!who) return;
+  S.fxs.push({ x:who.x, y:who.y - 44, text:'-' + h.dmg, t0:performance.now(), col:'#E05A7B' });
+  if(mine && !noHp){
+    S.hp = Math.max(0, S.hp - h.dmg);
+    if(S.hp <= 0 && S.boss){ S.boss.me = S.boss.me || {}; S.boss.me.down = true; }
+    updateHpHud();
+  }
+}
+async function attackBoss(){
+  if(!S.me) return;
+  if(!S.boss) return;
+  if(S.boss.boss.status === 'dead'){ toast('보스가 쓰러졌어요. 새 보스를 기다려 주세요 💫'); return; }
+  if(S.boss.me && S.boss.me.down){ toast('쓰러진 상태예요. 곧 일어나요'); return; }
+  var j = jobOf(S.me), t = performance.now();
+  if(t - S.bossAtkAt < j.cd) return;
+  var bpos = bossPos();
+  if(!j.ranged && Math.hypot(bpos.x - S.px, bpos.y - 4 - S.py) > 152){
+    toast('보스에게 조금 더 다가가 주세요'); return;
+  }
+  S.bossAtkAt = t;
+  if(j.ranged){
+    var bp = bossPos();
+    shootAt(bp.x + (Math.random()*40-20), bp.y - 40, { kind:'boss' }, 0, false);
+    return;
+  }
+  S.swings.push({ x:S.px + facingVec()[0]*26, y:S.py - 12 + facingVec()[1]*20, dir:S.dir, t0:t });
+  bossHit();
+}
+async function bossHit(){
+  var bp = bossPos();
+  try{
+    var r = await rpc('pt_boss_attack', py());
+    S.fxs.push({ x:bp.x + (Math.random()*30-15), y:bp.y - 86, text:'' + r.dmg, t0:performance.now(), col:'#FFE1EC' });
+    if(S.boss){
+      S.boss.boss.hp = r.hp;
+      if(r.status === 'dead'){ S.boss.boss.status = 'dead'; S.boss.boss.kills = r.kill_no; }
+      renderBossHud();
+    }
+    if(chan && chan._joined && chan.state !== 'closed'){
+      try{ chan.send({ type:'broadcast', event:'bfx', payload:{ id:S.me.id, dmg:r.dmg } }); }catch(e){}
+    }
+    if(r.status === 'dead' && r.kill_no !== S.lastBossKill){
+      S.lastBossKill = r.kill_no;
+      showKillBanner();
+      setTimeout(refreshBoss, 700);
+    }
+  }catch(e){
+    var raw = String(e.raw || e.message || '');
+    if(raw.indexOf('TOO_FAST') >= 0) return;
+    if(raw.indexOf('DOWNED') >= 0){ toast('쓰러져서 공격할 수 없어요'); return; }
+    if(raw.indexOf('BOSS_DEAD') >= 0){ toast('보스가 쓰러졌어요'); return; }
+    if(raw.indexOf('NOT_JOINED') >= 0){
+      try{ var st = await rpc('pt_boss_enter', py()); applyBossState(st); }catch(e2){ toast(errText(e2), 'bad'); }
+      return;
+    }
+    toast(errText(e), 'bad');
+  }
+}
+function healFxFor(id){
+  var who = (S.me && id === S.me.id) ? { x:S.px, y:S.py } : S.others[id];
+  if(who) S.heals.push({ x:who.x, y:who.y - 8, t0:performance.now() });
+}
+async function doHeal(){
+  if(!S.me) return;
+  if(S.me.job !== 'healer'){ toast('힐러만 쓸 수 있어요'); return; }
+  var t = performance.now();
+  if(S.healAt && t < S.healAt){ toast('힐 쿨다운 ' + Math.ceil((S.healAt - t)/1000) + '초'); return; }
+  var amt = healAmtFor(S.me.level);
+  if(S.map === 'boss' && S.boss){
+    try{
+      var r = await rpc('pt_boss_heal', py());
+      applyBossState(r);
+      if(r.me && r.me.heal_ready_at) S.healAt = new Date(r.me.heal_ready_at).getTime();
+      (r.healed || []).forEach(function(h){ healFxFor(h.id); });
+      if(!(r.healed || []).length) toast('모두 체력이 가득해요 💖');
+      else toast('💖 파티 힐! ' + r.healed.length + '명 회복', 'ok');
+      if(chan && chan._joined && chan.state !== 'closed'){
+        try{ chan.send({ type:'broadcast', event:'heal', payload:{ id:S.me.id } }); }catch(e){}
+      }
+    }catch(e){
+      var raw = String(e.raw || e.message || '');
+      if(raw.indexOf('HEAL_COOLDOWN') >= 0) toast('힐 쿨다운 중이에요');
+      else toast(errText(e), 'bad');
+    }
+    return;
+  }
+  S.healAt = t + 8000;
+  S.hp = Math.min(S.maxHp, S.hp + amt);
+  S.heals.push({ x:S.px, y:S.py - 8, t0:t });
+  S.fxs.push({ x:S.px, y:S.py - 40, text:'+' + amt, t0:t, col:'#2F8F6B' });
+  if(chan && chan._joined && chan.state !== 'closed'){
+    try{ chan.send({ type:'broadcast', event:'heal', payload:{ id:S.me.id } }); }catch(e){}
+  }
+  toast('💖 회복! +' + amt, 'ok');
+  updateHpHud();
 }
 async function awardKill(m){
   try{
@@ -1523,6 +2049,137 @@ async function awardKill(m){
     if(String(e.raw || '').indexOf('TOO_FAST') >= 0) return;
     toast(errText(e), 'bad');
   }
+}
+
+/* ---------------- boss room state ---------------- */
+function updateHpHud(){
+  var el = $('hpTxt'); if(!el) return;
+  var v = Math.max(0, Math.round(S.hp)) + '/' + Math.round(S.maxHp);
+  if(el.textContent !== v) el.textContent = v;
+}
+function renderBossHud(){
+  var hud = $('bossHud'); if(!hud) return;
+  if(S.map !== 'boss' || !S.boss){ hud.style.display = 'none'; return; }
+  hud.style.display = 'block';
+  var b = S.boss.boss || {};
+  var dead = b.status === 'dead';
+  $('bossName').textContent = dead ? '💫 다음 보스 준비 중' : (b.name || '보스');
+  var pct = dead ? 0 : Math.max(0, Math.min(100, (b.hp || 0) / Math.max(1, b.max_hp || 1) * 100));
+  $('bossHpBar').style.width = pct + '%';
+  $('bossHpTxt').textContent = dead ? '쓰러졌어요!' : (fmtN(Math.max(0, b.hp || 0)) + ' / ' + fmtN(b.max_hp || 0));
+  var extra = '';
+  if(dead && b.respawn_at){
+    var left = Math.max(0, Math.ceil((new Date(b.respawn_at).getTime() - now()) / 1000));
+    extra = ' · ' + left + '초';
+  }
+  $('bossCount').textContent = (S.boss.count || 0) + '/4명' + extra;
+  var ph = '', list = S.boss.players || [];
+  list.forEach(function(p){
+    var jj = JOBS[p.job] || JOBS.warrior;
+    var pp = Math.max(0, Math.min(100, (p.hp || 0) / Math.max(1, p.max_hp || 1) * 100));
+    ph += '<div class="pm' + (p.down ? ' down' : '') + (S.me && p.id === S.me.id ? ' me' : '') + '">' +
+      '<div class="pn">' + jj.em + ' ' + esc(p.nick) + '</div>' +
+      '<div class="pb"><i style="width:' + pp + '%"></i></div></div>';
+  });
+  for(var i=list.length;i<4;i++){
+    ph += '<div class="pm" style="opacity:.35"><div class="pn">빈 자리</div><div class="pb"><i style="width:0"></i></div></div>';
+  }
+  $('bossParty').innerHTML = ph;
+}
+function applyBossState(st){
+  if(!st || !st.boss) return;
+  var prev = S.boss ? S.boss.boss.status : null;
+  S.boss = { boss: st.boss, count: st.count || 0, players: st.players || [], me: st.me || null, reward: st.reward || null };
+  if(st.me && st.me.hp != null){ S.hp = st.me.hp; S.maxHp = st.me.max_hp; }
+  if(st.me && st.me.heal_ready_at) S.healAt = new Date(st.me.heal_ready_at).getTime();
+  if(st.boss.last_hit && st.boss.last_hit.at && st.boss.last_hit.at !== S.lastHitAt){
+    S.lastHitAt = st.boss.last_hit.at; bossHitFx(st.boss.last_hit, true);
+  }
+  if(prev === 'active' && st.boss.status === 'dead') showKillBanner();
+  if(st.reward && st.boss.kills > (S.lastRewardKill || 0)){
+    S.lastRewardKill = st.boss.kills;
+    var it = st.reward.item ? ((ITEMS[st.reward.item] || {}).name || '') : '';
+    toast('🎉 보스 처치 보상! 🪙 +' + st.reward.gold + (it ? ' · ' + it + ' 획득' : ''), 'ok');
+  }
+  S.lastBossStatus = st.boss.status;
+  updateHpHud();
+  renderBossHud();
+}
+var bossBusy = false;
+async function refreshBoss(){
+  if(!S.me || !S.boss || bossBusy) return;
+  bossBusy = true;
+  try{
+    var st = await rpc('pt_boss_state', py());
+    applyBossState(st);
+  }catch(e){}
+  bossBusy = false;
+}
+function stopBossChannel(){
+  if(S.bossChan){ try{ sb.removeChannel(S.bossChan); }catch(e){} S.bossChan = null; }
+}
+function startBossChannel(){
+  stopBossChannel();
+  S.bossChan = sb.channel('boss-live')
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'boss_room' }, function(p){
+      var n = p.new || {}; if(!S.boss) return;
+      S.boss.boss.hp = n.hp; S.boss.boss.max_hp = n.max_hp; S.boss.boss.status = n.status;
+      S.boss.boss.kills = n.kills; S.boss.boss.respawn_at = n.respawn_at; S.boss.boss.last_hit = n.last_hit;
+      if(n.last_hit && n.last_hit.at && n.last_hit.at !== S.lastHitAt){
+        S.lastHitAt = n.last_hit.at; bossHitFx(n.last_hit);
+      }
+      if(S.lastBossStatus === 'active' && n.status === 'dead'){ showKillBanner(); }
+      S.lastBossStatus = n.status;
+      renderBossHud();
+      clearTimeout(S.partT); S.partT = setTimeout(refreshBoss, 500);
+    })
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'boss_participants' }, function(){
+      clearTimeout(S.partT); S.partT = setTimeout(refreshBoss, 200);
+    })
+    .on('postgres_changes', { event:'DELETE', schema:'public', table:'boss_participants' }, function(){
+      clearTimeout(S.partT); S.partT = setTimeout(refreshBoss, 200);
+    })
+    .subscribe();
+}
+async function tryEnterBoss(){
+  if(!S.me) return;
+  try{
+    var st = await rpc('pt_boss_enter', py());
+    applyBossState(st);
+    enterMap('boss');
+    var mn = $('mapName'); if(mn) mn.style.display = 'none';
+    startBossChannel();
+    startBossBeat();
+    toast('⚔️ 보스방 입장! (' + st.count + '/4명)', 'ok');
+  }catch(e){
+    var raw = String(e.raw || e.message || '');
+    if(raw.indexOf('BOSS_FULL') >= 0) toast('보스방이 가득 찼어요 (4/4)', 'bad');
+    else toast(errText(e), 'bad');
+  }
+}
+function leaveBossRoom(){
+  stopBossChannel();
+  if(S.beatTimer){ clearInterval(S.beatTimer); S.beatTimer = null; }
+  S.boss = null; S.lastBossStatus = '';
+  var hud = $('bossHud'); if(hud) hud.style.display = 'none';
+  var mn = $('mapName'); if(mn) mn.style.display = '';
+  if(S.me && S.pin){ try{ rpc('pt_boss_leave', py()); }catch(e){} }
+}
+function startBossBeat(){
+  if(S.beatTimer) clearInterval(S.beatTimer);
+  S.beatTimer = setInterval(async function(){
+    if(S.map !== 'boss' || !S.me){ return; }
+    try{
+      var st = await rpc('pt_boss_beat', py());
+      applyBossState(st);
+    }catch(e){
+      var raw = String(e.raw || e.message || '');
+      if(raw.indexOf('NOT_JOINED') >= 0){
+        try{ var st2 = await rpc('pt_boss_enter', py()); applyBossState(st2); }
+        catch(e2){ toast('보스방에서 나왔어요', 'bad'); enterMap('dungeon'); }
+      }
+    }
+  }, 4000);
 }
 
 /* ---------------- chat ---------------- */
@@ -1589,7 +2246,7 @@ function playerInfo(id){
 }
 async function fetchPlayer(id){
   if(S.people[id]) return S.people[id];
-  var r = await sb.from('players').select('id,nickname,avatar,title,level,bio').eq('id', id).single();
+  var r = await sb.from('players').select('id,nickname,avatar,title,level,bio,job').eq('id', id).single();
   if(!r.error) S.people[id] = r.data;
   return r.data || null;
 }
@@ -1598,8 +2255,10 @@ async function openProfile(id){
   if(!p){ toast('프로필을 불러오지 못했어요', 'bad'); return; }
   S.curProfile = p;
   var mine = S.me && p.id === S.me.id;
+  var pj = JOBS[p.job] || null;
   var h = '<div class="profilehead"><div class="face">' + esc(p.avatar || '🐰') + '</div>' +
     '<div style="font-family:Jua,sans-serif;font-size:19px">' + esc(p.nickname) + '</div>' +
+    (pj ? '<span class="badge">' + pj.em + ' ' + pj.name + '</span> ' : '') +
     (p.title ? '<span class="badge pink">' + esc(p.title) + '</span>' : '') +
     '<div class="tiny">Lv.' + (p.level || 1) + ' · ' + esc(p.bio || '한마디가 아직 없어요') + '</div></div>';
   if(mine){
@@ -1672,7 +2331,7 @@ async function loadFriends(){
   rows.forEach(function(x){ ids[x.requester_id] = 1; ids[x.target_id] = 1; });
   var list = Object.keys(ids).filter(function(x){ return x !== id; });
   if(list.length){
-    var pr = await sb.from('players').select('id,nickname,avatar,title,level,bio').in('id', list);
+    var pr = await sb.from('players').select('id,nickname,avatar,title,level,bio,job').in('id', list);
     (pr.data || []).forEach(function(p){ S.people[p.id] = p; });
   }
   S.friends = []; S.reqs = []; S.sent = [];
@@ -1908,6 +2567,15 @@ async function equip(av, ti){
     openShop();
   }catch(e){ toast(errText(e), 'bad'); }
 }
+async function setJob(id){
+  if(!S.me || S.me.job === id) return;
+  try{
+    var r = await rpc('pt_set_job', py({ p_job:id }));
+    applyMe({ job:r.job });
+    toast('🧭 ' + ((JOBS[id] || {}).name || '직업') + '(으)로 바뀌었어요!', 'ok');
+    openMe();
+  }catch(e){ toast(errText(e), 'bad'); }
+}
 function openMe(){
   var m = S.me, need = xpNeed(m.level);
   var pct = Math.min(100, m.exp / need * 100);
@@ -1916,11 +2584,22 @@ function openMe(){
     '<div class="ti">' + esc(m.title) + '</div>' +
     '<div class="tiny mt6">Lv.' + m.level + ' · ' + fmtN(m.exp) + '/' + fmtN(need) + ' EXP</div>' +
     '<div class="xpbar"><i style="width:' + pct + '%"></i></div></div></div>';
+  h += '<h2 class="sec">🧭 직업</h2><div class="jobgrid">';
+  JOB_ORDER.forEach(function(id){
+    var j = JOBS[id], on = (m.job === id);
+    h += '<button class="jobbtn' + (on ? ' on' : '') + '" data-setjob="' + id + '">' +
+      '<span class="je">' + j.em + '</span><span class="jm"><span class="jn">' + j.name + (on ? ' · 현재' : '') + '</span>' +
+      '<span class="jd">' + j.desc + '</span></span></button>';
+  });
+  h += '</div>';
   h += '<h2 class="sec">📝 한마디</h2><div class="card soft">' +
     '<input class="input" id="bioInput" maxlength="40" placeholder="나를 한 줄로 소개해 보세요" value="' + esc(m.bio || '') + '">' +
     '<button class="btn mint wide mt10" id="bioSave">저장</button></div>';
   h += '<button class="btn ghost wide mt14" id="logoutBtn">로그아웃</button>';
   openSheet(h);
+  document.querySelectorAll('[data-setjob]').forEach(function(b){
+    b.onclick = function(){ setJob(b.getAttribute('data-setjob')); };
+  });
   $('bioSave').onclick = async function(){
     try{
       var r = await rpc('pt_set', py({ p_avatar:'', p_title:'', p_bio: $('bioInput').value || '' }));
@@ -1934,13 +2613,30 @@ function openMe(){
 }
 
 /* ---------------- loop / init ---------------- */
+var lastUi = 0;
 function loop(ts){
   if(!lastTs) lastTs = ts;
   var dt = Math.min(48, ts - lastTs) / 1000;
   lastTs = ts;
   if(S.me) updateWorld(dt);
   renderWorld(ts);
+  if(ts - lastUi > 300){ lastUi = ts; uiTick(); }
   requestAnimationFrame(loop);
+}
+function uiTick(){
+  if(!S.me) return;
+  updateHpHud();
+  if(S.map === 'boss') renderBossHud();
+  var hb = $('healBtn');
+  if(hb){
+    var isHealer = S.me.job === 'healer';
+    hb.classList.toggle('show', isHealer);
+    if(isHealer){
+      var left = Math.max(0, (S.healAt || 0) - performance.now());
+      hb.classList.toggle('cd', left > 0);
+      var c = $('healCd'); if(c) c.textContent = left > 0 ? Math.ceil(left/1000) + '초' : '힐';
+    }
+  }
 }
 function heroScene(){
   var cv = $('heroCv'); if(!cv) return;
@@ -1974,6 +2670,21 @@ async function sha256Hex(str){
   return Array.prototype.map.call(new Uint8Array(d), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
 }
 function initJoin(){
+  var jhost = $('joinJob');
+  if(jhost){
+    var jh = '';
+    JOB_ORDER.forEach(function(id){
+      var j = JOBS[id];
+      jh += '<div class="jobcard' + (id === S.joinJob ? ' on' : '') + '" data-job="' + id + '">' +
+        '<div class="je">' + j.em + '</div><div class="jn">' + j.name + '</div></div>';
+    });
+    jhost.innerHTML = jh;
+    jhost.addEventListener('click', function(e){
+      var el = e.target.closest('[data-job]'); if(!el) return;
+      S.joinJob = el.getAttribute('data-job');
+      jhost.querySelectorAll('.jobcard').forEach(function(x){ x.classList.toggle('on', x === el); });
+    });
+  }
   var host = $('joinAv'), h = '';
   AVATARS.forEach(function(a, i){
     h += '<div class="av' + (i === 0 ? ' on' : '') + '" data-av="' + a.em + '">' + a.em +
@@ -2004,7 +2715,7 @@ async function doJoin(){
   $('joinBtn').disabled = true; $('joinBtn').textContent = '들어가는 중…';
   try{
     var hash = await sha256Hex(pin);
-    var d = await rpc('pt_join', { p_nick: nick, p_pin: hash, p_avatar: S.joinAv });
+    var d = await rpc('pt_join', { p_nick: nick, p_pin: hash, p_avatar: S.joinAv, p_job: S.joinJob });
     try{ localStorage.setItem(LS.uid, d.me.id); localStorage.setItem(LS.pin, hash); }catch(e){}
     enter(d.me, hash);
   }catch(e){
@@ -2015,8 +2726,11 @@ async function doJoin(){
 }
 function enter(me, pin){
   S.me = me; S.pin = pin;
+  S.maxHp = maxHpFor(me.job, me.level); S.hp = S.maxHp;
   $('joinView').style.display = 'none';
   applyMe({});
+  updateHpHud();
+  var hb = $('healBtn'); if(hb) hb.classList.toggle('show', me.job === 'healer');
   fitCanvas();
   enterMap('town');
   startChatChannel();
@@ -2049,6 +2763,8 @@ function boot(){
   var a = $('aBtn');
   a.addEventListener('pointerdown', function(e){ e.preventDefault(); a.classList.add('on'); doAction(); });
   a.addEventListener('pointerup', function(){ a.classList.remove('on'); });
+  var hb = $('healBtn');
+  if(hb) hb.addEventListener('click', function(e){ e.preventDefault(); doHeal(); });
   $('chatSend').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendChat(); });
   $('btnPeople').addEventListener('click', openFriends);
