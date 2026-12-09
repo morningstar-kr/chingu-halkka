@@ -2299,7 +2299,7 @@ function renderBossHud(){
   hud.style.display = 'block';
   var b = S.boss.boss || {};
   var dead = b.status === 'dead';
-  $('bossName').textContent = dead ? '💫 다음 보스 준비 중' : (b.name || '보스');
+  $('bossName').textContent = dead ? '💫 다음 보스 준비 중' : ((b.lv ? 'Lv.' + b.lv + ' ' : '') + (b.name || '보스'));
   var pct = dead ? 0 : Math.max(0, Math.min(100, (b.hp || 0) / Math.max(1, b.max_hp || 1) * 100));
   $('bossHpBar').style.width = pct + '%';
   $('bossHpTxt').textContent = dead ? '쓰러졌어요!' : (fmtN(Math.max(0, b.hp || 0)) + ' / ' + fmtN(b.max_hp || 0));
@@ -2389,7 +2389,7 @@ async function tryEnterBoss(){
     var mn = $('mapName'); if(mn) mn.style.display = 'none';
     startBossChannel();
     startBossBeat();
-    toast('⚔️ 보스방 입장! (' + st.count + '/4명)', 'ok');
+    toast('⚔️ ' + (st.boss.lv ? 'Lv.' + st.boss.lv + ' ' : '') + (st.boss.name || '보스') + ' · ' + st.count + '/4명', 'ok');
   }catch(e){
     var raw = String(e.raw || e.message || '');
     if(raw.indexOf('BOSS_FULL') >= 0) toast('보스방이 가득 찼어요 (4/4)', 'bad');
