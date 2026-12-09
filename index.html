@@ -1354,7 +1354,7 @@ function bossMotion(t){
   }
   return mo;
 }
-function drawBossShock(c, x, y, p, id){
+function drawBossShock(c, x, y, p, id, fx, fy){
   var k = (p - 0.16) / 0.64;
   if(k < 0 || k > 1) return;
   var col = bossCol(id), e = 1 - Math.pow(1-k, 2);
@@ -1388,6 +1388,13 @@ function drawBossShock(c, x, y, p, id){
     c.globalAlpha = 0.5*(1-k);
     c.fillStyle = i%2 ? col.glow : col.main;
     c.beginPath(); c.arc(x + Math.cos(ang)*rr, y + 4 + Math.sin(ang)*rr*0.36, 3.4*(1-k) + 1, 0, 6.3); c.fill();
+  }
+  if(fx != null && p > 0.2 && p < 0.62){
+    var lk = (p - 0.2) / 0.42, la = 0.5*(1-lk);
+    c.globalAlpha = la;
+    c.strokeStyle = 'rgba(255,190,215,1)';
+    c.lineWidth = 2.4*(1-lk) + 0.8;
+    c.beginPath(); c.ellipse(fx, fy + 5, 40 + 40*lk, 14 + 14*lk, 0, 0, 6.3); c.stroke();
   }
   c.restore();
 }
@@ -1438,9 +1445,6 @@ function drawBoss(c, x, y, t, st){
   c.strokeStyle = 'rgba(201,182,245,.28)'; c.lineWidth = 2; c.setLineDash([5,6]);
   c.beginPath(); c.ellipse(x, y, 96, 58, 0, 0, 6.3); c.stroke(); c.setLineDash([]);
   c.restore();
-  c.fillStyle = 'rgba(30,22,38,.28)';
-  c.beginPath(); c.ellipse(x, y + 6, 56, 17, 0, 0, 6.3); c.fill();
-
   if(dead){
     c.fillStyle = 'rgba(247,179,198,.5)';
     c.beginPath(); c.ellipse(x, y, 44, 14, 0, 0, 6.3); c.fill();
@@ -1457,16 +1461,18 @@ function drawBoss(c, x, y, t, st){
   }
 
   /* aura */
+  var mo = bossMotion(t);
+  c.fillStyle = 'rgba(30,22,38,.28)';
+  c.beginPath(); c.ellipse(x + mo.dx, y + 6, 56, 17, 0, 0, 6.3); c.fill();
   var gl = 0.16 + 0.06 * Math.sin(t/330);
-  var grad = c.createRadialGradient(x, y - 46 + bob, 8, x, y - 46 + bob, 92);
+  var grad = c.createRadialGradient(x + mo.dx, y - 46 + bob + mo.dy, 8, x + mo.dx, y - 46 + bob + mo.dy, 92);
   grad.addColorStop(0, 'rgba(255,192,220,' + (gl + .16) + ')');
   grad.addColorStop(1, 'rgba(255,192,220,0)');
   c.fillStyle = grad;
-  c.beginPath(); c.arc(x, y - 46 + bob, 92, 0, 6.3); c.fill();
+  c.beginPath(); c.arc(x + mo.dx, y - 46 + bob + mo.dy, 92, 0, 6.3); c.fill();
 
   var angry = hpPct < .3;
-  var mo = bossMotion(t);
-  if(mo.on) drawBossShock(c, x, y, mo.p, id);
+  if(mo.on) drawBossShock(c, x, y, mo.p, id, x + mo.dx, y + mo.dy);
   else if(mo.growl > 0) drawBossGrowl(c, x, y, t, mo.growl);
   c.save();
   c.translate(x + mo.dx, y - 42 + bob + mo.dy + 30*(1 - mo.sy));
