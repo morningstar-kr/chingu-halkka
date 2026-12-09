@@ -422,6 +422,26 @@ h2.sec:first-child{margin-top:2px}
 .sellbox{margin-top:9px;background:#fff;border:2px dashed #F0DCE4;border-radius:14px;padding:9px}
 .sellbox .input{margin-top:4px}
 
+/* ---------- 보스 선택 시트 ---------- */
+.bosspicknote{font-size:11px;line-height:1.45;color:var(--ink2);text-align:center;margin:-2px 0 9px}
+.bossgrid{display:flex;flex-direction:column;gap:7px}
+.bossrow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;
+  border:2px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:var(--shadow);cursor:pointer}
+.bossrow:active{transform:translateY(1px);box-shadow:none}
+.bossrow.full{opacity:.5}
+.bossrow.mine{border-color:#C9B6F5;background:#FBF8FF;box-shadow:0 0 0 3px rgba(201,182,245,.3),var(--shadow)}
+.bossrow .em{width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;font-size:22px;background:#FAF3FF;border:1.5px solid #E6D9FA}
+.bossrow .info{flex:1;min-width:0}
+.bossrow .nm{font-size:12.5px;font-weight:700;color:#6B5450;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bossrow .sub{font-size:10px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bossrow .hp{height:5px;border-radius:999px;background:#F1E7EC;margin-top:4px;overflow:hidden}
+.bossrow .hp>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#C9B6F5,#8E6FE0)}
+.bossrow .right{flex:0 0 auto;text-align:right;min-width:46px}
+.bossrow .cnt{font-family:'Jua',sans-serif;font-size:12px;color:#7A625D}
+.bossrow .cnt.full{color:#D05C7A}
+.bosstag{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;border:1.5px solid}
+
 /* ---------- sheet / toast ---------- */
 .mask{position:fixed;inset:0;background:rgba(95,75,71,.34);backdrop-filter:blur(2px);z-index:60;
   display:flex;align-items:flex-end;justify-content:center;animation:fade .16s}
@@ -844,6 +864,7 @@ var S = {
   hp:100, maxHp:100, shots:[], swings:[], heals:[], healAt:0, hurtAt:0,
   npcs:[], mission:0, missionDoneAt:0, social:null, couples:{}, socialAt:0,
   boss:null, bossChan:null, beatTimer:null, lastHitAt:'', lastBossStatus:'', lastRewardKill:0, lastBossKill:0, bossAtkAt:0,
+  bossRoom:null, bossRooms:null,
   bossAtkFx:null, bossHurtAt:0,
   bossTel:null, atkPoll:null, atkFxSeq:0, atkFxAt:0, blasts:[],
   equips:[], equipsAt:0,
@@ -2523,7 +2544,7 @@ function updateWorld(dt){
       try{
         chan.send({ type:'broadcast', event:'pos', payload:{
           id: S.me.id, nick: S.me.nickname, avatar: S.me.avatar, title: S.me.title,
-          weapon_lv: S.me.weapon_lv || 0,
+          weapon_lv: S.me.weapon_lv || 0, room: S.bossRoom,
           x: Math.round(S.px), y: Math.round(S.py), dir: S.dir, moving: S.moving, map: S.map
         }});
       }catch(e){}
@@ -2730,6 +2751,8 @@ function joinChannel(key){
       var arr = st[k]; if(!arr || !arr.length) return;
       var meta = arr[0];
       if(!meta || meta.id === S.me.id) return;
+      /* 보스방은 방(room)마다 따로 논다 — 다른 방 사람은 그리지 않는다 */
+      if(key === 'boss' && meta.room != null && meta.room !== S.bossRoom){ delete S.others[meta.id]; return; }
       var o = S.others[meta.id] || { dx: meta.x, dy: meta.y };
       o.id = meta.id; o.nick = meta.nick; o.avatar = meta.avatar; o.title = meta.title; o.job = meta.job;
       o.weapon_lv = meta.weapon_lv || 0;
@@ -2742,6 +2765,7 @@ function joinChannel(key){
   });
   chan.on('broadcast', { event:'pos' }, function(msg){
     var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
+    if(S.map === 'boss' && p.room != null && p.room !== S.bossRoom) return;
     var o = S.others[p.id] || { dx:p.x, dy:p.y };
     o.id = p.id; o.nick = p.nick; o.avatar = p.avatar; o.title = p.title; o.job = p.job;
     o.weapon_lv = p.weapon_lv || o.weapon_lv || 0;
@@ -2750,12 +2774,14 @@ function joinChannel(key){
   });
   chan.on('broadcast', { event:'bfx' }, function(msg){
     var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
+    if(S.map === 'boss' && p.room != null && p.room !== S.bossRoom) return;
     var bp = bossPos();
     S.bossHurtAt = performance.now();
     S.fxs.push({ x:bp.x + (Math.random()*30-15), y:bp.y - 86, text:'' + p.dmg, t0:performance.now(), col:'#FFE1EC' });
   });
   chan.on('broadcast', { event:'heal' }, function(msg){
     var p = msg && msg.payload; if(!p || p.id === S.me.id) return;
+    if(S.map === 'boss' && p.room != null && p.room !== S.bossRoom) return;
     var o = S.others[p.id];
     var d = o ? Math.hypot(o.x - S.px, o.y - S.py) : 999;
     if(d < 190){
@@ -2769,7 +2795,7 @@ function joinChannel(key){
   chan.subscribe(function(status){
     chan._joined = (status === 'SUBSCRIBED');
     if(status === 'SUBSCRIBED'){
-      try{ chan.track({ id:S.me.id, nick:S.me.nickname, avatar:S.me.avatar, title:S.me.title, job:S.me.job, weapon_lv:S.me.weapon_lv || 0, x:S.px, y:S.py }); }catch(e){}
+      try{ chan.track({ id:S.me.id, nick:S.me.nickname, avatar:S.me.avatar, title:S.me.title, job:S.me.job, weapon_lv:S.me.weapon_lv || 0, x:S.px, y:S.py, room:S.bossRoom }); }catch(e){}
     }
   });
 }
@@ -2901,7 +2927,7 @@ function updateShots(dt){
 var BOSS_TICK_HUD = 0;
 function showKillBanner(txt){
   var b = $('killBanner'); if(!b) return;
-  b.innerHTML = txt || '💫 보스 처치!<br><span style="font-size:14px">잠시 뒤 새 보스가 나타나요</span>';
+  b.innerHTML = txt || '💫 보스 처치!<br><span style="font-size:14px">10초 뒤 이 방에 같은 보스가 다시 나타나요</span>';
   b.className = 'killbanner on';
   clearTimeout(b._t); b._t = setTimeout(function(){ b.className = 'killbanner'; }, 2600);
 }
@@ -3032,7 +3058,7 @@ function stopBossAtkPoll(){ if(S.atkPoll){ clearInterval(S.atkPoll); S.atkPoll =
 async function attackBoss(){
   if(!S.me) return;
   if(!S.boss) return;
-  if(S.boss.boss.status === 'dead'){ toast('보스가 쓰러졌어요. 새 보스를 기다려 주세요 💫'); return; }
+  if(S.boss.boss.status === 'dead'){ toast('보스가 쓰러졌어요. 10초 뒤 같은 보스가 다시 나타나요 💫'); return; }
   if(S.boss.me && S.boss.me.down){ toast('쓰러진 상태예요. 곧 일어나요'); return; }
   var j = jobOf(S.me), t = performance.now();
   if(t - S.bossAtkAt < j.cd) return;
@@ -3061,7 +3087,7 @@ async function bossHit(){
       renderBossHud();
     }
     if(chan && chan._joined && chan.state !== 'closed'){
-      try{ chan.send({ type:'broadcast', event:'bfx', payload:{ id:S.me.id, dmg:r.dmg } }); }catch(e){}
+      try{ chan.send({ type:'broadcast', event:'bfx', payload:{ id:S.me.id, dmg:r.dmg, room:S.bossRoom } }); }catch(e){}
     }
     if(r.status === 'dead' && r.kill_no !== S.lastBossKill){
       S.lastBossKill = r.kill_no;
@@ -3074,7 +3100,7 @@ async function bossHit(){
     if(raw.indexOf('DOWNED') >= 0){ toast('쓰러져서 공격할 수 없어요'); return; }
     if(raw.indexOf('BOSS_DEAD') >= 0){ toast('보스가 쓰러졌어요'); return; }
     if(raw.indexOf('NOT_JOINED') >= 0){
-      try{ var st = await rpc('pt_boss_enter', py()); applyBossState(st); }catch(e2){ toast(errText(e2), 'bad'); }
+      try{ var st = await rpc('pt_boss_enter', py({ p_boss_idx: S.bossRoom == null ? 0 : S.bossRoom })); applyBossState(st); }catch(e2){ toast(errText(e2), 'bad'); }
       return;
     }
     toast(errText(e), 'bad');
@@ -3099,7 +3125,7 @@ async function doHeal(){
       if(!(r.healed || []).length) toast('모두 체력이 가득해요 💖');
       else toast('💖 파티 힐! ' + r.healed.length + '명 회복', 'ok');
       if(chan && chan._joined && chan.state !== 'closed'){
-        try{ chan.send({ type:'broadcast', event:'heal', payload:{ id:S.me.id } }); }catch(e){}
+        try{ chan.send({ type:'broadcast', event:'heal', payload:{ id:S.me.id, room:S.bossRoom } }); }catch(e){}
       }
     }catch(e){
       var raw = String(e.raw || e.message || '');
@@ -3148,7 +3174,8 @@ function renderBossHud(){
   hud.style.display = 'block';
   var b = S.boss.boss || {};
   var dead = b.status === 'dead';
-  $('bossName').textContent = dead ? '💫 다음 보스 준비 중' : ((b.lv ? 'Lv.' + b.lv + ' ' : '') + (b.name || '보스'));
+  $('bossName').textContent = dead ? '💫 리스폰 준비 중'
+    : ((S.bossRoom != null ? BOSS_ROOM_EM[S.bossRoom] + ' ' : '') + (b.lv ? 'Lv.' + b.lv + ' ' : '') + (b.name || '보스'));
   var pct = dead ? 0 : Math.max(0, Math.min(100, (b.hp || 0) / Math.max(1, b.max_hp || 1) * 100));
   $('bossHpBar').style.width = pct + '%';
   $('bossHpTxt').textContent = dead ? '쓰러졌어요!' : (fmtN(Math.max(0, b.hp || 0)) + ' / ' + fmtN(b.max_hp || 0));
@@ -3173,6 +3200,7 @@ function renderBossHud(){
 }
 function applyBossState(st){
   if(!st || !st.boss) return;
+  if(st.room != null) S.bossRoom = st.room;
   var prev = S.boss ? S.boss.boss.status : null;
   S.boss = { boss: st.boss, count: st.count || 0, players: st.players || [], me: st.me || null, reward: st.reward || null };
   if(st.me && st.me.hp != null){ S.hp = st.me.hp; S.maxHp = st.me.max_hp; }
@@ -3213,14 +3241,17 @@ function stopBossChannel(){
 }
 function startBossChannel(){
   stopBossChannel();
+  /* 내가 들어가 있는 방(room)의 변화만 받는다 */
+  var room = (S.bossRoom == null ? 0 : S.bossRoom);
   S.bossChan = sb.channel('boss-live')
-    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'boss_room' }, function(p){
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'boss_room', filter:'id=eq.' + room }, function(p){
       var n = p.new || {}; if(!S.boss) return;
       S.boss.boss.hp = n.hp; S.boss.boss.max_hp = n.max_hp; S.boss.boss.status = n.status;
       S.boss.boss.kills = n.kills; S.boss.boss.respawn_at = n.respawn_at; S.boss.boss.last_hit = n.last_hit;
       if(n.last_hit && n.last_hit.at && n.last_hit.at !== S.lastHitAt){
         S.lastHitAt = n.last_hit.at; bossHitFx(n.last_hit);
       }
+      if(n.boss_idx != null) S.boss.boss.idx = n.boss_idx;
       if(n.status === 'active' && n.atk_seq){
         handleBossAttack({ seq:n.atk_seq, at:n.atk_at, targets:n.atk_targets, r:BOSS_TEL_R }, n.status);
       } else if(n.status !== 'active'){
@@ -3231,7 +3262,7 @@ function startBossChannel(){
       renderBossHud();
       clearTimeout(S.partT); S.partT = setTimeout(refreshBoss, 500);
     })
-    .on('postgres_changes', { event:'INSERT', schema:'public', table:'boss_participants' }, function(){
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'boss_participants', filter:'room_id=eq.' + room }, function(){
       clearTimeout(S.partT); S.partT = setTimeout(refreshBoss, 200);
     })
     .on('postgres_changes', { event:'DELETE', schema:'public', table:'boss_participants' }, function(){
@@ -3239,23 +3270,76 @@ function startBossChannel(){
     })
     .subscribe();
 }
-async function tryEnterBoss(){
+var BOSS_ROOM_EM = ['🍮','🦝','☁️','🐉'];
+/* 던전 보스 포탈 → 바로 입장하지 않고 보스 선택 시트(pt_boss_rooms)를 연다 */
+function tryEnterBoss(){
+  if(!S.me) return;
+  openBossSelect();
+}
+async function openBossSelect(){
+  var r;
+  try{ r = await rpc('pt_boss_rooms', py()); }
+  catch(e){ toast(errText(e), 'bad'); return; }
+  S.bossRooms = r.rooms || [];
+  var h = '<h3>👑 보스방 선택</h3>' +
+    '<div class="bosspicknote">방마다 4명까지 · 보스를 처치하면 10초 뒤 그 방에 같은 보스가 다시 나타나요</div>' +
+    '<div class="bossgrid">';
+  S.bossRooms.forEach(function(b){
+    var G = gradeOf(b.grade);
+    var dead = (b.status === 'dead');
+    var full = (b.count || 0) >= (b.cap || 4);
+    var mine = (S.bossRoom === b.idx);
+    var pct = dead ? 0 : Math.max(0, Math.min(100, (b.hp || 0) / Math.max(1, b.max_hp || 1) * 100));
+    var sub = '권장 Lv.' + b.lv + ' · ' + (dead
+      ? ('리스폰까지 ' + respawnLeft(b))
+      : ('HP ' + fmtN(Math.max(0, b.hp || 0)) + ' / ' + fmtN(b.max_hp || 0)));
+    h += '<button class="bossrow' + (full ? ' full' : '') + (mine ? ' mine' : '') + '" data-boss="' + b.idx + '">' +
+      '<span class="em">' + BOSS_ROOM_EM[b.idx] + '</span>' +
+      '<span class="info"><span class="nm">' + esc(b.name) +
+        ' <span class="bosstag" style="color:' + G.col + ';background:' + G.bg + ';border-color:' + G.bd + '">' +
+        G.name + ' 장비</span></span>' +
+        '<span class="sub">' + sub + '</span>' +
+        '<span class="hp"><i style="width:' + pct + '%"></i></span></span>' +
+      '<span class="right"><span class="cnt' + (full ? ' full' : '') + '">' + (b.count || 0) + '/' + (b.cap || 4) + '명</span></span>' +
+      '</button>';
+  });
+  h += '</div><button class="btn ghost wide mt10" id="sheetClose">닫기</button>';
+  openSheet(h);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-boss]'), function(el){
+    el.onclick = function(){
+      var i = parseInt(el.getAttribute('data-boss'), 10);
+      closeSheet();
+      enterBossRoom(i);
+    };
+  });
+}
+function respawnLeft(b){
+  if(!b.respawn_at) return '잠시';
+  var left = Math.max(0, Math.ceil((new Date(b.respawn_at).getTime() - now()) / 1000));
+  return left + '초';
+}
+async function enterBossRoom(idx){
   if(!S.me) return;
   try{
-    var st = await rpc('pt_boss_enter', py());
+    var st = await rpc('pt_boss_enter', py({ p_boss_idx: idx }));
+    if(st && st.room != null) S.bossRoom = st.room;
     /* 입장 시에는 지난 보상·피격을 다시 알리지 않는다 */
     S.lastRewardKill = st.boss.kills;
+    S.lastBossKill = st.boss.kills;
     if(st.boss.last_hit && st.boss.last_hit.at) S.lastHitAt = st.boss.last_hit.at;
+    S.lastBossStatus = ''; S.atkSeq = 0; S.bossTel = null;
     applyBossState(st);
     enterMap('boss');
     var mn = $('mapName'); if(mn) mn.style.display = 'none';
     startBossChannel();
     startBossBeat();
     startBossAtkPoll();
-    toast('⚔️ ' + (st.boss.lv ? 'Lv.' + st.boss.lv + ' ' : '') + (st.boss.name || '보스') + ' · ' + st.count + '/4명', 'ok');
+    var G = gradeOf(st.boss.grade);
+    toast('⚔️ ' + (st.boss.lv ? 'Lv.' + st.boss.lv + ' ' : '') + (st.boss.name || '보스') + ' 방 · ' +
+      st.count + '/4명 · ' + G.name + ' 장비 드랍', 'ok');
   }catch(e){
     var raw = String(e.raw || e.message || '');
-    if(raw.indexOf('BOSS_FULL') >= 0) toast('보스방이 가득 찼어요 (4/4)', 'bad');
+    if(raw.indexOf('BOSS_FULL') >= 0) toast('그 보스방이 가득 찼어요 (4/4)', 'bad');
     else toast(errText(e), 'bad');
   }
 }
@@ -3264,6 +3348,7 @@ function leaveBossRoom(){
   stopBossAtkPoll();
   if(S.beatTimer){ clearInterval(S.beatTimer); S.beatTimer = null; }
   S.boss = null; S.lastBossStatus = '';
+  S.bossRoom = null;
   S.bossAtkFx = null; S.bossHurtAt = 0;
   S.bossTel = null; S.atkSeq = 0; S.blasts = [];
   var hud = $('bossHud'); if(hud) hud.style.display = 'none';
@@ -3280,7 +3365,7 @@ function startBossBeat(){
     }catch(e){
       var raw = String(e.raw || e.message || '');
       if(raw.indexOf('NOT_JOINED') >= 0){
-        try{ var st2 = await rpc('pt_boss_enter', py()); applyBossState(st2); }
+        try{ var st2 = await rpc('pt_boss_enter', py({ p_boss_idx: S.bossRoom == null ? 0 : S.bossRoom })); applyBossState(st2); }
         catch(e2){ toast('보스방에서 나왔어요', 'bad'); enterMap('dungeon'); }
       }
     }

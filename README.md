@@ -94,10 +94,19 @@
 - **마을 광장**: 다른 주민이 실시간으로 걸어다니고, 다가가면 프로필·골드 선물·친구 신청·1:1 대화
 - **내 농장**: 흙밭 6칸. 씨앗 → 새싹 → 잎 → 열매로 자라고, 다 자라면 반짝이며 A로 수확
 - **던전**: 말랑 젤리·너구리·구름골렘·버블드래곤이 돌아다니고, 타겟 링이 지정된 몬스터를 보여줌 · 몬스터에 닿으면 피해
-- **보스방 (최대 4인)**: 던전 위쪽 👑 포탈로 입장. 4명이 꽉 차면 입장 불가(4/4 안내).
-  보스 이름·Lv·공유 HP 바·현재 인원이 상단에 뜨고, 참여자 전원이 같은 HP를 함께 깎는다.
+- **보스방 (보스 4종 · 방마다 최대 4인)**: 던전 위쪽 👑 포탈을 누르면 바로 들어가지 않고 **보스 선택 시트**가 뜬다.
+  카드마다 보스 이름·권장 Lv·드랍 등급·현재 인원(`n/4명`)·HP 가 보이고, 원하는 보스를 누르면 그 방으로 입장한다(`pt_boss_rooms` → `pt_boss_enter`).
+  방은 보스별로 완전히 따로 놀아서 인원·보스 HP·장판·보상이 섞이지 않는다(방마다 4명이 차면 그 방만 `BOSS_FULL`).
+  | 방 | 보스 | 권장 Lv | 드랍 |
+  |---|---|---|---|
+  | 0 | 왕 젤리 슬라임 | 15 | 🔵 레어 |
+  | 1 | 너구리 두목 | 20 | 🟣 에픽 |
+  | 2 | 구름 왕 골렘 | 25 | 🟠 유니크 |
+  | 3 | 버블 여왕 드래곤 | 35 | 🟢 전설 |
+  보스 이름·Lv·공유 HP 바·현재 인원이 상단에 뜨고, 그 방 참여자 전원이 같은 HP를 함께 깎는다.
   보스는 4.5~5.5초마다 1~2명 발밑에 **1.2초 예고 장판(반경 68px, 붉은 원형 게이지 + `!`)**을 깔고 웅크린 뒤 폭발한다.
-  폭발 순간 장판 **밖으로 달아나면 `💨 회피!` · 피해 0**, 안에 있으면 실제 피해를 받는다(판정은 서버 RPC `pt_boss_take_hit` — 순번·대상·방어구 감쇄·`down` 상태 검증). 힐러가 회복해 준다. 처치하면 방에 있던 전원에게 **15~25골드 + 75% 확률 아이템 + 65% 확률 등급 장비**, 10초 뒤 다음 보스 등장(파티 최고 레벨 +5 이하 보스 중 다음 순서 — 약한 파티는 슬라임으로 돌아감).
+  폭발 순간 장판 **밖으로 달아나면 `💨 회피!` · 피해 0**, 안에 있으면 실제 피해를 받는다(판정은 서버 RPC `pt_boss_take_hit` — 순번·대상·방어구 감쇄·`down` 상태 검증). 힐러가 회복해 준다.
+  처치하면 그 방에 있던 전원에게 **15~25골드 + 75% 확률 아이템 + 65% 확률 그 방 등급 장비**, **10초 뒤 같은 방에 같은 보스가 다시 리스폰**한다(순환 없음).
 - **보스 난이도** (3인 파티·권장 레벨/강화 기준): 왕 젤리 슬라임 Lv.15 +2 → 약 5분 · 너구리 두목 Lv.20 +3 → 약 6분 · 구름 왕 골렘 Lv.25 +4 → 약 7분 · 버블 여왕 드래곤 Lv.35 +5 → 약 9분.
   체력 126,800 / 194,800 / 277,000 / 465,000, 장판 피해 16~24 / 24~34 / 32~44 / 42~58(방어구 강화만큼 감소).
 
@@ -111,9 +120,9 @@
 - 경매장: 유저끼리 골드로 장비·재료 거래 (판매자에게 골드 즉시 지급)
 
 ## 서버 구조
-- `supabase/schema.sql`, `supabase/economy.sql`, `supabase/boss_jobs.sql`, `supabase/boss_dodge.sql`, `supabase/enhance.sql`, `supabase/join_unique.sql`, `supabase/equip_market.sql` — 테이블·RLS·RPC 원문 (`boss_dodge.sql` = 보스 장판 예고·회피 판정, `equip_market.sql` = 등급 장비·+10강·경매장, 테스트 서버용 `*_admin.sql`도 함께)
+- `supabase/schema.sql`, `supabase/economy.sql`, `supabase/boss_jobs.sql`, `supabase/boss_dodge.sql`, `supabase/boss_rooms.sql`, `supabase/enhance.sql`, `supabase/join_unique.sql`, `supabase/equip_market.sql` — 테이블·RLS·RPC 원문 (`boss_dodge.sql` = 보스 장판 예고·회피 판정, `boss_rooms.sql` = 보스 4종 독립 방·선택 입장, `equip_market.sql` = 등급 장비·+10강·경매장, 테스트 서버용 `*_admin.sql`도 함께)
 - 모든 쓰기는 서버 RPC로만 가능하며, PIN 해시 검증 후에만 자기 데이터를 바꿀 수 있다. `pin_hash`는 조회 권한 없음.
-- 실시간: `chat_messages`(광장), `boss_room`·`boss_participants`(보스 HP·파티 HP), `players` 위치는 Realtime presence+broadcast.
+- 실시간: `chat_messages`(광장), `boss_room`·`boss_participants`(보스 HP·파티 HP, 내가 들어간 방 `id`/`room_id`만 구독), `players` 위치는 Realtime presence+broadcast.
 
 ## 🧪 테스트 서버 (관리자용)
 - 주소: https://morningstar-kr.github.io/chingu-halkka/admin/
