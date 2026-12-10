@@ -10,6 +10,10 @@
 <meta property="og:title" content="친구할까 — 말랑 픽셀 타운">
 <meta property="og:description" content="말랑 픽셀 타운에서 친구·연인 만들고 농사짓고 같이 사냥해요. 하트로 마음을 전하고 오늘의 인연을 만나 보세요">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://morningstar-kr.github.io/chingu-halkka/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -469,8 +473,16 @@ h2.sec:first-child{margin-top:2px}
 /* ---------- sheet / toast ---------- */
 .mask{position:fixed;inset:0;background:rgba(95,75,71,.34);backdrop-filter:blur(2px);z-index:60;
   display:flex;align-items:flex-end;justify-content:center;animation:fade .16s}
-.sheet{width:100%;max-width:480px;background:var(--cream);border-radius:24px 24px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
-  max-height:88vh;max-height:88dvh;max-height:calc(var(--app-h,100dvh) * .88);overflow-y:auto;animation:up .22s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 -6px 30px rgba(150,120,110,.2)}
+.sheet{width:100%;max-width:480px;background:var(--cream);border-radius:24px 24px 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));
+  max-height:88vh;max-height:88dvh;max-height:calc(var(--app-h,100dvh) * .88);display:flex;flex-direction:column;overflow:hidden;
+  animation:up .22s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 -6px 30px rgba(150,120,110,.2)}
+/* 시트 내용만 스크롤하고 '닫기' 버튼은 하단에 항상 고정(390x620 인앱 화면 대응) */
+.sheet>.handle{flex:0 0 auto}
+.sheetbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.sheetfoot{flex:0 0 auto;position:relative;padding-top:8px;background:var(--cream)}
+.sheetfoot>.btn{margin-top:0}
+.sheetfoot::before{content:'';position:absolute;left:-14px;right:-14px;top:-10px;height:10px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,248,241,0),rgba(255,248,241,.96))}
 @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
 .sheet .handle{width:44px;height:5px;border-radius:999px;background:#E6D4C8;margin:0 auto 10px}
 .sheet h3{font-family:'Jua',sans-serif;font-weight:400;font-size:18px;margin:0 0 10px;color:#7A625D;text-align:center}
@@ -3257,6 +3269,14 @@ function doAction(){
   if(!t){ toast('가까이 다가가면 행동할 수 있어요'); return; }
   if(t.kind === 'portal'){
     if(t.portal.to === 'boss'){ tryEnterBoss(); return; }
+    if(t.portal.to === 'dungeon' && S.map === 'boss'){
+      /* 보스방 출구: 단계 선택 시트 없이 바로 던전으로 (단계 미정이면 1단계) */
+      S.tier = Math.max(1, Math.min(3, S.tier || 1));
+      var _dgOut = dungeonOf(S.tier);
+      enterMap('dungeon');
+      toast(_dgOut.em + ' ' + _dgOut.tierName + ' 던전으로 나왔어요', 'ok', 2200);
+      return;
+    }
     if(t.portal.to === 'dungeon' || t.portal.to === 'dungeonpick'){ openDungeonSelect(); return; }
     enterMap(t.portal.to); return;
   }
@@ -3896,7 +3916,15 @@ async function awardKill(m){
       setTimeout(function(){ toast('✨ ' + d.name + ' 획득!', 'ok'); }, 320 + i*320);
     });
   }catch(e){
-    if(String(e.raw || '').indexOf('TOO_FAST') >= 0) return;
+    if(String(e.raw || '').indexOf('TOO_FAST') >= 0){
+      /* 서버의 5초 제한은 그대로 두고, 왜 보상이 없는지 플레이어에게 알려 준다 */
+      var _tnf = Date.now();
+      if(!S.huntFastAt || _tnf - S.huntFastAt > 1600){
+        S.huntFastAt = _tnf;
+        toast('⏳ 연속 처치 보상은 5초마다 받을 수 있어요!', '', 2200);
+      }
+      return;
+    }
     toast(errText(e), 'bad');
   }
 }
@@ -4463,7 +4491,14 @@ async function openPartyInvite(){
 /* ---------------- sheets ---------------- */
 function closeSheet(){ $('sheetHost').innerHTML = ''; }
 function openSheet(html){
-  $('sheetHost').innerHTML = '<div class="mask" data-close="1"><div class="sheet"><div class="handle"></div>' + html + '</div></div>';
+  /* '닫기' 버튼은 시트가 길어도 항상 보이도록 스크롤 영역 밖 하단에 고정한다 */
+  var closeHtml = '';
+  var mClose = /<button[^>]*id="sheetClose"[^>]*>[^<]*<\/button>/.exec(html);
+  if(mClose){ closeHtml = mClose[0]; html = html.replace(mClose[0], ''); }
+  $('sheetHost').innerHTML = '<div class="mask" data-close="1"><div class="sheet"><div class="handle"></div>' +
+    '<div class="sheetbody">' + html + '</div>' +
+    (closeHtml ? '<div class="sheetfoot">' + closeHtml + '</div>' : '') +
+    '</div></div>';
   var mask = document.querySelector('.mask[data-close]');
   if(mask) mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
   var b = $('sheetClose'); if(b) b.addEventListener('click', closeSheet);
