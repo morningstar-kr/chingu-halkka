@@ -113,6 +113,18 @@ h2.sec:first-child{margin-top:2px}
   border-radius:999px;background:var(--lav);color:#7A62B8}
 .badge.mint{background:var(--mint);color:#2F8F6B}
 .badge.pink{background:var(--pink);color:#B8446A}
+/* AI 모험가 배지 · 지금 이곳(접속자) 목록 */
+.badge.aibadge{background:#DFF6E9;color:#2F8A61;border:1px solid #B7E6CC;font-size:10px}
+.whorow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.whochip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);
+  border-radius:999px;padding:4px 9px 4px 7px;font-size:11.5px;font-weight:700;color:#6B5450;
+  box-shadow:0 2px 0 #EFE3DA;cursor:pointer;font-family:inherit;line-height:1.2}
+.whochip:active{transform:translateY(2px);box-shadow:none}
+.whochip.you{background:#FFF0F6;border-color:#FFD2DF;color:#B8446A;cursor:default}
+.whochip.aibot{background:#F1FBF5;border-color:#BFE7CF;color:#2F8A61}
+.whochip.aibot i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.2px;color:#fff;
+  background:#5CB98B;border-radius:99px;padding:1px 4px 2px}
+.whoempty{font-size:11.5px;color:#98837D;padding:2px 2px 6px}
 .hr{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);margin:10px 0;border:0}
 .empty{text-align:center;color:var(--ink3);font-size:12px;padding:16px 8px;line-height:1.7}
 .spin{width:16px;height:16px;border:3px solid #FFE0E9;border-top-color:#FF9CBB;border-radius:50%;
@@ -956,7 +968,8 @@ var S = {
   dm:{other:null, nick:null, avatar:null, msgs:[], timer:null},
   joinAv:'🐰', joinJob:'warrior', joinMode:'new', target:null, party:null, cd:{},
   hp:100, maxHp:100, shots:[], swings:[], heals:[], healAt:0, hurtAt:0,
-  npcs:[], mission:0, missionDoneAt:0, social:null, couples:{}, socialAt:0,
+  npcs:[], bots:[], botFx:[], mapLabel:'',
+  mission:0, missionDoneAt:0, social:null, couples:{}, socialAt:0,
   boss:null, bossChan:null, beatTimer:null, lastHitAt:'', lastBossStatus:'', lastRewardKill:0, lastBossKill:0, bossAtkAt:0,
   bossRoom:null, bossRooms:null,
   bossAtkFx:null, bossHurtAt:0,
@@ -1114,6 +1127,344 @@ function npcSay(n, kind, force){
   var pool = n.lines[kind] || n.lines.hi || [];
   if(!pool.length) return '';
   return force ? pool[n.talk % pool.length] : pick(pool);
+}
+
+/* ---------- AI 모험가 봇 (유저처럼 마을 광장 ↔ 던전을 오가는 4명) ----------
+   * DB에는 아무것도 쓰지 않는다: public/admin_town players·chat_messages·hunt_log 무접촉.
+   * 던전 몬스터 HP·드랍에 관여하지 않는다 — 내 몬스터는 내가 잡는 그대로(스틸 없음).
+   * 유료 광장 채팅(5골드) 로그도 쓰지 않고, 캔버스 말풍선으로만 말한다. */
+var AI_BOTS = [
+  { id:'bot_strawberry', name:'딸기검객', job:'warrior', lv:14, av:'🐻',
+    look:{ hair:'#7A5548', shirt:'#FFB3C7', skin:'#FFE1C9', av:'🐻', job:'warrior' },
+    home:{ x:5.4, y:12.4 },
+    town:['슬라임 잡으러 가야지~', '오늘 드랍 잘 나오려나', '같이 보스 잡을 분!', '던전 한 판 돌고 올게요', '광장에 사람 늘었네 ㅎㅎ'],
+    dungeon:['이 몬스터는 내가 맡을게!', '드랍 뭐 나왔어?', '보스 가실 분 계세요?', '체력 좀 채우고 갈게요'] },
+  { id:'bot_moon', name:'달빛궁수', job:'archer', lv:11, av:'🦊',
+    look:{ hair:'#C98A5E', shirt:'#A8DCC0', skin:'#FFE1C9', av:'🦊', job:'archer' },
+    home:{ x:7.2, y:9.6 },
+    town:['활 시위 좀 풀고 왔어요', '화살이 모자라서 광장으로~', '딸기검객 또 던전 갔네', '같이 사냥하실 분?'],
+    dungeon:['원거리에서 쏠게요!', '이 거리면 맞겠죠', '드랍 잘 나오려나~', '별빛 꽃씨 나왔으면 좋겠다'] },
+  { id:'bot_starlight', name:'별빛법사', job:'mage', lv:12, av:'🐧',
+    look:{ hair:'#C9B6F5', shirt:'#C9B6F5', skin:'#FFE1C9', av:'🐧', job:'mage' },
+    home:{ x:4.4, y:10.6 },
+    town:['마법책 읽다가 나왔어요', '별빛이 좋은 밤이네요', '오늘은 마법탄 연습 중', '던전 분위기 어떤가요?'],
+    dungeon:['별빛 마법탄 갑니다', '한 방이면 충분해요', '마나가 아직 넉넉해요', '여기 몹 젠이 빠르네요'] },
+  { id:'bot_cloud', name:'구름힐러', job:'healer', lv:10, av:'🐣',
+    look:{ hair:'#E7B7C8', shirt:'#FFD98A', skin:'#FFE1C9', av:'🐣', job:'healer' },
+    home:{ x:8.6, y:10.4 },
+    town:['다들 체력 괜찮으세요?', '힐 필요한 분 있으면 말해요', '광장은 늘 따뜻하네요', '보스방 갈 때 불러 주세요'],
+    dungeon:['힐 갑니다~', '체력 채워 드려요 💖', '다치면 말해 주세요!', '보스 가기 전에 힐부터'] }
+];
+var BOT_SPD = 46;
+function spawnBots(){
+  S.bots = []; S.botFx = [];
+  AI_BOTS.forEach(function(d, i){
+    var inDungeon = (i === 3);            /* 처음엔 3명 광장 · 1명 던전 */
+    var hx = inDungeon ? 6.5 : d.home.x + 0.5;
+    var hy = inDungeon ? 15.6 : d.home.y + 0.8;
+    S.bots.push({
+      id:d.id, name:d.name, job:d.job, lv:d.lv, look:d.look, town:d.town, dungeon:d.dungeon,
+      map: inDungeon ? 'dungeon' : 'town',
+      x:hx*TILE, y:hy*TILE, hx:hx*TILE, hy:hy*TILE,
+      tx:null, ty:null, dir:'down', moving:false, step:rnd(10),
+      timer:0.8 + Math.random()*2.4,
+      stay:[22000, 15000, 28000, 19000][i] + Math.random()*6000,
+      leaving:false, atkCd:Math.random()*0.8, atkUntil:0, healCd:4 + Math.random()*4,
+      nextSay:3 + i*2.6 + Math.random()*4, bubble:'', bubbleUntil:0
+    });
+  });
+}
+function botSay(b, text, ms){
+  if(!text) return;
+  b.bubble = String(text).slice(0, 40);
+  b.bubbleUntil = Date.now() + (ms || 4200);
+}
+function botFace(b, x, y){
+  var dx = x - b.x, dy = y - b.y;
+  b.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+}
+function botMove(b, x, y, dt, spd){
+  var dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy);
+  if(d < 5){ b.moving = false; return true; }
+  var nx = b.x + dx/d*spd*dt, ny = b.y + dy/d*spd*dt, moved = false;
+  if(!solidPx(b.map, nx, b.y)){ b.x = nx; moved = true; }
+  if(!solidPx(b.map, b.x, ny)){ b.y = ny; moved = true; }
+  if(!moved){ b.moving = false; return true; }   /* 막히면 다른 목표 */
+  botFace(b, x, y);
+  b.moving = true; b.step += dt*6.4;
+  return false;
+}
+function botRandSpot(mapKey, b){
+  var r = (mapKey === 'town') ? { x0:2, y0:8, x1:10, y1:14 } : { x0:2, y0:4, x1:10, y1:16 };
+  for(var i=0;i<14;i++){
+    var tx = r.x0 + rnd(r.x1 - r.x0 + 1), ty = r.y0 + rnd(r.y1 - r.y0 + 1);
+    if(solidAt(mapKey, tx, ty)) continue;
+    var x = (tx + 0.5)*TILE, y = (ty + 0.8)*TILE;
+    if(b && Math.hypot(x - b.x, y - b.y) < 46) continue;
+    return { x:x, y:y };
+  }
+  return null;
+}
+function botHuntTarget(b){
+  if(b.map !== 'dungeon' || !S.monsters || (S.map !== 'dungeon')) return null;
+  var best = null, bs = 1e9;
+  for(var i=0;i<S.monsters.length;i++){
+    var m = S.monsters[i];
+    if(m.dead) continue;
+    var busy = 0;
+    for(var k=0;k<S.bots.length;k++){
+      var o = S.bots[k];
+      if(o === b || o.huntIdx !== i) continue;
+      busy = 1; break;
+    }
+    var d = Math.hypot(m.x - b.x, m.y - b.y) + (busy ? 220 : 0);
+    if(d < bs){ bs = d; best = { m:m, i:i }; }
+  }
+  b.huntIdx = best ? best.i : -1;
+  return best ? best.m : null;
+}
+function botAttack(b, m, tn){
+  var j = JOBS[b.job] || {};
+  var t = performance.now();
+  b.atkCd = (j.cd || 400)/1000 + 0.4 + Math.random()*0.6;
+  b.atkUntil = tn + 280;
+  b.moving = false;
+  botFace(b, m.x, m.y);
+  if(j.ranged){
+    S.botFx.push({ kind:'proj', sx:b.x, sy:b.y - 16, tx:m.x, ty:m.y - 12, t0:t,
+                   dur:200 + Math.random()*140, pkind:j.proj || 'light', col:j.col || '#FFE9A8' });
+  } else {
+    var v = (b.dir === 'left') ? [-1,0] : (b.dir === 'right') ? [1,0] : (b.dir === 'up') ? [0,-1] : [0,1];
+    S.botFx.push({ kind:'swing', x:b.x + v[0]*22, y:b.y - 12 + v[1]*14, dir:b.dir, t0:t, col:j.col || '#FFD678' });
+    S.botFx.push({ kind:'spark', x:m.x + (Math.random()-0.5)*8, y:m.y - 14, t0:t + 110, col:'#FFFFFF' });
+  }
+}
+function botMaybeHeal(b, tn){
+  if(b.job !== 'healer' || b.healCd > 0 || b.map !== 'dungeon') return;
+  b.healCd = 6 + Math.random()*5;
+  S.botFx.push({ kind:'heal', x:b.x, y:b.y - 6, t0:performance.now() });
+  if(Math.random() < 0.55) botSay(b, pick(['힐 갑니다~', '체력 채워 드려요 💖']), 2600);
+}
+/* 광장 최소 2명 · 던전 최소 1명이 남도록 오가게 한다 */
+function botWantsLeaving(b){
+  var same = 0;
+  S.bots.forEach(function(o){ if(o !== b && o.map === b.map && !o.leaving) same++; });
+  var need = (b.map === 'town') ? 2 : 1;
+  if(same < need){ b.stay = 12000 + Math.random()*11000; return; }
+  b.leaving = true; b.stay = 0; b.tx = null; b.ty = null;
+  botSay(b, (b.map === 'town') ? pick(['던전 좀 다녀올게요~', '사냥하러 갔다 올게!']) : pick(['이제 마을로 돌아갈래', '광장 가서 쉬어야지']), 3200);
+}
+function botSwitchMap(b){
+  var t = performance.now();
+  if(b.map === 'town'){
+    b.map = 'dungeon';
+    b.x = (6.5 + (Math.random()-0.5)*0.5)*TILE; b.y = 15.6*TILE;
+    b.stay = 20000 + Math.random()*18000;
+    botSay(b, pick(['던전 입장!', '사냥 시작~', '슬라임 어디 있지']), 3000);
+  } else {
+    b.map = 'town';
+    b.x = (9.5 + (Math.random()-0.5)*0.5)*TILE; b.y = 14.6*TILE;
+    b.stay = 16000 + Math.random()*16000;
+    botSay(b, pick(['마을 돌아왔어요', '광장이 좋네', '드랍은 그럭저럭']), 3000);
+  }
+  b.leaving = false; b.tx = null; b.ty = null; b.timer = 0.7 + Math.random(); b.huntIdx = -1; b.step = 0;
+  S.botFx.push({ kind:'spark', x:b.x, y:b.y - 16, t0:t, col:'#C9B6F5', big:true });
+}
+function updateBots(dt){
+  if(!S.bots || !S.bots.length) return;
+  var tn = Date.now();
+  for(var bi=0; bi<S.bots.length; bi++){
+    var b = S.bots[bi];
+    if(b.atkCd > 0) b.atkCd -= dt;
+    if(b.healCd > 0) b.healCd -= dt;
+    if(b.bubbleUntil <= tn) b.bubble = '';
+    /* 가끔 한마디 (광장·던전 어느 쪽이든, 동시에 2명까지만) */
+    b.nextSay -= dt;
+    if(b.nextSay <= 0){
+      b.nextSay = 9 + Math.random()*11;
+      var pool = (b.map === 'dungeon') ? b.dungeon : b.town;
+      if(b.bubbleUntil <= tn && pool && pool.length){
+        var talking = 0;
+        for(var ti=0; ti<S.bots.length; ti++) if(S.bots[ti].bubbleUntil > tn) talking++;
+        if(talking < 2) botSay(b, pick(pool), 4300);
+      }
+    }
+    /* 공격 모션 중엔 잠깐 멈춘다 */
+    if(b.atkUntil > tn){ b.moving = false; continue; }
+    /* 1) 맵 이동 중: 포탈까지 걸어가서 넘어간다 */
+    if(b.leaving){
+      var px = (b.map === 'town') ? 9.5 : 6.5, py = (b.map === 'town') ? 15.5 : 17.5;
+      if(botMove(b, px*TILE, py*TILE, dt, BOT_SPD)) botSwitchMap(b);
+      continue;
+    }
+    /* 2) 던전: 몬스터를 쫓아가 직업별 공격 모션 (HP·드랍은 건드리지 않음) */
+    if(b.map === 'dungeon'){
+      var m = botHuntTarget(b);
+      if(m){
+        var j = JOBS[b.job] || {};
+        var reach = j.ranged ? 116 : 50;
+        var dist = Math.hypot(m.x - b.x, m.y - 10 - b.y);
+        if(dist > reach) botMove(b, m.x, m.y - 4, dt, BOT_SPD);
+        else {
+          b.moving = false; botFace(b, m.x, m.y);
+          if(b.atkCd <= 0) botAttack(b, m, tn);
+        }
+        botMaybeHeal(b, tn);
+        b.stay -= dt*1000;
+        if(b.stay <= 0) botWantsLeaving(b);
+        continue;
+      }
+    }
+    /* 3) 그냥 돌아다니기 */
+    b.timer -= dt;
+    if(b.timer <= 0 || b.tx == null){
+      b.timer = 2.2 + Math.random()*3.6;
+      var sp = botRandSpot(b.map, b);
+      if(sp){ b.tx = sp.x; b.ty = sp.y; }
+    }
+    if(b.tx != null && botMove(b, b.tx, b.ty, dt, BOT_SPD*0.86)){
+      b.tx = null; b.ty = null; b.timer = Math.min(b.timer, 1.2 + Math.random()*2.2);
+    }
+    botMaybeHeal(b, tn);
+    b.stay -= dt*1000;
+    if(b.stay <= 0) botWantsLeaving(b);
+  }
+  if(S.botFx.length > 90) S.botFx.splice(0, S.botFx.length - 90);
+}
+/* 캔버스 위 AI 모험가 이름표 (NPC와 구분되는 민트 AI 배지) */
+function drawBotTag(c, x, y, b, x0, x1){
+  var j = JOBS[b.job] || {};
+  var label = (j.em ? j.em + ' ' : '') + b.name;
+  c.font = 'bold 8.5px "Gowun Dodum",sans-serif';
+  var bw = c.measureText('AI · ' + label).width + 14, bh = 15;
+  var bx = clamp(x - bw/2, (x0||0) + 3, (x1||400) - bw - 3), by = Math.round(y) - 66;
+  c.fillStyle = 'rgba(236,250,243,.97)';
+  rrPath(c, bx, by, bw, bh, 7); c.fill();
+  c.strokeStyle = 'rgba(150,214,180,.95)'; c.lineWidth = 1;
+  rrPath(c, bx + .5, by + .5, bw - 1, bh - 1, 7); c.stroke();
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillStyle = '#2F8A61';
+  c.fillText('AI', bx + 6, by + bh/2 + 1);
+  var nw = c.measureText('AI').width;
+  c.fillStyle = '#6B5450';
+  c.fillText(' · ' + label, bx + 6 + nw, by + bh/2 + 1);
+}
+/* AI 모험가 연출(휘두르기·화살·마법탄·힐) — 실제 피해/드랍과 무관한 순수 시각 효과 */
+function drawBotFx(c, t){
+  for(var i=S.botFx.length-1; i>=0; i--){
+    var f = S.botFx[i];
+    if(f.kind === 'swing'){
+      var k = (t - f.t0)/240;
+      if(k >= 1){ S.botFx.splice(i,1); continue; }
+      var base = f.dir === 'left' ? Math.PI : (f.dir === 'up' ? -Math.PI/2 : (f.dir === 'right' ? 0 : Math.PI/2));
+      c.save(); c.translate(f.x, f.y); c.rotate(base);
+      c.strokeStyle = 'rgba(255,255,255,' + (0.8*(1-k)) + ')'; c.lineWidth = 6 - 3*k;
+      c.beginPath(); c.arc(0, 0, 25 + 8*k, -0.9, 0.9); c.stroke();
+      c.globalAlpha = 0.75*(1-k); c.strokeStyle = f.col; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, 30 + 10*k, -0.72, 0.72); c.stroke();
+      c.restore();
+    } else if(f.kind === 'proj'){
+      var kp = (t - f.t0)/f.dur;
+      if(kp < 0) continue;
+      if(kp >= 1){
+        S.botFx.splice(i,1);
+        S.botFx.push({ kind:'spark', x:f.tx, y:f.ty, t0:t, col:f.col });
+        continue;
+      }
+      var px = f.sx + (f.tx - f.sx)*kp, py = f.sy + (f.ty - f.sy)*kp;
+      c.save(); c.translate(px, py);
+      if(f.pkind === 'arrow'){
+        c.rotate(Math.atan2(f.ty - f.sy, f.tx - f.sx));
+        c.fillStyle = '#B0795A'; c.fillRect(-9, -1.2, 15, 2.4);
+        c.fillStyle = '#FFE9A8';
+        c.beginPath(); c.moveTo(7, 0); c.lineTo(2, -3.4); c.lineTo(2, 3.4); c.closePath(); c.fill();
+      } else if(f.pkind === 'orb'){
+        c.fillStyle = 'rgba(201,182,245,.4)'; c.beginPath(); c.arc(0, 0, 10, 0, 6.3); c.fill();
+        c.fillStyle = '#C9B6F5'; c.beginPath(); c.arc(0, 0, 5.4, 0, 6.3); c.fill();
+        c.fillStyle = '#FFF'; c.beginPath(); c.arc(-1.6, -1.6, 1.9, 0, 6.3); c.fill();
+      } else {
+        c.fillStyle = 'rgba(255,214,168,.45)'; c.beginPath(); c.arc(0, 0, 9, 0, 6.3); c.fill();
+        c.fillStyle = '#FFE9A8'; c.beginPath(); c.arc(0, 0, 4.4, 0, 6.3); c.fill();
+        c.fillStyle = '#FFA9C6'; c.beginPath(); c.arc(0, -4.4, 2.2, 0, 6.3); c.fill();
+      }
+      c.restore();
+    } else if(f.kind === 'spark'){
+      var ks = (t - f.t0)/260;
+      if(ks < 0) continue;
+      if(ks >= 1){ S.botFx.splice(i,1); continue; }
+      var R = (f.big ? 17 : 8) * (0.45 + ks);
+      c.save(); c.globalAlpha = 1 - ks;
+      c.strokeStyle = '#FFF'; c.lineWidth = 1.7;
+      for(var si=0; si<4; si++){
+        var a = si*Math.PI/2 + ks*0.9;
+        c.beginPath();
+        c.moveTo(f.x + Math.cos(a)*R*0.32, f.y + Math.sin(a)*R*0.32);
+        c.lineTo(f.x + Math.cos(a)*R, f.y + Math.sin(a)*R);
+        c.stroke();
+      }
+      c.fillStyle = f.col || '#FFF';
+      c.beginPath(); c.arc(f.x, f.y, 2.4*(1-ks) + 0.7, 0, 6.3); c.fill();
+      c.restore();
+    } else if(f.kind === 'heal'){
+      var kh = (t - f.t0)/700;
+      if(kh < 0) continue;
+      if(kh >= 1){ S.botFx.splice(i,1); continue; }
+      c.save();
+      c.strokeStyle = 'rgba(143,217,188,' + (0.75*(1-kh)) + ')'; c.lineWidth = 2.6;
+      c.beginPath(); c.ellipse(f.x, f.y, 8 + 20*kh, 5 + 11*kh, 0, 0, 6.3); c.stroke();
+      c.strokeStyle = 'rgba(255,169,198,' + (0.55*(1-kh)) + ')'; c.lineWidth = 2;
+      c.beginPath(); c.ellipse(f.x, f.y, 4 + 30*kh, 3 + 16*kh, 0, 0, 6.3); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,' + (0.85*(1-kh)) + ')'; c.font = 'bold 11px Jua,sans-serif';
+      c.textAlign = 'center'; c.fillText('+', f.x, f.y - 24 - 16*kh);
+      c.restore();
+    }
+  }
+}
+function nearestBot(){
+  var best = null, bd = 52;
+  (S.bots || []).forEach(function(b){
+    if(b.map !== S.map) return;
+    var d = Math.hypot(b.x - S.px, b.y - S.py);
+    if(d < bd){ bd = d; best = b; }
+  });
+  return best;
+}
+/* 지금 이 화면에 함께 있는 사람 (실제 유저 + AI 모험가) */
+function peopleHere(){
+  var list = [];
+  Object.keys(S.others || {}).forEach(function(id){
+    var o = S.others[id];
+    if(!o || o.map !== S.map) return;
+    list.push({ id:id, nick:o.nick || '주민', avatar:o.avatar || '🐰', real:true });
+  });
+  (S.bots || []).forEach(function(b){
+    if(b.map !== S.map) return;
+    list.push({ id:b.id, nick:b.name, avatar:b.look.av, job:b.job, lv:b.lv, real:false });
+  });
+  return list;
+}
+function onlineCount(){ return peopleHere().length + ((S.me && S.map !== 'boss') ? 1 : 0); }
+/* 지도 이름표에 지금 이곳 인원(나 + 실제 유저 + AI 모험가)을 함께 보여 준다 */
+function paintMapLabel(){
+  var nm = $('mapName');
+  if(!nm || !S.me) return;
+  if(S.map !== 'town' && S.map !== 'dungeon'){ if(nm.textContent !== (S.mapLabel || '')) nm.textContent = S.mapLabel || ''; return; }
+  var txt = (S.mapLabel || '') + ' · ' + onlineCount() + '명';
+  if(nm.textContent !== txt) nm.textContent = txt;
+}
+function openBotCard(id){
+  var b = null;
+  (S.bots || []).forEach(function(x){ if(x.id === id) b = x; });
+  if(!b) return;
+  var j = JOBS[b.job] || {};
+  var h = '<div class="profilehead"><div class="face">' + esc(b.look.av) + '</div>' +
+    '<div style="font-family:Jua,sans-serif;font-size:19px">' + esc(b.name) + ' <span class="badge aibadge">AI 모험가</span></div>' +
+    (j.name ? '<span class="badge">' + j.em + ' ' + j.name + '</span> ' : '') +
+    '<div class="tiny">Lv.' + (b.lv || 1) + ' · ' + (b.map === 'dungeon' ? '지금 던전에서 사냥 중' : '지금 마을 광장에서 쉬는 중') + '</div></div>' +
+    '<div class="card soft" style="margin:9px 0"><div class="tiny" style="line-height:1.65;text-align:center">' +
+    esc(j.desc || '') + '<br>마을 광장과 던전을 오가며 놀고 있어요.<br>같이 사냥해도 몬스터는 각자 것이라 스틸 걱정이 없어요 🍀</div></div>' +
+    '<button class="btn ghost wide" id="sheetClose">닫기</button>';
+  openSheet(h);
 }
 
 /* ---------- look / sprites ---------- */
@@ -2476,7 +2827,18 @@ function renderWorld(t){
         c.beginPath(); c.ellipse(n.x, n.y + 1, 14, 6.5, 0, 0, 6.3); c.fill();
       }
       drawNpcTag(c, n.x, n.y, n, wx0, wx1);
-      if(n.bubble && n.bubbleUntil > Date.now()) drawBubble(c, n.x, n.y - 20, n.bubble, wx0, wx1);
+      if(n.bubble && n.bubbleUntil > Date.now()) drawBubble(c, n.x, n.y - 46, n.bubble, wx0, wx1);
+    });
+  }
+  /* AI 모험가 봇 (마을 광장·던전) */
+  if(S.bots && S.bots.length){
+    S.bots.forEach(function(b){
+      if(b.map !== S.map) return;
+      if(b.x < wx0-60 || b.y < wy0-90 || b.x > wx1+60 || b.y > wy1+80) return;
+      drawChar(c, b.x, b.y, b.dir, Math.floor(b.step), b.look, b.moving);
+      drawBotTag(c, b.x, b.y, b, wx0, wx1);
+      /* 이름표를 덮지 않게 말풍선은 이름표 위쪽에 띄운다 */
+      if(b.bubble && b.bubbleUntil > Date.now()) drawBubble(c, b.x, b.y - 46, b.bubble, wx0, wx1);
     });
   }
   /* target ring */
@@ -2540,6 +2902,7 @@ function renderWorld(t){
   drawSwings(c, t);
   drawShots(c, t);
   drawHeals(c, t);
+  drawBotFx(c, t);
 
   /* fx (damage numbers / gold) */
   for(var i=S.fxs.length-1;i>=0;i--){
@@ -2664,6 +3027,8 @@ function updateWorld(dt){
       }
     }
   }
+  /* AI 모험가 봇: 광장·던전을 오가며 걷고 사냥 모션·말풍선 */
+  updateBots(dt);
   /* 발사체 */
   updateShots(dt);
 
@@ -2797,16 +3162,19 @@ function updateTarget(){
     }
     return;
   }
-  var o = nearestPlayer(), np = nearestNpc();
-  if(o && o.map === S.map){
-    var dop = Math.hypot(o.x - S.px, o.y - S.py);
-    var dnp = np ? Math.hypot(np.x - S.px, np.y - S.py) : 999;
-    if(dnp < dop){
-      S.talkNpc = np.id; S.target = { kind:'npc', n:np }; setHint('인사 · ' + np.name); return;
-    }
+  var o = nearestPlayer(), np = nearestNpc(), bt = nearestBot();
+  /* 실제 유저 · 주민 NPC · AI 모험가 중 가장 가까운 한 명 */
+  var cands = [];
+  if(o && o.map === S.map) cands.push({ k:'player', d:Math.hypot(o.x - S.px, o.y - S.py) });
+  if(np) cands.push({ k:'npc', d:Math.hypot(np.x - S.px, np.y - S.py) });
+  if(bt) cands.push({ k:'bot', d:Math.hypot(bt.x - S.px, bt.y - S.py) });
+  cands.sort(function(a, b){ return a.d - b.d; });
+  if(cands.length){
+    var c0 = cands[0].k;
+    if(c0 === 'npc'){ S.talkNpc = np.id; S.target = { kind:'npc', n:np }; setHint('인사 · ' + np.name); return; }
+    if(c0 === 'bot'){ S.talkNpc = ''; S.target = { kind:'bot', b:bt }; setHint('프로필 · ' + bt.name); return; }
     S.talkNpc = ''; S.target = { kind:'player', o:o }; setHint('프로필 · ' + (o.nick || '주민')); return;
   }
-  if(np){ S.talkNpc = np.id; S.target = { kind:'npc', n:np }; setHint('인사 · ' + np.name); return; }
   S.talkNpc = '';
   S.target = null;
   setHint('');
@@ -2831,6 +3199,7 @@ function doAction(){
   if(t.kind === 'monster'){ attackMonster(t.m); return; }
   if(t.kind === 'plot'){ tapPlot(t.i); return; }
   if(t.kind === 'npc'){ openNpcTalk(t.n); return; }
+  if(t.kind === 'bot'){ openBotCard(t.b.id); return; }
   if(t.kind === 'player'){ missionStep(3); openProfile(t.o.id); return; }
 }
 
@@ -2885,10 +3254,12 @@ function enterMap(key){
   S.dir = 'down'; S.moving = false;
   var nm = $('mapName');
   if(nm){
-    nm.textContent = (key === 'dungeon')
+    S.mapLabel = (key === 'dungeon')
       ? ('던전 · ' + dungeonOf(S.tier || 1).tierName + ' · 말랑 동굴')
       : m.name;
+    nm.textContent = S.mapLabel;
     nm.style.display = (key === 'boss' ? 'none' : '');
+    paintMapLabel();
   }
   var dn = $('dgnNote');
   if(dn){
@@ -2902,6 +3273,8 @@ function enterMap(key){
   }
   S.bubbles = {};
   S.shots = []; S.swings = []; S.target = null; S.talkNpc = '';
+  S.botFx = [];
+  if(!S.bots || !S.bots.length) spawnBots();
   spawnMonsters(key);
   spawnNpcs(key);
   if(key === 'farm'){ loadFarm(); missionStep(1); }
@@ -4166,8 +4539,22 @@ async function loadFriends(){
     }
   });
 }
+function onlineHereHtml(){
+  var here = peopleHere();
+  var label = (S.map === 'dungeon') ? '던전' : (S.map === 'town' ? '마을 광장' : ((MAPS[S.map] || {}).name || ''));
+  var h = '<h2 class="sec">🌱 지금 ' + esc(label) + ' <span class="badge mint">' + (here.length + 1) + '명</span></h2>';
+  h += '<div class="whorow">';
+  h += '<span class="whochip you">' + esc((S.me && S.me.avatar) || '🐰') + ' 나</span>';
+  here.forEach(function(p){
+    if(p.real) h += '<button class="whochip" data-who="' + p.id + '">' + esc(p.avatar) + ' ' + esc(p.nick) + '</button>';
+    else h += '<button class="whochip aibot" data-bot="' + p.id + '">' + esc(p.avatar) + ' ' + esc(p.nick) + '<i>AI</i></button>';
+  });
+  h += '</div>';
+  if(!here.length) h += '<div class="whoempty">지금은 나 혼자 있어요. AI 모험가들이 광장과 던전을 오가고 있어요 🌸</div>';
+  return h;
+}
 function openFriends(){
-  var h = destinyHtml();
+  var h = onlineHereHtml() + destinyHtml();
   var partner = S.social && S.social.partner;
   if(partner){
     h += '<div class="card soft" style="margin-bottom:9px;display:flex;gap:9px;align-items:center;background:linear-gradient(135deg,#FFF1F7,#F1EAFF)">' +
@@ -4232,6 +4619,12 @@ function openFriends(){
   });
   document.querySelectorAll('[data-frej]').forEach(function(b){
     b.onclick = function(){ respondFriend(b.getAttribute('data-frej'), false); };
+  });
+  document.querySelectorAll('[data-who]').forEach(function(b){
+    b.onclick = function(){ openProfile(b.getAttribute('data-who')); };
+  });
+  document.querySelectorAll('[data-bot]').forEach(function(b){
+    b.onclick = function(){ openBotCard(b.getAttribute('data-bot')); };
   });
   document.querySelectorAll('[data-cacc]').forEach(function(b){
     b.onclick = function(){ respondConfess(b.getAttribute('data-cacc'), true); };
@@ -5080,6 +5473,7 @@ function uiTick(){
   if(!S.me) return;
   updateHpHud();
   if(S.map === 'boss') renderBossHud();
+  paintMapLabel();
   var hb = $('healBtn');
   if(hb){
     var isHealer = S.me.job === 'healer';
@@ -5216,6 +5610,7 @@ async function doJoin(){
 function enter(me, pin){
   S.me = me; S.pin = pin;
   S.equips = [];
+  S.bots = []; S.botFx = [];
   S.maxHp = maxHpFor(me.job, me.level, me.armor_lv, me.armor_grade); S.hp = S.maxHp;
   S.mission = me.mission_done || 0;
   S.social = null; S.couples = {};
