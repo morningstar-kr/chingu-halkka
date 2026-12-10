@@ -25,7 +25,9 @@
   --shadow:0 3px 0 #F0DFD3;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%}
+/* 인앱 브라우저(스레드·인스타)의 상·하단 바가 있어도 화면이 넘치지 않게 — html/body 는 스크롤 금지 */
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none;overscroll-behavior-y:none;overflow:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   color:var(--ink);
@@ -39,7 +41,7 @@ body{
 }
 button,input,textarea,select{font-family:inherit;color:inherit}
 .app{
-  max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+  max-width:480px;margin:0 auto;height:100vh;height:100dvh;height:var(--app-h,100dvh);display:flex;flex-direction:column;
   background:
     radial-gradient(500px 260px at 0% 0%, rgba(255,224,204,.55), transparent 70%),
     radial-gradient(460px 300px at 100% 20%, rgba(228,218,251,.5), transparent 70%),
@@ -399,6 +401,13 @@ h2.sec:first-child{margin-top:2px}
 @media (max-width:389px){
   .hud .logo .lt{display:none}
 }
+/* 320px 폭(인앱 브라우저 좁은 화면)에서 HUD 가 옆으로 넘치지 않게 */
+@media (max-width:359px){
+  .gameapp .hud{gap:2px;padding:0 4px;overflow:hidden}
+  .hud .pill{font-size:10px;padding:1px 5px;gap:2px}
+  .hud .icobtn{width:24px;height:24px;border-radius:8px;font-size:13px;flex:0 0 auto}
+  .hud .logo{font-size:12px}
+}
 
 /* ---------- 등급 장비 / 경매장 ---------- */
 .gtag{font-family:'Jua',sans-serif;font-size:9.5px;line-height:1.2;padding:1px 6px 2px;border-radius:999px;
@@ -472,7 +481,7 @@ h2.sec:first-child{margin-top:2px}
 .mask{position:fixed;inset:0;background:rgba(95,75,71,.34);backdrop-filter:blur(2px);z-index:60;
   display:flex;align-items:flex-end;justify-content:center;animation:fade .16s}
 .sheet{width:100%;max-width:480px;background:var(--cream);border-radius:24px 24px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
-  max-height:88dvh;overflow-y:auto;animation:up .22s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 -6px 30px rgba(150,120,110,.2)}
+  max-height:88vh;max-height:88dvh;max-height:calc(var(--app-h,100dvh) * .88);overflow-y:auto;animation:up .22s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 -6px 30px rgba(150,120,110,.2)}
 @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
 .sheet .handle{width:44px;height:5px;border-radius:999px;background:#E6D4C8;margin:0 auto 10px}
 .sheet h3{font-family:'Jua',sans-serif;font-weight:400;font-size:18px;margin:0 0 10px;color:#7A625D;text-align:center}
@@ -495,8 +504,9 @@ h2.sec:first-child{margin-top:2px}
 
 /* ===== 친구할까 — 2D 탑다운 게임 화면 ===== */
 body{overflow:hidden}
-.gameapp{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;
-  background:#A9D9BC;overflow:hidden}
+.gameapp{max-width:480px;margin:0 auto;height:100vh;height:100dvh;height:var(--app-h,100dvh);
+  display:flex;flex-direction:column;position:relative;background:#A9D9BC;overflow:hidden;
+  overscroll-behavior:none;touch-action:manipulation}
 
 /* top HUD */
 .hud{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:5px;padding:0 8px;
@@ -510,7 +520,8 @@ body{overflow:hidden}
 .icobtn:active{transform:translateY(2px);box-shadow:none}
 
 /* world */
-.world{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#A9D9BC;touch-action:none}
+.world{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#A9D9BC;
+  touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .world canvas{display:block;width:100%;height:100%}
 .mapname{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);
   border:1.5px solid #fff;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700;color:#7A625D;
@@ -536,7 +547,8 @@ body{overflow:hidden}
 .chatrow input:focus{border-color:var(--pink)}
 .chatrow .sendbtn{width:40px;height:40px;border-radius:50%;border:none;background:linear-gradient(180deg,#FFD3E2,#FFA9C6);
   box-shadow:0 3px 0 #F0A0BE;color:#fff;font-size:15px}
-.padrow{display:flex;align-items:center;justify-content:space-between}
+.padrow{display:flex;align-items:center;justify-content:space-between;
+  touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dpad{position:relative;width:114px;height:114px;flex:0 0 auto}
 .dbtn{position:absolute;width:38px;height:38px;border-radius:13px;background:#fff;border:2px solid var(--line);
   box-shadow:0 3px 0 #EFDCD0;font-size:14px;color:#A08D88;display:flex;align-items:center;justify-content:center;padding:0}
@@ -545,7 +557,7 @@ body{overflow:hidden}
 .dcenter{position:absolute;left:38px;top:38px;width:38px;height:38px;border-radius:50%;
   background:rgba(255,255,255,.5);border:2px dashed #EED9CB}
 .abtn{width:86px;height:86px;border-radius:50%;border:3px solid #fff;touch-action:none;
-  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none;
   background:linear-gradient(180deg,#FFD3E2,#FF9CBE);box-shadow:0 5px 0 #E78FAE,0 8px 16px rgba(231,143,174,.35);
   color:#fff;font-family:'Jua',sans-serif;font-size:28px;line-height:1;transition:transform .06s;padding:0}
 .abtn:active,.abtn.on{transform:translateY(4px);box-shadow:0 1px 0 #E78FAE}
@@ -588,7 +600,7 @@ body{overflow:hidden}
 .bosshud .pm.down{opacity:.55}
 .bosshud .pm.down .pb>i{background:#D9B6C0}
 .bosshud .pm.me{outline:2px solid rgba(255,255,255,.95)}
-.healbtn{width:62px;height:62px;border-radius:50%;border:3px solid #fff;margin-right:8px;
+.healbtn{width:62px;height:62px;border-radius:50%;border:3px solid #fff;margin-right:8px;touch-action:none;-webkit-touch-callout:none;
   background:linear-gradient(180deg,#DFF8EC,#B6EBD4);box-shadow:0 4px 0 #9BD6BC,0 6px 14px rgba(120,190,160,.28);
   color:#2F8F6B;font-family:'Jua',sans-serif;font-size:19px;line-height:1;display:none;flex-direction:column;
   align-items:center;justify-content:center;padding:0}
@@ -602,7 +614,8 @@ body{overflow:hidden}
 .killbanner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 /* ===== 초보 미션 바 ===== */
-.missionbar{position:absolute;left:8px;right:8px;top:30px;z-index:4;display:none;align-items:center;gap:6px;
+/* 초보 미션 바는 맵을 덮지 않도록 HUD 아래 한 줄(flex)로 들어간다 */
+.missionbar{position:relative;flex:0 0 auto;margin:5px 10px 0;z-index:4;display:none;align-items:center;gap:6px;
   height:27px;padding:0 8px 0 4px;border-radius:999px;background:rgba(255,251,247,.95);
   border:1.5px solid #fff;box-shadow:0 2px 9px rgba(150,120,110,.2);pointer-events:none;
   transition:opacity .4s,transform .4s}
@@ -646,7 +659,7 @@ body{overflow:hidden}
 .confesscard .ct{font-size:12.5px;font-weight:700;line-height:1.5;color:#9C4368}
 
 /* join overlay */
-.joinview{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:center;gap:10px;
+.joinview{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:10px;
   padding:16px 14px 20px;overflow-y:auto;background:
   radial-gradient(500px 300px at 20% 0%,#FFE9DB,transparent 65%),
   radial-gradient(500px 320px at 90% 20%,#E7DDFB,transparent 60%),var(--cream)}
@@ -664,7 +677,6 @@ body{overflow:hidden}
   padding:4px 11px;color:#fff;font-size:9.5px;font-weight:700;white-space:nowrap;pointer-events:none;
   box-shadow:0 2px 8px rgba(60,40,60,.18)}
 .dgnnote.on{display:block}
-.world.dgnmode .missionbar{top:70px}
 .world.dgnmode .hint{top:100px}
 .pchip{position:absolute;top:6px;right:8px;z-index:5;display:flex;align-items:center;gap:3px;
   height:26px;padding:0 9px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.93);
@@ -701,8 +713,8 @@ body{overflow:hidden}
 .chattabs button.on{background:linear-gradient(180deg,#FFE1EC,#FFCFE0);color:#C4567B;border-color:#FFC6D8}
 
 /* ===== 부드러운 원형 조이스틱 ===== */
-.joy{position:relative;width:124px;height:124px;flex:0 0 auto;touch-action:none;
-  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.joy{position:relative;width:124px;height:124px;flex:0 0 auto;touch-action:none;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .joyring{position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle at 50% 42%,#FFFFFF,#FFF4EA 72%,#FFF0E4);
   border:2px dashed #EED9CB;box-shadow:0 3px 0 #EFDCD0,inset 0 2px 6px rgba(210,180,165,.18)}
@@ -737,6 +749,12 @@ body{overflow:hidden}
     <button class="icobtn" id="btnMe" title="내 프로필">🪞</button>
   </div>
 
+  <!-- 초보 미션 바: 맵 위에 겹치지 않게 HUD 바로 아래 한 줄로 -->
+    <div class="missionbar" id="missionBar">
+      <span class="mchip">초보 미션</span>
+      <span class="mtxt" id="missionTxt"></span>
+      <span class="mdots" id="missionDots"><i></i><i></i><i></i></span>
+    </div>
   <!-- ===== WORLD ===== -->
   <div class="world" id="world">
     <canvas id="cv"></canvas>
@@ -744,11 +762,6 @@ body{overflow:hidden}
     <div class="sandbox-float"><span class="sandbox-badge" id="sandboxBadge" title="테스트 서버 — 누르면 테스트 골드 +1000">🧪 테스트</span></div>
     <button class="pchip" id="btnParty" title="자유 파티">🤝<span class="pn" id="partyN" style="display:none">0</span></button>
     <div class="dgnnote" id="dgnNote">같은 단계 유저끼리 보여요 · 몬스터 스틸은 없어요</div>
-    <div class="missionbar" id="missionBar">
-      <span class="mchip">초보 미션</span>
-      <span class="mtxt" id="missionTxt"></span>
-      <span class="mdots" id="missionDots"><i></i><i></i><i></i></span>
-    </div>
     <div class="hint" id="hint" style="display:none">A 버튼을 눌러요</div>
     <div class="bosshud" id="bossHud" style="display:none">
       <div class="brow"><span class="bname" id="bossName">왕 젤리 슬라임</span><span class="bcount" id="bossCount">0/4명</span></div>
@@ -1348,9 +1361,11 @@ function updateBots(dt){
 function drawBotTag(c, x, y, b, x0, x1){
   var j = JOBS[b.job] || {};
   var label = (j.em ? j.em + ' ' : '') + b.name;
+  var u = uiAnchor(c, x, y), k = (CAM.s || 1) / u;
   c.font = 'bold 8.5px "Gowun Dodum",sans-serif';
   var bw = c.measureText('AI · ' + label).width + 14, bh = 15;
-  var bx = clamp(x - bw/2, (x0||0) + 3, (x1||400) - bw - 3), by = Math.round(y) - 66;
+  var lo = uiX(x0 == null ? 0 : x0, x, u) + 3, hi = uiX(x1 == null ? 400 : x1, x, u) - bw - 3;
+  var bx = clamp(-bw/2, Math.min(lo, hi), Math.max(lo, hi)), by = Math.round(-66*k);
   c.fillStyle = 'rgba(236,250,243,.97)';
   rrPath(c, bx, by, bw, bh, 7); c.fill();
   c.strokeStyle = 'rgba(150,214,180,.95)'; c.lineWidth = 1;
@@ -1361,6 +1376,7 @@ function drawBotTag(c, x, y, b, x0, x1){
   var nw = c.measureText('AI').width;
   c.fillStyle = '#6B5450';
   c.fillText(' · ' + label, bx + 6 + nw, by + bh/2 + 1);
+  c.restore();
 }
 /* AI 모험가 연출(휘두르기·화살·마법탄·힐) — 실제 피해/드랍과 무관한 순수 시각 효과 */
 function drawBotFx(c, t){
@@ -2394,7 +2410,7 @@ function drawHeals(c, t){
 /* ============================================================
    친구할까 — part 2: world render / input / realtime / UI
    ============================================================ */
-var CV = null, CVX = null, CAM = {x:0,y:0};
+var CV = null, CVX = null, CAM = {x:0,y:0,s:1};
 var KS = {up:false,down:false,left:false,right:false};
 var lastTs = 0, lastNet = 0, lastAtk = 0;
 
@@ -2407,14 +2423,49 @@ function fitCanvas(){
   if(!CV) CV = $('cv');
   if(!CV) return;
   var w = CV.parentElement;
-  var cw = w.clientWidth, ch = w.clientHeight;
+  var cw = Math.max(1, Math.round(w.clientWidth || window.innerWidth || 320));
+  var ch = Math.max(1, Math.round(w.clientHeight || 240));
   var dpr = Math.min(2, window.devicePixelRatio || 1);
   CV.width = Math.round(cw*dpr); CV.height = Math.round(ch*dpr);
   CV.style.width = cw+'px'; CV.style.height = ch+'px';
   CVX = CV.getContext('2d');
   CVX.setTransform(dpr,0,0,dpr,0,0);
-  CV._w = cw; CV._h = ch;
+  CV._w = cw; CV._h = ch; CV._dpr = dpr;
 }
+/* 화면에 보이는 높이 — 인앱 브라우저의 상·하단 바까지 반영한 visualViewport 기준.
+   CSS 의 --app-h 로 넣어 100dvh 가 어긋나는 웹뷰에서도 게임 틀 전체가 한 화면에 들어간다. */
+function viewportHeightPx(){
+  var vv = window.visualViewport;
+  var h = Math.round((vv && vv.height) ? vv.height : (window.innerHeight || 0));
+  if(!(h > 120)) h = Math.round(window.innerHeight || 0);
+  return h;
+}
+function applyViewportHeight(){
+  try{ document.documentElement.style.setProperty('--app-h', viewportHeightPx() + 'px'); }catch(e){}
+}
+/* 마을 전체가 화면 안에 들어오도록 축소(contain) — 짧은 화면에서도 맵 4변이 잘리지 않는다 */
+function fitCamera(vw, vh, mw, mh){
+  var pad = 10;   /* 맵 테두리 나무·울타리가 잘리지 않게 남기는 여백(px) */
+  var s = Math.min((vw - pad) / Math.max(1, mw), (vh - pad) / Math.max(1, mh));
+  if(!isFinite(s) || s <= 0) s = 1;
+  s = Math.max(0.3, Math.min(1, s));
+  CAM.s = s;
+  CAM.x = (mw - vw / s) / 2;
+  CAM.y = (mh - vh / s) / 2;
+}
+/* 월드가 축소돼도 이름표·말풍선·포탈 이름은 화면 크기 그대로 읽히게 하는 UI 레이어 */
+function uiFontScale(){ return Math.max(0.82, Math.min(1, CAM.s || 1)); }
+function uiAnchor(c, x, y){
+  var s = CAM.s || 1, dpr = (CV && CV._dpr) || 1;
+  var u = uiFontScale();
+  c.save();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.scale(u, u);
+  c.translate((x - CAM.x) * s / u, (y - CAM.y) * s / u);
+  return u;
+}
+/* 월드 좌표 -> UI 레이어 로컬 좌표 */
+function uiX(worldX, anchorX, u){ return (worldX - anchorX) * (CAM.s || 1) / (u || 1); }
 
 /* ---------------- world render ---------------- */
 function tileAt(map, tx, ty){
@@ -2603,15 +2654,19 @@ function drawPortal(c, p, t){
   c.beginPath(); c.ellipse(x, y, 16, 9, 0, 0, 6.3); c.fill();
   c.fillStyle = p.col;
   c.beginPath(); c.ellipse(x, y, 12, 6.5, 0, 0, 6.3); c.fill();
+  /* 포탈 아이콘과 이름은 화면 크기 고정(축소된 맵에서도 읽히게) */
+  var u = uiAnchor(c, x, y), k = (CAM.s || 1) / u;
   c.fillStyle = '#fff';
   c.font = '10px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(p.to === 'town' ? '🏡' : (p.to === 'farm' ? '🌱' : (p.to === 'boss' ? '👑' : '⚔️')), x, y + 0.5);
+  c.fillText(p.to === 'town' ? '🏡' : (p.to === 'farm' ? '🌱' : (p.to === 'boss' ? '👑' : '⚔️')), 0, 0.5*k);
   /* label */
+  c.font = '9px "Gowun Dodum",sans-serif';
   var lw = c.measureText(p.label).width;
   c.fillStyle = 'rgba(255,255,255,.9)';
-  rrPath(c, x - 26, y - 26, 52, 13, 6); c.fill();
-  c.fillStyle = '#6B5450'; c.font = '9px "Gowun Dodum",sans-serif';
-  c.fillText(p.label, x, y - 19);
+  rrPath(c, -Math.max(26, lw/2 + 6), -26*k, Math.max(52, lw + 12), 13, 6); c.fill();
+  c.fillStyle = '#6B5450';
+  c.fillText(p.label, 0, -19*k);
+  c.restore();
 }
 function drawPlot(c, i, plot, t){
   var x = plot.x*TILE - 6, y = plot.y*TILE - 6, W = TILE + 12;
@@ -2656,6 +2711,7 @@ function drawPlot(c, i, plot, t){
   }
 }
 function drawBubble(c, x, y, text, x0, x1){
+  var u = uiAnchor(c, x, y), k = (CAM.s || 1) / u;
   c.font = '10px "Gowun Dodum",sans-serif';
   var maxW = 112, words = String(text).split(''), lines = [], cur = '';
   for(var i=0;i<words.length;i++){
@@ -2667,20 +2723,24 @@ function drawBubble(c, x, y, text, x0, x1){
   for(i2=0;i2<lines.length;i2++) bw = Math.max(bw, c.measureText(lines[i2]).width);
   bw += 12;
   var bh = lines.length*lh + 8;
-  var bx = clamp(x - bw/2, (x0||0) + 4, (x1||400) - bw - 4), by = y - bh - 26;
+  var lo = uiX(x0 == null ? 0 : x0, x, u) + 4, hi = uiX(x1 == null ? 400 : x1, x, u) - bw - 4;
+  var bx = clamp(-bw/2, Math.min(lo, hi), Math.max(lo, hi)), by = -bh - 26*k;
   c.fillStyle = 'rgba(255,255,255,.96)';
   rrPath(c, bx, by, bw, bh, 8); c.fill();
-  c.beginPath(); c.moveTo(x - 4, by + bh); c.lineTo(x + 4, by + bh); c.lineTo(x, by + bh + 5); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(-4, by + bh); c.lineTo(4, by + bh); c.lineTo(0, by + bh + 5); c.closePath(); c.fill();
   c.fillStyle = '#5F4B47'; c.textAlign = 'left'; c.textBaseline = 'top';
   for(i2=0;i2<lines.length;i2++) c.fillText(lines[i2], bx + 6, by + 5 + i2*lh);
+  c.restore();
 }
 /* ---------- NPC 이름표 / 마을 밖 풍경 ---------- */
 function drawNpcTag(c, x, y, n, x0, x1){
   var label = (n.em ? n.em + ' ' : '') + n.name;
+  var u = uiAnchor(c, x, y), k = (CAM.s || 1) / u;
   c.font = 'bold 8.5px "Gowun Dodum",sans-serif';
   var full = 'NPC · ' + label;
   var bw = c.measureText(full).width + 14, bh = 15;
-  var bx = clamp(x - bw/2, (x0||0) + 3, (x1||400) - bw - 3), by = Math.round(y) - 66;
+  var lo = uiX(x0 == null ? 0 : x0, x, u) + 3, hi = uiX(x1 == null ? 400 : x1, x, u) - bw - 3;
+  var bx = clamp(-bw/2, Math.min(lo, hi), Math.max(lo, hi)), by = Math.round(-66*k);
   c.fillStyle = 'rgba(240,235,255,.97)';
   rrPath(c, bx, by, bw, bh, 7); c.fill();
   c.strokeStyle = 'rgba(190,170,235,.95)'; c.lineWidth = 1;
@@ -2691,6 +2751,7 @@ function drawNpcTag(c, x, y, n, x0, x1){
   var nw = c.measureText('NPC').width;
   c.fillStyle = '#6B5450';
   c.fillText(' · ' + label, bx + 6 + nw, by + bh/2 + 1);
+  c.restore();
 }
 function drawMeadowTile(c, tx, ty, px, py, stone){
   if(stone){
@@ -2721,17 +2782,18 @@ function drawMeadowTile(c, tx, ty, px, py, stone){
   }
 }
 /* 마을 밖 여백을 민트 빈칸 대신 ‘울타리 밖 들판’으로 채운다 */
+/* vw/vh 는 월드 단위로 보이는 영역 크기 (카메라 스케일 적용 후). 모든 좌표는 월드 좌표로 그린다. */
 function drawOutskirts(c, map, vw, vh, t){
   var mw = map.w*TILE, mh = map.h*TILE;
   var stone = (map.kind === 'stone');
   c.fillStyle = stone ? '#AFA49D' : '#A9D9BC';
-  c.fillRect(0, 0, vw, vh);
+  c.fillRect(CAM.x - 8, CAM.y - 8, vw + 16, vh + 16);
   var x0 = Math.floor(CAM.x/TILE) - 1, y0 = Math.floor(CAM.y/TILE) - 1;
   var x1 = Math.ceil((CAM.x+vw)/TILE) + 1, y1 = Math.ceil((CAM.y+vh)/TILE) + 1;
   for(var ty = y0; ty <= y1; ty++){
     for(var tx = x0; tx <= x1; tx++){
       if(tx >= 0 && ty >= 0 && tx < map.w && ty < map.h) continue;
-      drawMeadowTile(c, tx, ty, Math.round(tx*TILE - CAM.x), Math.round(ty*TILE - CAM.y), stone);
+      drawMeadowTile(c, tx, ty, tx*TILE, ty*TILE, stone);
     }
   }
   /* 울타리 밖 먼 나무들 (화면 밖이면 그리지 않음) */
@@ -2740,8 +2802,8 @@ function drawOutskirts(c, map, vw, vh, t){
                 [mw+52,-30],[mw+52,mh*0.3],[mw+52,mh*0.7],[mw+52,mh+26],
                 [-30,mh+44],[mw*0.35,mh+46],[mw*0.7,mh+46],[-30,-40],[mw*0.4,-42],[mw*0.75,-42]];
     offs.forEach(function(o, i){
-      var sx = o[0] - CAM.x, sy = o[1] - CAM.y;
-      if(sx < -30 || sy < -40 || sx > vw + 30 || sy > vh + 40) return;
+      var sx = o[0], sy = o[1];
+      if(sx < CAM.x - 60 || sy < CAM.y - 60 || sx > CAM.x + vw + 60 || sy > CAM.y + vh + 60) return;
       drawTree(c, sx, sy, 0.8 + (i % 3) * 0.07);
     });
   }
@@ -2750,7 +2812,7 @@ function drawOutskirts(c, map, vw, vh, t){
   c.shadowColor = stone ? 'rgba(60,50,45,.35)' : 'rgba(52,92,70,.3)';
   c.shadowBlur = 14;
   c.fillStyle = 'rgba(0,0,0,.01)';
-  c.fillRect(-CAM.x, -CAM.y, mw, mh);
+  c.fillRect(0, 0, mw, mh);
   c.restore();
 }
 function renderWorld(t){
@@ -2760,10 +2822,11 @@ function renderWorld(t){
   if(shk.x || shk.y){ c.save(); c.translate(shk.x, shk.y); }
   var map = MAPS[S.map];
   var mw = map.w*TILE, mh = map.h*TILE;
-  /* 고정 카메라: 마을이 화면 한가운데 오도록 (screen = world - CAM) */
-  CAM.x = (mw - vw)/2;
-  CAM.y = (mh - vh)/2;
-  var wx0 = CAM.x, wy0 = CAM.y, wx1 = CAM.x + vw, wy1 = CAM.y + vh;
+  /* 고정 카메라: 마을 전체가 화면 한가운데 들어오도록 축소·배치 (screen = (world - CAM) * s) */
+  fitCamera(vw, vh, mw, mh);
+  var zoom = CAM.s || 1;
+  var vwu = vw / zoom, vhu = vh / zoom;   /* 화면에 보이는 월드 영역 크기 */
+  var wx0 = CAM.x, wy0 = CAM.y, wx1 = CAM.x + vwu, wy1 = CAM.y + vhu;
   if(map.kind === 'boss'){
     var vg = c.createRadialGradient(vw/2, vh*0.42, 40, vw/2, vh*0.5, Math.max(vw, vh)*0.8);
     vg.addColorStop(0, '#5D5375');
@@ -2775,13 +2838,13 @@ function renderWorld(t){
       c.fillStyle = 'rgba(255,222,240,' + (0.05 + (si % 4) * 0.035) + ')';
       c.beginPath(); c.arc(sx, sy, 0.9 + (si % 3) * 0.7, 0, 6.3); c.fill();
     }
-  } else {
-    drawOutskirts(c, map, vw, vh, t);
   }
 
   /* 이 아래는 모두 월드 좌표로 그린다 */
   c.save();
+  c.scale(zoom, zoom);
   c.translate(-CAM.x, -CAM.y);
+  if(map.kind !== 'boss') drawOutskirts(c, map, vwu, vhu, t);
 
   var x0 = Math.floor(wx0/TILE) - 1, y0 = Math.floor(wy0/TILE) - 1;
   var x1 = Math.ceil(wx1/TILE) + 1, y1 = Math.ceil(wy1/TILE) + 1;
@@ -2892,12 +2955,14 @@ function renderWorld(t){
     if(o.nick){
       var jem = (JOBS[o.job] || {}).em || '';
       var label = (S.couples[o.id] ? '💞 ' : '') + (jem ? jem + ' ' : '') + o.nick;
+      var lU = uiAnchor(c, sx, sy), lK = (CAM.s || 1) / lU;
       c.font = '9px "Gowun Dodum",sans-serif';
       var tw = c.measureText(label).width;
       c.fillStyle = 'rgba(255,255,255,.92)';
-      rrPath(c, sx - tw/2 - 4, sy - 48, tw + 8, 13, 6); c.fill();
+      rrPath(c, -tw/2 - 4, -48*lK, tw + 8, 13, 6); c.fill();
       c.fillStyle = '#6B5450'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(label, sx, sy - 41);
+      c.fillText(label, 0, -41*lK);
+      c.restore();
     }
     drawChar(c, sx, sy, o.dir || 'down', o.step || 0, lk, !!o.moving);
     var b = S.bubbles[id];
@@ -2922,13 +2987,13 @@ function renderWorld(t){
     var f = S.fxs[i];
     var age = (t - f.t0)/700;
     if(age > 1){ S.fxs.splice(i,1); continue; }
-    c.save();
+    uiAnchor(c, f.x, f.y - age*26);
     c.globalAlpha = 1 - age;
     c.font = 'bold 13px Jua, sans-serif'; c.textAlign = 'center';
     c.fillStyle = f.col || '#E2768F';
     c.strokeStyle = '#fff'; c.lineWidth = 3;
-    c.strokeText(f.text, f.x, f.y - age*26);
-    c.fillText(f.text, f.x, f.y - age*26);
+    c.strokeText(f.text, 0, 0);
+    c.fillText(f.text, 0, 0);
     c.restore();
   }
   c.restore();
@@ -3295,47 +3360,73 @@ function enterMap(key){
   joinChannel(key);
 }
 
-/* ---- 🕹️ 아날로그 조이스틱 (360도·대각선, 데드존 작게) ---- */
-var JOY = { active:false, id:null, cx:0, cy:0, r:46 };
+/* ---- 🕹️ 아날로그 조이스틱 (360도·대각선, 데드존 작게) ----
+   인앱 브라우저 멀티터치 대응:
+   * 왼손 조이스틱과 오른손 A 버튼을 pointerId 로 따로 기억해 서로 끝내지 않게 한다
+   * pointercancel / 창 포커스 이탈 / 탭 전환에서도 입력을 반드시 초기화한다(계속 걷기 방지)
+   * setPointerCapture 는 되는 경우에만 쓰고, 실패해도 window 추적 경로로 이어서 동작한다 */
+var JOY = { active:false, id:null, pid:null, cx:0, cy:0, r:46 };
+function joyPoint(e){
+  if(e && e.clientX != null) return { x:e.clientX, y:e.clientY };
+  if(e && e.touches && e.touches.length){
+    var t0 = null;
+    for(var i=0;i<e.touches.length;i++){ if(e.touches[i].identifier === JOY.id){ t0 = e.touches[i]; break; } }
+    t0 = t0 || e.touches[0];
+    return { x:t0.clientX, y:t0.clientY };
+  }
+  return null;
+}
 function joyStart(e){
   var el = $('joy'); if(!el) return;
+  if(e && e.pointerId != null && JOY.active && e.pointerId === JOY.id) return; /* 같은 손가락 재진입 */
   var b = el.getBoundingClientRect();
+  var p = joyPoint(e);
   JOY.cx = b.left + b.width/2;
   JOY.cy = b.top + b.height/2;
   JOY.r = Math.max(28, b.width/2 - 8);
-  JOY.active = true; JOY.id = e.pointerId;
+  JOY.active = true;
+  JOY.id = (e && e.identifier != null) ? e.identifier : ((e && e.pointerId != null) ? e.pointerId : null);
+  JOY.pid = (e && e.pointerId != null) ? e.pointerId : null;
   el.classList.add('on');
-  try{ el.setPointerCapture(e.pointerId); }catch(err){}
-  joyMove(e);
-  if(e.cancelable) e.preventDefault();
+  try{ if(JOY.pid != null && el.setPointerCapture) el.setPointerCapture(JOY.pid); }catch(err){}
+  if(p) joyAt(p.x, p.y);
+  if(e && e.cancelable) e.preventDefault();
 }
-function joyMove(e){
-  if(!JOY.active) return;
-  if(JOY.id != null && e.pointerId != null && e.pointerId !== JOY.id) return;
-  var dx = e.clientX - JOY.cx, dy = e.clientY - JOY.cy;
+function joyAt(cx, cy){
+  var dx = cx - JOY.cx, dy = cy - JOY.cy;
   var d = Math.hypot(dx, dy), lim = JOY.r;
   if(d > lim){ dx = dx/d*lim; dy = dy/d*lim; d = lim; }
   S.joy = { x: dx/lim, y: dy/lim, mag: Math.min(1, d/lim) };
   var k = $('joyKnob');
   if(k) k.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
-  if(e.cancelable) e.preventDefault();
+}
+function joyMove(e){
+  if(!JOY.active) return;
+  if(JOY.id != null && e && e.pointerId != null && e.pointerId !== JOY.id && e.pointerId !== JOY.pid) return;
+  var p = joyPoint(e); if(!p) return;
+  joyAt(p.x, p.y);
+  if(e && e.cancelable) e.preventDefault();
 }
 function joyEnd(e){
   if(!JOY.active) return;
-  if(JOY.id != null && e && e.pointerId != null && e.pointerId !== JOY.id) return;
-  JOY.active = false; JOY.id = null;
+  if(e && e.pointerId != null && JOY.id != null && e.pointerId !== JOY.id && e.pointerId !== JOY.pid) return;
+  JOY.active = false; JOY.id = null; JOY.pid = null;
   S.joy = null;
   var el = $('joy'); if(el) el.classList.remove('on');
   var k = $('joyKnob'); if(k) k.style.transform = '';
 }
 /* A 버튼 — 연타·꾹 누르면 몬스터/보스를 계속 공격 */
-var A_HOLD = null;
+var A_HOLD = null, A_ID = null;
 function aDown(e){
-  if(e && e.preventDefault) e.preventDefault();
+  if(e && e.cancelable) e.preventDefault();
+  if(e && e.pointerId != null){
+    if(A_ID != null && A_ID !== e.pointerId) return;   /* 다른 손가락이 이미 A를 누르고 있으면 무시 */
+    A_ID = e.pointerId;
+  }
   var a = $('aBtn');
   if(a){
     a.classList.add('on');
-    try{ if(e && e.pointerId != null) a.setPointerCapture(e.pointerId); }catch(err){}
+    try{ if(e && e.pointerId != null && a.setPointerCapture) a.setPointerCapture(e.pointerId); }catch(err){}
   }
   doAction();
   if(A_HOLD) clearInterval(A_HOLD);
@@ -3344,9 +3435,22 @@ function aDown(e){
     if(t && (t.kind === 'monster' || t.kind === 'boss')) doAction();
   }, 150);
 }
-function aUp(){
+function aUp(e){
+  /* 조이스틱 손가락을 떼도 A 꾹누르기가 끊기지 않게: A와 다른 pointerId 의 up 은 무시 */
+  if(e && e.pointerId != null && A_ID != null && e.pointerId !== A_ID) return;
+  A_ID = null;
   var a = $('aBtn'); if(a) a.classList.remove('on');
   if(A_HOLD){ clearInterval(A_HOLD); A_HOLD = null; }
+}
+/* 어떤 이유로든 입력이 갇혔을 때 한 번에 푼다 */
+function resetInputs(){
+  JOY.active = false; JOY.id = null; JOY.pid = null;
+  S.joy = null;
+  var el = $('joy'); if(el) el.classList.remove('on');
+  var k = $('joyKnob'); if(k) k.style.transform = '';
+  aUp();
+  KS.up = KS.down = KS.left = KS.right = false;
+  S.moving = false;
 }
 function joinChannel(key){
   if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
@@ -5657,29 +5761,61 @@ function enter(me, pin){
   setInterval(function(){ if(S.me) loadSocial(); }, 45000);
 }
 function boot(){
+  applyViewportHeight();
   CV = $('cv');
   fitCanvas();
   heroScene();
   initJoin();
-  /* controls */
+  /* controls — pointer 이벤트를 기본으로, 없는 웹뷰에서는 touch 로 대체 */
   var joy = $('joy');
-  if(joy){
-    joy.addEventListener('pointerdown', joyStart);
-    joy.addEventListener('pointermove', joyMove);
-    joy.addEventListener('pointerup', joyEnd);
-    joy.addEventListener('pointercancel', joyEnd);
-    joy.addEventListener('lostpointercapture', joyEnd);
-  }
-  window.addEventListener('pointermove', function(e){ if(JOY.active) joyMove(e); }, { passive:false });
-  window.addEventListener('pointerup', aUp);
-  window.addEventListener('pointercancel', aUp);
   var a = $('aBtn');
-  if(a){
-    a.addEventListener('pointerdown', aDown);
-    a.addEventListener('pointerup', aUp);
-    a.addEventListener('pointercancel', aUp);
-    a.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  if(window.PointerEvent){
+    if(joy){
+      joy.addEventListener('pointerdown', joyStart, { passive:false });
+      joy.addEventListener('pointermove', joyMove, { passive:false });
+      joy.addEventListener('pointerup', joyEnd);
+      joy.addEventListener('pointercancel', joyEnd);
+      joy.addEventListener('lostpointercapture', joyEnd);
+    }
+    window.addEventListener('pointermove', function(e){ if(JOY.active) joyMove(e); }, { passive:false });
+    window.addEventListener('pointerup', function(e){ joyEnd(e); aUp(e); });
+    window.addEventListener('pointercancel', function(e){ joyEnd(e); aUp(e); });
+    if(a){
+      a.addEventListener('pointerdown', aDown, { passive:false });
+      a.addEventListener('pointerup', aUp);
+      a.addEventListener('pointercancel', aUp);
+      a.addEventListener('lostpointercapture', aUp);
+    }
+  } else {
+    if(joy){
+      joy.addEventListener('touchstart', joyStart, { passive:false });
+      joy.addEventListener('touchmove', joyMove, { passive:false });
+      joy.addEventListener('touchend', joyEnd, { passive:false });
+      joy.addEventListener('touchcancel', joyEnd, { passive:false });
+    }
+    window.addEventListener('touchmove', function(e){ if(JOY.active) joyMove(e); }, { passive:false });
+    window.addEventListener('touchend', function(e){ if(!e.touches || !e.touches.length){ joyEnd(e); aUp(e); } });
+    window.addEventListener('touchcancel', function(e){ joyEnd(e); aUp(e); });
+    if(a){
+      a.addEventListener('touchstart', aDown, { passive:false });
+      a.addEventListener('touchend', aUp);
+      a.addEventListener('touchcancel', aUp);
+    }
   }
+  if(a) a.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  if(joy) joy.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  /* 인앱 웹뷰에서 조이스틱·버튼을 끌어도 당겨서 새로고침/화면 스크롤이 일어나지 않게 */
+  document.addEventListener('touchmove', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('.world, .hud, .tabbar, .padrow, .joy, .abtn, .healbtn, .chattabs')){
+      if(e.cancelable) e.preventDefault();
+    }
+  }, { passive:false });
+  /* 창 포커스 이탈·탭 전환·페이지 숨김에서 입력을 초기화 (계속 걷기 버그 방지) */
+  window.addEventListener('blur', resetInputs);
+  window.addEventListener('pagehide', resetInputs);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) resetInputs(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-chatmode]'), function(b){
     b.onclick = function(){ setChatMode(b.getAttribute('data-chatmode')); };
   });
@@ -5696,7 +5832,36 @@ function boot(){
   $('btnMe').addEventListener('click', openMe);
   $('btnBag').addEventListener('click', function(){ openBag(); });
   $('btnMarket').addEventListener('click', function(){ S.market.tab = 'buy'; openMarket(); });
-  window.addEventListener('resize', function(){ fitCanvas(); });
+  /* 화면 크기·회전·인앱 브라우저 바·키보드 변화에 즉시 재계산 */
+  var vpRaf = null;
+  function onViewportChange(){
+    if(vpRaf) return;
+    vpRaf = requestAnimationFrame(function(){
+      vpRaf = null;
+      applyViewportHeight();
+      fitCanvas();
+    });
+  }
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', function(){
+    onViewportChange();
+    setTimeout(onViewportChange, 120);
+    setTimeout(onViewportChange, 400);
+  });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', onViewportChange);
+    window.visualViewport.addEventListener('scroll', onViewportChange);
+  }
+  /* 미션 바·던전 안내처럼 레이아웃이 바뀌면 월드 크기도 즉시 다시 맞춘다 */
+  var worldEl = $('world');
+  if(worldEl && window.ResizeObserver){
+    try{ new ResizeObserver(function(){ onViewportChange(); }).observe(worldEl); }catch(e){}
+  }
+  var ci = $('chatInput');
+  if(ci){
+    ci.addEventListener('focus', function(){ setTimeout(onViewportChange, 60); setTimeout(onViewportChange, 350); });
+    ci.addEventListener('blur', function(){ setTimeout(onViewportChange, 60); setTimeout(onViewportChange, 350); });
+  }
   /* keyboard */
   window.addEventListener('keydown', function(e){
     var k = e.key;
@@ -5717,6 +5882,7 @@ function boot(){
   /* auto login */
   var uid = null, pin = null;
   try{ uid = localStorage.getItem(LS.uid); pin = localStorage.getItem(LS.pin); }catch(e){}
+  if(uid && pin) onViewportChange();
   if(uid && pin){
     rpc('pt_sync', { p_id:uid, p_pin:pin }).then(function(d){
       enter(d.me, pin);
