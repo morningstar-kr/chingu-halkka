@@ -5841,28 +5841,41 @@ function boot(){
                      (버튼·링크·입력은 touchstart 취소 시 click 까지 죽으므로 제외)
        · touchmove  — 스크롤·입력 영역을 뺀 나머지 전부 취소(아래로 밀어도 바텀시트로 안 넘어감)
      이동 계산은 위 pointer 핸들러가 그대로 담당하고 여기서는 기본 동작만 막는다(중복 계산 없음). */
-  var SCROLLABLE_SEL = 'input, textarea, select, [contenteditable="true"], .chatscroll, .sheetbody, .joinview, .screen, .pl, #dmList';
   /* touchstart 를 막아도 되는 곳 = 조이스틱·월드처럼 click 으로 동작하지 않는 조작 영역만.
      버튼·링크·입력은 click 이 필요한데 touchstart 의 preventDefault 는 click 까지 죽이므로 제외한다
      (그쪽은 아래 touchmove 차단으로 드래그만 막는다). */
   var GAME_SEL = '#joy, .joyring, .joyknob, .world, #cv, .padrow';
   var CLICKABLE_SEL = 'button, a, input, textarea, select, [contenteditable="true"], .chattabs';
-  /* 시트·채팅처럼 실제로 스크롤해야 하는 곳은 건드리지 않는다 */
-  function isScrollTouch(t){
-    if(t && t.nodeType === 3) t = t.parentNode;
-    return !!(t && t.closest && t.closest(SCROLLABLE_SEL));
+  /* 시트·채팅처럼 실제로 스크롤해야 하는 곳은 건드리지 않되, 스크롤이 끝(top/bottom)에서 더 미는
+     드래그는 기본 동작을 막아 바텀시트가 그 제스처를 가져가지 않게 한다. */
+  var EDGE_SEL = '.sheetbody, .joinview, .chatscroll, .screen';
+  var touchLastY = 0;
+  function firstTouchY(e){
+    return (e.touches && e.touches.length) ? e.touches[0].clientY : null;
   }
   function blockTouchStart(e){
     if(!e || !e.cancelable) return;
     var t = e.target;
     if(!t || !t.closest) return;
+    var y = firstTouchY(e); if(y != null) touchLastY = y;
     if(t.closest(CLICKABLE_SEL)) return;         /* 버튼·입력의 click/키보드 보존 */
     if(t.closest(GAME_SEL)) e.preventDefault();
   }
   function blockTouchMove(e){
     if(!e || !e.cancelable) return;
-    if(isScrollTouch(e.target)) return;          /* 스크롤·입력 영역은 그대로 허용 */
-    e.preventDefault();                          /* 그 밖의 드래그는 바텀시트 닫기로 넘기지 않음 */
+    var t = e.target;
+    if(t && t.nodeType === 3) t = t.parentNode;
+    if(!t || !t.closest) return;
+    if(t.closest('input, textarea, select, [contenteditable="true"]')) return;  /* 입력창은 그대로 */
+    var host = t.closest(EDGE_SEL);
+    if(!host){ e.preventDefault(); return; }     /* 게임 화면·시트 바깥 드래그는 바텀시트로 넘기지 않음 */
+    var y = firstTouchY(e);
+    if(y == null) return;
+    var dy = y - touchLastY;
+    touchLastY = y;
+    var atTop = host.scrollTop <= 0;
+    var atBottom = host.scrollTop + host.clientHeight >= host.scrollHeight - 1;
+    if((dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
   }
   document.addEventListener('touchstart', blockTouchStart, { passive:false, capture:true });
   document.addEventListener('touchmove', blockTouchMove, { passive:false, capture:true });
