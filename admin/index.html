@@ -29,8 +29,11 @@
   --shadow:0 3px 0 #F0DFD3;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-/* 인앱 브라우저(스레드·인스타)의 상·하단 바가 있어도 화면이 넘치지 않게 — html/body 는 스크롤 금지 */
-html,body{margin:0;padding:0;height:100%;overscroll-behavior:none;overscroll-behavior-y:none;overflow:hidden}
+/* 인앱 브라우저(스레드·인스타)의 상·하단 바가 있어도 화면이 넘치지 않게 — html/body 는 스크롤 금지
+   + 문서를 뷰포트에 고정(position:fixed)해 아래로 끄는 드래그가 문서 스크롤·오버스크롤로
+     새지 않게 한다(Android WebView 바텀시트가 이 스크롤을 '닫기'로 가로채는 것을 막는 1차 방어). */
+html,body{margin:0;padding:0;height:100%;width:100%;position:fixed;inset:0;overflow:hidden;
+  overscroll-behavior:none;overscroll-behavior-y:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
@@ -518,7 +521,12 @@ h2.sec:first-child{margin-top:2px}
 body{overflow:hidden}
 .gameapp{max-width:480px;margin:0 auto;height:100vh;height:100dvh;height:var(--app-h,100dvh);
   display:flex;flex-direction:column;position:relative;background:#A9D9BC;overflow:hidden;
-  overscroll-behavior:none;touch-action:manipulation}
+  overscroll-behavior:none;touch-action:none}
+/* 인앱 브라우저 바텀시트 대응 — 게임 UI 에서 시작한 터치는 브라우저 제스처(스크롤·당겨서 새로고침)로
+   넘기지 않고, 실제로 스크롤·입력이 필요한 곳만 pan-y / auto 로 풀어 준다. */
+.hud,.missionbar,.world,.controls,.padrow,.joy,.abtn,.healbtn,.chattabs,.pchip,.mapname,.bossHud,.mask{touch-action:none}
+.chatscroll,.sheetbody,.joinview,.screen,.pchat .pl,#dmList{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+input,textarea,select,[contenteditable="true"]{touch-action:auto;-webkit-user-select:text;user-select:text}
 
 /* top HUD */
 .hud{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:5px;padding:0 8px;
@@ -5839,14 +5847,40 @@ function boot(){
   }
   if(a) a.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   if(joy) joy.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  /* 인앱 웹뷰에서 조이스틱·버튼을 끌어도 당겨서 새로고침/화면 스크롤이 일어나지 않게 */
-  document.addEventListener('touchmove', function(e){
+  /* ===== 인앱 브라우저(스레드·인스타) 바텀시트가 아래로 드래그에 닫히는 문제 =====
+     Android WebView 는 터치 기본 동작이 취소(preventDefault)되면 부모 뷰에 "이 제스처는 내가 쓴다"고
+     알려(disallow-intercept) 바텀시트가 드래그를 가져가지 못한다. 그래서
+       · touchstart — 조이스틱·월드·패드처럼 click 으로 동작하지 않는 조작 영역에서만 취소
+                     (버튼·링크·입력은 touchstart 취소 시 click 까지 죽으므로 제외)
+       · touchmove  — 스크롤·입력 영역을 뺀 나머지 전부 취소(아래로 밀어도 바텀시트로 안 넘어감)
+     이동 계산은 위 pointer 핸들러가 그대로 담당하고 여기서는 기본 동작만 막는다(중복 계산 없음). */
+  var SCROLLABLE_SEL = 'input, textarea, select, [contenteditable="true"], .chatscroll, .sheetbody, .joinview, .screen, .pl, #dmList';
+  /* touchstart 를 막아도 되는 곳 = 조이스틱·월드처럼 click 으로 동작하지 않는 조작 영역만.
+     버튼·링크·입력은 click 이 필요한데 touchstart 의 preventDefault 는 click 까지 죽이므로 제외한다
+     (그쪽은 아래 touchmove 차단으로 드래그만 막는다). */
+  var GAME_SEL = '#joy, .joyring, .joyknob, .world, #cv, .padrow';
+  var CLICKABLE_SEL = 'button, a, input, textarea, select, [contenteditable="true"], .chattabs';
+  /* 시트·채팅처럼 실제로 스크롤해야 하는 곳은 건드리지 않는다 */
+  function isScrollTouch(t){
+    if(t && t.nodeType === 3) t = t.parentNode;
+    return !!(t && t.closest && t.closest(SCROLLABLE_SEL));
+  }
+  function blockTouchStart(e){
+    if(!e || !e.cancelable) return;
     var t = e.target;
     if(!t || !t.closest) return;
-    if(t.closest('.world, .hud, .tabbar, .padrow, .joy, .abtn, .healbtn, .chattabs')){
-      if(e.cancelable) e.preventDefault();
-    }
-  }, { passive:false });
+    if(t.closest(CLICKABLE_SEL)) return;         /* 버튼·입력의 click/키보드 보존 */
+    if(t.closest(GAME_SEL)) e.preventDefault();
+  }
+  function blockTouchMove(e){
+    if(!e || !e.cancelable) return;
+    if(isScrollTouch(e.target)) return;          /* 스크롤·입력 영역은 그대로 허용 */
+    e.preventDefault();                          /* 그 밖의 드래그는 바텀시트 닫기로 넘기지 않음 */
+  }
+  document.addEventListener('touchstart', blockTouchStart, { passive:false, capture:true });
+  document.addEventListener('touchmove', blockTouchMove, { passive:false, capture:true });
+  /* iOS 계열 핀치 확대 제스처도 막아 둔다(게임 화면 고정) */
+  document.addEventListener('gesturestart', function(e){ if(e.cancelable) e.preventDefault(); }, { passive:false });
   /* 창 포커스 이탈·탭 전환·페이지 숨김에서 입력을 초기화 (계속 걷기 버그 방지) */
   window.addEventListener('blur', resetInputs);
   window.addEventListener('pagehide', resetInputs);
