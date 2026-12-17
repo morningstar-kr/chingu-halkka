@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보이스피싱·스미싱 의심 문자 10초 위험 확인기</title>
+<meta name="description" content="의심스러운 택배·교통범칙금 문자 내용을 붙여넣으면 위험 신호를 찾아주고, 보이스피싱 카드 일괄 정지와 계좌 지급정지 대처 순서를 안내합니다.">
+<style>
+  :root{
+    --navy:#10203a; --navy2:#1e3a64; --red:#c82e2e; --ink:#202836;
+    --sub:#5b6b80; --line:#dde5ef; --bg:#f5f8fc; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",
+      "Noto Sans KR",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:16px 14px 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 6px 20px rgba(16,32,58,.06);overflow:hidden}
+  .head{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:20px 18px 18px}
+  .head .tag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.02em;padding:4px 10px;border-radius:999px}
+  .head h1{font-size:20px;line-height:1.35;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
+  .head p{margin:0;font-size:12.5px;color:#c9d6e8}
+  .body{padding:18px 16px 20px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:#243b5c}
+  .field .hint{display:block;font-weight:400;font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.45}
+  textarea{width:100%;min-height:96px;padding:11px 12px;font-size:14.5px;color:var(--ink);
+    border:1px solid #c9d5e4;border-radius:10px;background:#fff;resize:vertical;line-height:1.5;font-family:inherit}
+  textarea:focus{outline:none;border-color:#3f6ea8;box-shadow:0 0 0 3px rgba(63,110,168,.14)}
+  button.go{width:100%;margin-top:6px;padding:15px 16px;font-size:16.5px;font-weight:800;color:#fff;
+    background:linear-gradient(180deg,#d8352f,#b81f1f);border:0;border-radius:12px;cursor:pointer;letter-spacing:-.01em}
+  button.go:active{transform:translateY(1px)}
+  .result{display:none;margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .result.on{display:block}
+  .total{background:#eef4fb;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .total .lab{font-size:12.5px;color:#3c5474;font-weight:700}
+  .total .num{font-size:26px;font-weight:900;color:var(--red);letter-spacing:-.02em;margin:2px 0 0}
+  .total .num.ok{color:#1c6b45}
+  .total .num.warn{color:#b06500}
+  .total .mon{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .detail{padding:12px 14px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{font-size:11.5px;font-weight:700;color:#7b2a2a;background:#fdecec;border:1px solid #f3c7c7;
+    border-radius:999px;padding:3px 9px}
+  .chip.soft{color:#3c5474;background:#eef4fb;border-color:#cfdcec}
+  .act{font-size:13px;line-height:1.6;margin:0;padding-left:18px}
+  .act li{margin-bottom:4px}
+  .act b{color:#12335c}
+  .empty{font-size:13px;color:var(--sub);margin:0}
+  .steps{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .steps h2{font-size:15px;margin:0 0 8px;color:var(--navy);letter-spacing:-.01em}
+  .step{display:flex;gap:9px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#2a3648}
+  .step .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step b{color:#12335c}
+  .step .tel{color:var(--red);font-weight:800}
+  .note{font-size:11px;color:var(--sub);line-height:1.6;margin:12px 0 0;padding:10px 12px;
+    background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:10px}
+  .srcline{font-size:10.5px;color:#8a97a8;margin-top:8px;line-height:1.5}
+  .left,.right{min-width:0}
+  .openFull{display:none}
+  .btm{display:block}
+  .sumline{display:none}
+  button.go{display:block}
+  .quizbtn{background:#fff;border:1px solid #c9d5e4;color:#3c5474;font-size:11.5px;font-weight:700;
+    border-radius:999px;padding:5px 10px;margin:0 6px 8px 0;cursor:pointer}
+
+  /* 티스토리 PC 스킨은 iframe을 16:9(약 480px)로 보여주므로, 넓고 낮은 화면에서는 2단 압축 배치 */
+  @media (max-height: 620px) and (min-width: 540px){
+    .wrap{max-width:100%;padding:8px}
+    .card{border-radius:12px}
+    .head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+    .head .tag{font-size:10px;padding:2px 8px;flex:none}
+    .head h1{font-size:15px;margin:0;line-height:1.25}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .body{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:10px 12px 12px}
+    .left{grid-column:1}
+    .right{grid-column:2;max-height:360px;overflow-y:auto}
+    .field{margin-bottom:6px}
+    .field label{font-size:11.5px;margin-bottom:2px}
+    .field .hint{display:none}
+    textarea{min-height:70px;padding:7px 8px;font-size:12.5px;border-radius:8px}
+    button.go{padding:9px;font-size:13.5px;margin-top:2px;border-radius:9px}
+    .quizbtn{display:none}
+    .result{display:block;margin-top:0}
+    .total{padding:9px 11px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:20px}
+    .total .mon{font-size:10.5px}
+    .detail{padding:8px 10px 10px}
+    .act{font-size:11px}
+    .chip{font-size:10px}
+    .steps{margin-top:6px;padding-top:8px}
+    .steps h2{font-size:12px}
+    .step{font-size:10px;margin-bottom:5px}
+    .step .no{width:16px;height:16px;font-size:9px}
+    .note,.srcline{display:none}
+  }
+
+  /* 좁고 낮은 모바일 iframe(티스토리 16:9, 약 390×220) 대응:
+     한 줄 슬림 헤더 + 본문 스크롤 + 확인 버튼·판정 요약 하단 고정 */
+  @media (max-width: 539px) and (max-height: 620px){
+    html,body{height:100%;overflow:hidden}
+    .wrap{max-width:100%;height:100%;margin:0;padding:0;display:flex}
+    .card{flex:1;display:flex;flex-direction:column;min-height:0;
+      border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+    .head{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px}
+    .head .tag{display:none}
+    .head h1{flex:1;min-width:0;font-size:13px;line-height:1.2;margin:0;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .openFull{flex:none;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;
+      font-size:10.5px;font-weight:700;line-height:1.3;color:#fff;text-decoration:none;
+      background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);
+      border-radius:999px;padding:3px 8px}
+    .body{flex:1;min-height:0;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:8px 10px 70px;background:var(--bg)}
+    .field{margin-bottom:8px}
+    .field label{font-size:12px;line-height:1.35;margin-bottom:3px}
+    .field .hint{display:none}
+    textarea{min-height:64px;padding:8px 10px;font-size:13px;border-radius:9px}
+    .quizbtn{font-size:10.5px;padding:4px 9px}
+    .btm{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;
+      padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#fff;
+      border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,32,58,.10)}
+    .sumline{display:flex;flex-direction:column;flex:1;min-width:0}
+    .sumlab{font-size:9px;line-height:1.2;color:var(--sub)}
+    .sumval{font-size:13px;font-weight:900;line-height:1.25;letter-spacing:-.02em;color:var(--red);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    button.go{flex:none;width:auto;margin:0;padding:10px 13px;font-size:13px;border-radius:10px}
+    .result{margin-top:8px;display:none}
+    .result.on{display:block}
+    .total{padding:10px 12px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:21px}
+    .total .mon{font-size:11px}
+    .detail{padding:10px 12px}
+    .act{font-size:12px}
+    .chip{font-size:11px}
+    .steps{margin-top:10px;padding-top:10px}
+    .steps h2{font-size:13px}
+    .step{font-size:11.5px;margin-bottom:8px}
+    .note{font-size:10.5px;line-height:1.5;margin-top:10px;padding:9px 10px}
+    .srcline{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <span class="tag">12.18 시행 · 보이스피싱 카드 일괄 정지</span>
+      <h1>보이스피싱·스미싱 의심 문자 <br>10초 위험 확인기</h1>
+      <p>의심 문자를 붙여넣으면 위험 신호를 찾아주고, 지금 해야 할 일을 순서대로 알려드립니다.</p>
+      <a class="openFull" href="https://morningstar-kr.github.io/chingu-halkka/cardstop/" target="_blank" rel="noopener noreferrer">↗ 크게 열기</a>
+    </div>
+    <div class="body">
+      <div class="left">
+        <div class="field">
+          <label>받은 문자 내용을 붙여넣어 보세요 <span class="hint">입력한 내용은 서버로 전송되지 않고 이 브라우저 안에서만 검사합니다.</span></label>
+          <textarea class="q1" placeholder="예) [택배] 배송 진행 불가 — 주소 정보 수정 필요. 아래 링크에서 재배송 수수료 4,000원 결제하세요. https://…"></textarea>
+        </div>
+        <div>
+          <button type="button" class="quizbtn" data-ex="delivery">택배 문자 예시 넣기</button>
+          <button type="button" class="quizbtn" data-ex="traffic">범칙금 문자 예시 넣기</button>
+        </div>
+        <div class="btm">
+          <div class="sumline">
+            <span class="sumlab">판정 결과</span>
+            <span class="sumval">—</span>
+          </div>
+          <button class="go" type="button">10초 위험 확인</button>
+        </div>
+      </div>
+      <div class="right">
+        <div class="result">
+          <div class="total">
+            <div class="lab">의심 문자 위험 판정 (참고용)</div>
+            <div class="num">—</div>
+            <div class="mon">문자 내용을 붙여넣고 확인 버튼을 눌러 주세요.</div>
+          </div>
+          <div class="detail">
+            <div class="chips"></div>
+            <ul class="act"></ul>
+          </div>
+        </div>
+
+        <div class="steps">
+          <h2>피해가 의심되면 이 순서로</h2>
+          <div class="step"><span class="no">1</span><div><b>카드 정지</b> — 오늘부터 카드사 한 곳에 '보이스피싱'으로 신고하면 내 명의 카드 전체를 한 번에 정지합니다. 카드사 앱·홈페이지·고객센터 또는 금융결제원 <b>어카운트인포</b> 앱에서 신고하세요. <span class="tel">112</span> 통합신고센터에도 알리세요.</div></div>
+          <div class="step"><span class="no">2</span><div><b>계좌 지급정지</b> — 돈을 보냈다면 즉시 은행 콜센터·경찰 <span class="tel">112</span>·금감원 <span class="tel">1332</span>에 지급정지를 요청하고, 어카운트인포에서 '본인계좌 일괄지급정지'(매일 0:30~23:30)를 신청하세요. 입금은 계속됩니다.</div></div>
+          <div class="step"><span class="no">3</span><div><b>신고·환급</b> — 가까운 경찰서에서 <b>사건사고사실확인원</b>을 받아, 지급정지 후 3영업일이 지난 뒤 14일 안에 <b>피해구제신청서</b>를 금융회사에 내면 환급 절차가 시작됩니다.</div></div>
+        </div>
+
+        <p class="note">
+          <b>참고용입니다.</b> 이 페이지는 문자 문구의 위험 신호만 살펴보는 도구로, 신고·환급을 대신하지 않습니다.
+          실제 피해·유출이 걱정되면 카드사 고객센터와 112·금감원 1332로 바로 연락하세요.
+          기준: 여신금융협회 2026.12.17 발표, 금융감독원 소비자경보 2026-30호(12.14).
+        </p>
+        <p class="srcline">* 문자 안 링크는 절대 누르지 말고, 택배사·경찰청 공식 앱·사이트에서 직접 확인하세요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var RULES = [
+    { key:'link',   re:/(https?:\/\/|www\.|bit\.ly|t\.ly|url\.kr|vo\.la|me2\.do|\.(xyz|top|cc|link|shop|kr\/))/i, w:3, label:'링크(URL) 포함' },
+    { key:'deliv',  re:/(배송|택배|운송|집하|재배송|도착|배달|주소.{0,4}(확인|수정|오류|변경)|정보.{0,3}수정)/, w:2, label:'택배·배송 사칭 문구' },
+    { key:'traffic',re:/(교통민원|범칙금|과태료|고지서|교통법규|위반|단속|범칙)/, w:3, label:'교통 범칙금·과태료 사칭 문구' },
+    { key:'pay',    re:/(결제|카드|승인|미납|통관|세금|환급|지원금|청구|수수료|입금|송금|계좌)/, w:1, label:'결제·금전 요구 문구' },
+    { key:'app',    re:/(앱|어플|apk|설치|다운로드|원격)/i, w:2, label:'앱 설치·다운로드 유도' },
+    { key:'urgent', re:/(오늘|24시간|48시간|72시간|즉시|긴급|기한|미조치|정지|삭제|소멸|막차|마감)/, w:1, label:'시간 압박·협박 문구' },
+    { key:'oversea',re:/(0065|0066|0068|\+65|\+86|국제발신|해외발신|00\d{2})/, w:2, label:'해외 발신 번호 의심' },
+    { key:'org',    re:/(경찰|검찰|국세청|금융감독원|금감원|은행|카드사|홈택스|정부|공단|건강보험|관세청)/, w:1, label:'공공기관·금융회사 사칭 문구' }
+  ];
+
+  var EXAMPLES = {
+    delivery: '[택배] 배송 진행 불가 — 주소 정보 수정이 필요합니다. 아래 링크에서 재배송 수수료 4,000원을 결제해 주세요. (오늘 24시까지 미조치 시 반송) http://t-coupang-xyz.top/pay',
+    traffic: '교통민원24 안내 — 미납 교통범칙금 15,000원이 있습니다. 오늘까지 미납 시 면허정지. 아래 링크에서 앱카드로 결제하세요 http://efine-pay.link/27'
+  };
+
+  function analyze(text){
+    var t = (text || '').replace(/\s+/g, ' ').trim();
+    if (!t){
+      return { verdict:'none', score:0, hits:[], lines:['먼저 받은 문자 내용을 위 입력칸에 붙여넣어 주세요.'] };
+    }
+    var score = 0, hits = [];
+    RULES.forEach(function(r){
+      if (r.re.test(t)){ score += r.w; hits.push(r.label); }
+    });
+    var verdict, head, sum, lines;
+    if (score >= 6){
+      verdict = 'danger'; head = '위험 — 보이스피싱·스미싱 가능성이 높아요';
+      sum = '이 문자(링크)는 누르지 말고 삭제하세요. 아래 조치를 바로 해주세요.';
+    } else if (score >= 3){
+      verdict = 'warn'; head = '주의 — 스미싱 의심 신호가 있어요';
+      sum = '링크를 누르지 말고, 공식 앱·사이트에서 직접 사실을 확인하세요.';
+    } else if (score >= 1){
+      verdict = 'warn'; head = '신호 적음 — 그래도 링크는 누르지 마세요';
+      sum = '뚜렷한 위험 문구는 적지만, 출처 모르는 링크·결제 요구는 위험합니다.';
+    } else {
+      verdict = 'ok'; head = '뚜렷한 위험 신호 없음 (참고용)';
+      sum = '그래도 모르는 번호의 링크는 누르지 말고 공식 앱에서 확인하세요.';
+    }
+    lines = [];
+    lines.push('<b>①</b> 링크를 누르지 말고 <b>카드번호·CVC·앱카드 PIN</b>을 입력하지 마세요.');
+    lines.push('<b>②</b> 배송·범칙금은 택배사·경찰청 공식 앱·사이트(<b>교통민원24 efine.go.kr</b>)에서 직접 확인하세요.');
+    lines.push('<b>③</b> 교통 과태료 고지서는 <b>카카오톡(1차)·PASS(2차)</b>로만 옵니다. 문자 고지는 없습니다.');
+    lines.push("<b>④</b> 의심 문자는 카카오톡 <b>'보호나라'</b> 채널의 스미싱 확인 서비스(118)로 확인하세요.");
+    if (verdict === 'danger'){
+      lines.push("<b>⑤</b> 이미 카드정보를 입력했다면 지금 카드사 고객센터에 <b>'보이스피싱 일괄 신고'</b>로 카드를 정지하고 <b>112</b>에 신고하세요.");
+    }
+    return { verdict:verdict, score:score, hits:hits, head:head, sum:sum, lines:lines };
+  }
+
+  function useText(str){
+    var ta = document.querySelector('.q1');
+    if (ta){ ta.value = str; ta.focus(); }
+  }
+
+  function run(){
+    var ta = document.querySelector('.q1');
+    var res = analyze(ta ? ta.value : '');
+    var box = document.querySelector('.result');
+    var numEl = box.querySelector('.total .num');
+    var monEl = box.querySelector('.total .mon');
+    var chipEl = box.querySelector('.chips');
+    var actEl = box.querySelector('.act');
+    var sumEl = document.querySelector('.sumval');
+
+    if (res.verdict === 'none'){
+      numEl.textContent = '—';
+      numEl.className = 'num';
+      monEl.textContent = res.lines[0];
+      chipEl.innerHTML = '';
+      actEl.innerHTML = '';
+      box.classList.remove('on');
+      if (sumEl) sumEl.textContent = '—';
+      return;
+    }
+
+    numEl.textContent = res.head;
+    numEl.className = 'num' + (res.verdict === 'ok' ? ' ok' : (res.verdict === 'warn' ? ' warn' : ''));
+    monEl.textContent = res.sum;
+
+    chipEl.innerHTML = '';
+    if (res.hits.length === 0){
+      var s = document.createElement('span');
+      s.className = 'chip soft';
+      s.textContent = '탐지된 위험 신호 없음';
+      chipEl.appendChild(s);
+    } else {
+      res.hits.forEach(function(h){
+        var s = document.createElement('span');
+        s.className = 'chip';
+        s.textContent = h;
+        chipEl.appendChild(s);
+      });
+    }
+
+    actEl.innerHTML = res.lines.map(function(l){ return '<li>' + l + '</li>'; }).join('');
+    box.classList.add('on');
+
+    if (sumEl) sumEl.textContent = res.head.split(' — ')[0];
+
+    if (window.matchMedia(NARROW).matches){ reveal(box); }
+  }
+
+  var NARROW = '(max-width: 539px) and (max-height: 620px)';
+
+  function reveal(el){
+    var sc = document.querySelector('.body');
+    if (!sc) return;
+    var overflow = sc.scrollHeight - sc.clientHeight;
+    if (overflow <= 2) return;
+    var y = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 6;
+    y = Math.max(0, Math.min(y, overflow));
+    if (sc.scrollTo) { sc.scrollTo({top:y, behavior:'smooth'}); } else { sc.scrollTop = y; }
+  }
+
+  document.querySelector('.go').addEventListener('click', run);
+  Array.prototype.forEach.call(document.querySelectorAll('.quizbtn'), function(b){
+    b.addEventListener('click', function(){
+      useText(EXAMPLES[b.getAttribute('data-ex')] || '');
+      run();
+    });
+  });
+  if (window.matchMedia('(max-height: 620px) and (min-width: 540px)').matches) {
+    // 넓은 iframe에서는 예시를 미리 채워 보여 결과 카드가 보이게 함
+  }
+})();
+</script>
+</body>
+</html>
