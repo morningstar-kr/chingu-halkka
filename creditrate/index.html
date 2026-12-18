@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신용대출 금리 역전 10초 이자 계산기</title>
+<meta name="description" content="대출금액과 내 신용대출 금리를 넣으면 중금리 상품 하한(연 5.5%)·우대형 하한(5.612%)·직장인대출 하한(6.28%)과의 1년 이자 차이를 계산해 주고, 금리인하요구권·대환대출로 이자를 낮추는 순서를 안내합니다.">
+<style>
+  :root{
+    --navy:#10203a; --navy2:#1e3a64; --red:#c82e2e; --ink:#202836;
+    --sub:#5b6b80; --line:#dde5ef; --bg:#f5f8fc; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",
+      "Noto Sans KR",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:16px 14px 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 6px 20px rgba(16,32,58,.06);overflow:hidden}
+  .head{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:20px 18px 18px;position:relative}
+  .head .tag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.02em;padding:4px 10px;border-radius:999px}
+  .head h1{font-size:20px;line-height:1.35;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
+  .head p{margin:0;font-size:12.5px;color:#c9d6e8}
+  .body{padding:18px 16px 20px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:#243b5c}
+  .field .hint{display:block;font-weight:400;font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.45}
+  input[type=number]{width:100%;padding:11px 12px;font-size:16px;font-weight:700;color:var(--ink);
+    border:1px solid #c9d5e4;border-radius:10px;background:#fff;font-family:inherit}
+  input[type=number]:focus{outline:none;border-color:#3f6ea8;box-shadow:0 0 0 3px rgba(63,110,168,.14)}
+  .unit{position:relative}
+  .unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--sub);font-weight:700}
+  .unit input{padding-right:38px}
+  button.go{width:100%;margin-top:6px;padding:15px 16px;font-size:16.5px;font-weight:800;color:#fff;
+    background:linear-gradient(180deg,#d8352f,#b81f1f);border:0;border-radius:12px;cursor:pointer;letter-spacing:-.01em}
+  button.go:active{transform:translateY(1px)}
+  .result{display:none;margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .result.on{display:block}
+  .total{background:#eef4fb;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .total .lab{font-size:12.5px;color:#3c5474;font-weight:700}
+  .total .num{font-size:26px;font-weight:900;color:var(--red);letter-spacing:-.02em;margin:2px 0 0}
+  .total .num.ok{color:#1c6b45}
+  .total .num.warn{color:#b06500}
+  .total .mon{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .detail{padding:12px 14px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{font-size:11.5px;font-weight:700;color:#7b2a2a;background:#fdecec;border:1px solid #f3c7c7;
+    border-radius:999px;padding:3px 9px}
+  .chip.soft{color:#3c5474;background:#eef4fb;border-color:#cfdcec}
+  .chip.good{color:#185c3a;background:#e9f6ef;border-color:#bfe3d0}
+  .cmp{width:100%;border-collapse:collapse;margin:2px 0 10px;font-size:12px}
+  .cmp th{font-size:11px;color:var(--sub);font-weight:700;text-align:left;padding:4px 2px;border-bottom:1px solid var(--line)}
+  .cmp td{padding:5px 2px;border-bottom:1px solid #eef2f7;color:#2a3648}
+  .cmp td.r{text-align:right;font-weight:800;white-space:nowrap}
+  .cmp td.r.plus{color:var(--red)}
+  .cmp td.r.minus{color:#1c6b45}
+  .act{font-size:13px;line-height:1.6;margin:0;padding-left:18px}
+  .act li{margin-bottom:4px}
+  .act b{color:#12335c}
+  .empty{font-size:13px;color:var(--sub);margin:0}
+  .steps{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .steps h2{font-size:15px;margin:0 0 8px;color:var(--navy);letter-spacing:-.01em}
+  .step{display:flex;gap:9px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#2a3648}
+  .step .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step b{color:#12335c}
+  .step .tel{color:var(--red);font-weight:800}
+  .note{font-size:11px;color:var(--sub);line-height:1.6;margin:12px 0 0;padding:10px 12px;
+    background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:10px}
+  .srcline{font-size:10.5px;color:#8a97a8;margin-top:8px;line-height:1.5}
+  .left,.right{min-width:0}
+  .openFull{display:none}
+  .btm{display:block}
+  .sumline{display:none}
+  button.go{display:block}
+  .quizbtn{background:#fff;border:1px solid #c9d5e4;color:#3c5474;font-size:11.5px;font-weight:700;
+    border-radius:999px;padding:5px 10px;margin:0 6px 8px 0;cursor:pointer}
+
+  /* 티스토리 PC 스킨은 iframe을 16:9(약 480px)로 보여주므로, 넓고 낮은 화면에서는 2단 압축 배치 */
+  @media (max-height: 620px) and (min-width: 540px){
+    .wrap{max-width:100%;padding:8px}
+    .card{border-radius:12px}
+    .head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+    .head .tag{font-size:10px;padding:2px 8px;flex:none}
+    .head h1{font-size:15px;margin:0;line-height:1.25}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .body{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:10px 12px 12px}
+    .left{grid-column:1}
+    .right{grid-column:2;max-height:360px;overflow-y:auto}
+    .field{margin-bottom:6px}
+    .field label{font-size:11.5px;margin-bottom:2px}
+    .field .hint{display:none}
+    input[type=number]{padding:7px 32px 7px 8px;font-size:13px;border-radius:8px}
+    .unit span{right:9px;font-size:11px}
+    button.go{padding:9px;font-size:13.5px;margin-top:2px;border-radius:9px}
+    .quizbtn{display:none}
+    .result{display:block;margin-top:0}
+    .total{padding:9px 11px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:20px}
+    .total .mon{font-size:10.5px}
+    .detail{padding:8px 10px 10px}
+    .act{font-size:11px}
+    .cmp{font-size:10px}
+    .chip{font-size:10px}
+    .steps{margin-top:6px;padding-top:8px}
+    .steps h2{font-size:12px}
+    .step{font-size:10px;margin-bottom:5px}
+    .step .no{width:16px;height:16px;font-size:9px}
+    .note,.srcline{display:none}
+  }
+
+  /* 좁고 낮은 모바일 iframe(티스토리 16:9, 약 390×220) 대응:
+     한 줄 슬림 헤더 + 본문 스크롤 + 계산 버튼·결과 요약 하단 고정 */
+  @media (max-width: 539px) and (max-height: 620px){
+    html,body{height:100%;overflow:hidden}
+    .wrap{max-width:100%;height:100%;margin:0;padding:0;display:flex}
+    .card{flex:1;display:flex;flex-direction:column;min-height:0;
+      border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+    .head{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px}
+    .head .tag{display:none}
+    .head h1{flex:1;min-width:0;font-size:13px;line-height:1.2;margin:0;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .openFull{flex:none;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;
+      font-size:10.5px;font-weight:700;line-height:1.3;color:#fff;text-decoration:none;
+      background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);
+      border-radius:999px;padding:3px 8px}
+    .body{flex:1;min-height:0;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:8px 10px 70px;background:var(--bg)}
+    .field{margin-bottom:8px}
+    .field label{font-size:12px;line-height:1.35;margin-bottom:3px}
+    .field .hint{display:none}
+    input[type=number]{min-height:38px;padding:8px 32px 8px 10px;font-size:14px;border-radius:9px}
+    .unit span{font-size:12px}
+    .quizbtn{font-size:10.5px;padding:4px 9px}
+    .btm{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;
+      padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#fff;
+      border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,32,58,.10)}
+    .sumline{display:flex;flex-direction:column;flex:1;min-width:0}
+    .sumlab{font-size:9px;line-height:1.2;color:var(--sub)}
+    .sumval{font-size:13px;font-weight:900;line-height:1.25;letter-spacing:-.02em;color:var(--red);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    button.go{flex:none;width:auto;margin:0;padding:10px 13px;font-size:13px;border-radius:10px}
+    .result{margin-top:8px;display:none}
+    .result.on{display:block}
+    .total{padding:10px 12px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:21px}
+    .total .mon{font-size:11px}
+    .detail{padding:10px 12px}
+    .act{font-size:12px}
+    .cmp{font-size:11px}
+    .chip{font-size:11px}
+    .steps{margin-top:10px;padding-top:10px}
+    .steps h2{font-size:13px}
+    .step{font-size:11.5px;margin-bottom:8px}
+    .note{font-size:10.5px;line-height:1.5;margin-top:10px;padding:9px 10px}
+    .srcline{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <span class="tag">신용대출 금리 역전 · 2026.12</span>
+      <h1>내 신용대출, '호구 금리'인가? <br>10초 이자 계산기</h1>
+      <p>대출금액과 내 금리를 넣으면 중금리·우대형 하한과의 1년 이자 차이를 바로 보여드립니다.</p>
+      <a class="openFull" href="https://morningstar-kr.github.io/chingu-halkka/creditrate/" target="_blank" rel="noopener noreferrer">↗ 크게 열기</a>
+    </div>
+    <div class="body">
+      <div class="left">
+        <div class="field">
+          <label for="amt">대출금액 (만원)</label>
+          <div class="unit"><input id="amt" class="q1" type="number" inputmode="numeric" min="100" step="100" value="2000"><span>만원</span></div>
+        </div>
+        <div class="field">
+          <label for="rate">내 신용대출 금리 (연 %) <span class="hint">은행 앱 대출 상세 화면의 '현재 적용금리'를 넣어 보세요.</span></label>
+          <div class="unit"><input id="rate" class="q2" type="number" inputmode="decimal" min="0" max="30" step="0.01" value="6.5"><span>%</span></div>
+        </div>
+        <div>
+          <button type="button" class="quizbtn" data-ex="2000,6.5">예시 2,000만원·6.5%</button>
+          <button type="button" class="quizbtn" data-ex="1000,7.5">예시 1,000만원·7.5%</button>
+        </div>
+        <div class="btm">
+          <div class="sumline">
+            <span class="sumlab">내 1년 이자</span>
+            <span class="sumval">—</span>
+          </div>
+          <button class="go" type="button">10초 이자 비교</button>
+        </div>
+      </div>
+      <div class="right">
+        <div class="result">
+          <div class="total">
+            <div class="lab">내 금리 기준 1년 이자 (단리)</div>
+            <div class="num">—</div>
+            <div class="mon">대출금액과 금리를 넣고 버튼을 눌러 주세요.</div>
+          </div>
+          <div class="detail">
+            <div class="chips"></div>
+            <table class="cmp">
+              <thead><tr><th>비교 기준 (2026.12 보도)</th><th style="text-align:right">금리</th><th style="text-align:right">1년 차이</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <ul class="act"></ul>
+          </div>
+        </div>
+
+        <div class="steps">
+          <h2>내 금리 낮추는 순서</h2>
+          <div class="step"><span class="no">1</span><div><b>적용금리 내역 확인</b> — 은행 앱 대출 상세에서 기준금리·가산금리·우대금리를 나눠 보고, 급여이체·카드실적·자동이체 같은 <b>우대조건 중 빠진 것</b>이 없는지 점검하세요.</div></div>
+          <div class="step"><span class="no">2</span><div><b>금리인하요구권</b> — 취업·승진·이직, 소득 증가, 개인신용평점 상승, 부채 감소, 재산 증가가 있었다면 은행 앱·영업점에서 신청하세요. 은행법 제30조의2에 따라 접수일부터 <span class="tel">10영업일</span> 안에 수용 여부와 사유를 통지합니다(서류 보완기간 제외).</div></div>
+          <div class="step"><span class="no">3</span><div><b>대환대출은 총비용으로 비교</b> — 금리 차이에 <b>중도상환수수료</b>·인지세 등 부대비용을 더해 남은 기간 절감액과 비교하세요. 우리은행은 12월 14일~연말 기존 가계대출 중도상환수수료를 전액 면제하고 있습니다(집단대출 등 제외).</div></div>
+          <div class="step"><span class="no">4</span><div><b>중금리 상품은 '잣대'로만</b> — 신한 슈퍼SOL중금리대출(연 5.5~6.9%)·하나원큐안심중금리대출(연 5.5% 고정)은 신용평점 하위 50% 대상, 한도가 1,000~2,000만원이라 고신용자가 갈아타긴 어렵습니다. 내 금리가 시장보다 비싼지 재는 기준으로 쓰세요.</div></div>
+        </div>
+
+        <p class="note">
+          <b>참고용 계산입니다.</b> 실제 이자는 상환 방식·대출 일수·금리 변동에 따라 달라지며, 원금이 그대로 유지된다고 가정한 단순 연이자입니다.
+          금리는 2026.12.17~18 보도(매일경제·SBS, 은행연합회 공시) 기준이며 수시로 바뀌므로 가입·신청 전 은행 공시를 확인하세요.
+        </p>
+        <p class="srcline">* 중금리 상품은 신용평점 하위 50% 등 자격 요건이 따로 있습니다. 이 계산기는 자격을 판정하지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var BASE = [
+    {name:'중금리 하한 (신한 슈퍼SOL·하나 안심중금리)', rate:5.50},
+    {name:'하나원큐신용대출 우대형 하한', rate:5.612},
+    {name:'신한 쏠편한 직장인대출 하한 (6개월물)', rate:6.28},
+    {name:'하나원큐신용대출 일반형 상한', rate:7.012}
+  ];
+
+  function num(v){ v = parseFloat(v); return isFinite(v) ? v : NaN; }
+  function fmt(v){
+    var a = Math.abs(v);
+    var s = (Math.round(a*10)/10).toFixed(1).replace(/\.0$/, '');
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function sign(v){ return (v > 0 ? '+' : (v < 0 ? '-' : '')) + fmt(v) + '만원'; }
+
+  function run(){
+    var amt = num(document.querySelector('.q1').value);
+    var rate = num(document.querySelector('.q2').value);
+    var box = document.querySelector('.result');
+    var numEl = box.querySelector('.total .num');
+    var monEl = box.querySelector('.total .mon');
+    var chipEl = box.querySelector('.chips');
+    var tbody = box.querySelector('.cmp tbody');
+    var actEl = box.querySelector('.act');
+    var sumEl = document.querySelector('.sumval');
+
+    if (!(amt > 0) || !(rate >= 0)){
+      numEl.textContent = '—';
+      numEl.className = 'num';
+      monEl.textContent = '대출금액과 금리를 숫자로 넣어 주세요.';
+      chipEl.innerHTML = '';
+      tbody.innerHTML = '';
+      actEl.innerHTML = '';
+      box.classList.remove('on');
+      if (sumEl) sumEl.textContent = '—';
+      return;
+    }
+
+    var annual = amt * rate / 100;      // 만원
+    var monthly = annual / 12;
+
+    numEl.textContent = fmt(annual) + '만원';
+    var cls = 'num', verdict, verdictKind;
+    if (rate > 6.28){
+      cls += ''; verdictKind = 'red';
+      verdict = '비쌉니다 — 내 금리가 중금리 상품 하한(5.5%)·직장인대출 하한(6.28%)보다 높아요.';
+    } else if (rate > 5.612){
+      cls += ' warn'; verdictKind = 'warn';
+      verdict = '높은 편 — 하나 우대형 하한(5.612%)보다 높아요. 우대조건 누락과 금리인하요구권을 확인하세요.';
+    } else if (rate > 5.5){
+      cls += ' ok'; verdictKind = 'ok';
+      verdict = '양호 — 중금리 하한(5.5%)보다는 높지만 우대형 하한(5.612%)보다는 낮아요.';
+    } else {
+      cls += ' ok'; verdictKind = 'ok';
+      verdict = '낮은 편 — 중금리 상품 하한(5.5%)과 비슷하거나 낮습니다.';
+    }
+    numEl.className = cls;
+    monEl.innerHTML = '월 약 <b>' + fmt(monthly) + '만원</b> · 단리·원금 유지 가정<br>' + verdict;
+    if (sumEl) sumEl.textContent = fmt(annual) + '만원';
+
+    chipEl.innerHTML = '';
+    BASE.forEach(function(b){
+      var d = amt * (rate - b.rate) / 100;
+      var c = document.createElement('span');
+      c.className = 'chip ' + (d > 0 ? '' : 'good');
+      c.textContent = b.name.split(' ')[0] + ' 대비 ' + sign(d);
+      chipEl.appendChild(c);
+    });
+
+    var rows = '';
+    BASE.forEach(function(b){
+      var d = amt * (rate - b.rate) / 100;
+      var dc = d > 0 ? 'plus' : (d < 0 ? 'minus' : '');
+      rows += '<tr><td>' + b.name + '</td><td class="r">' + b.rate + '%</td><td class="r ' + dc + '">' + sign(d) + '</td></tr>';
+    });
+    tbody.innerHTML = rows;
+
+    var lines = [];
+    if (rate > 6.28){
+      lines.push("<b>①</b> 은행 앱 대출 상세에서 <b>우대금리 항목</b>과 요건(급여이체·카드실적·자동이체)을 먼저 확인하세요.");
+      lines.push("<b>②</b> 취업·승진·소득 증가·신용점수 상승·부채 감소가 있었다면 <b>금리인하요구권</b>을 신청하세요(접수일부터 10영업일 내 결과 통지).");
+      lines.push("<b>③</b> 다른 은행 <b>대환대출</b>은 중도상환수수료·부대비용을 더한 총비용으로 비교하세요. 올해 말까지 수수료 면제 이벤트가 있는 은행도 있습니다.");
+    } else if (rate > 5.612){
+      lines.push("<b>①</b> 하나 우대형 하한(5.612%)보다 높으니, 빠진 <b>우대조건</b>을 채우면 금리가 내려갈 수 있어요.");
+      lines.push("<b>②</b> 소득·신용점수 변화가 있었다면 <b>금리인하요구권</b>을 신청해 보세요(은행법 제30조의2).");
+      lines.push("<b>③</b> 금리인하가 어렵다면 다른 은행 <b>대환대출</b> 견적과 총비용을 비교하세요.");
+    } else {
+      lines.push("<b>①</b> 이미 낮은 편이니, 무리한 대환보다 <b>우대조건 유지</b>(급여이체·카드실적 등)가 더 중요합니다.");
+      lines.push("<b>②</b> 신용점수 상승·소득 증가가 있었다면 <b>금리인하요구권</b>으로 한 번 더 확인해 보세요.");
+      lines.push("<b>③</b> 연체를 만들지 않고 신용점수를 관리하면 다음 재산정 때 유리합니다.");
+    }
+    actEl.innerHTML = lines.map(function(l){ return '<li>' + l + '</li>'; }).join('');
+    box.classList.add('on');
+
+    if (window.matchMedia(NARROW).matches){ reveal(box); }
+  }
+
+  var NARROW = '(max-width: 539px) and (max-height: 620px)';
+
+  function reveal(el){
+    var sc = document.querySelector('.body');
+    if (!sc) return;
+    var overflow = sc.scrollHeight - sc.clientHeight;
+    if (overflow <= 2) return;
+    var y = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 6;
+    y = Math.max(0, Math.min(y, overflow));
+    if (sc.scrollTo) { sc.scrollTo({top:y, behavior:'smooth'}); } else { sc.scrollTop = y; }
+  }
+
+  document.querySelector('.go').addEventListener('click', run);
+  Array.prototype.forEach.call(document.querySelectorAll('.quizbtn'), function(b){
+    b.addEventListener('click', function(){
+      var p = (b.getAttribute('data-ex') || '2000,6.5').split(',');
+      document.querySelector('.q1').value = p[0];
+      document.querySelector('.q2').value = p[1];
+      run();
+    });
+  });
+  // 넓은 PC 화면(iframe 밖)에서는 처음부터 예시가 계산된 상태로 보이게
+  if (!window.matchMedia('(max-height: 620px)').matches) { run(); }
+})();
+</script>
+</body>
+</html>
