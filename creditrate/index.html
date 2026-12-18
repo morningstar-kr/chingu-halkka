@@ -236,10 +236,10 @@
 <script>
 (function(){
   var BASE = [
-    {name:'중금리 하한 (신한 슈퍼SOL·하나 안심중금리)', rate:5.50},
-    {name:'하나원큐신용대출 우대형 하한', rate:5.612},
-    {name:'신한 쏠편한 직장인대출 하한 (6개월물)', rate:6.28},
-    {name:'하나원큐신용대출 일반형 상한', rate:7.012}
+    {name:'중금리 하한 (신한 슈퍼SOL·하나 안심중금리)', short:'중금리 하한', rate:5.50},
+    {name:'하나원큐신용대출 우대형 하한', short:'하나 우대형 하한', rate:5.612},
+    {name:'신한 쏠편한 직장인대출 하한 (6개월물)', short:'신한 직장인 하한', rate:6.28},
+    {name:'하나원큐신용대출 일반형 상한', short:'하나 일반형 상한', rate:7.012}
   ];
 
   function num(v){ v = parseFloat(v); return isFinite(v) ? v : NaN; }
@@ -300,7 +300,7 @@
       var d = amt * (rate - b.rate) / 100;
       var c = document.createElement('span');
       c.className = 'chip ' + (d > 0 ? '' : 'good');
-      c.textContent = b.name.split(' ')[0] + ' 대비 ' + sign(d);
+      c.textContent = b.short + ' 대비 ' + sign(d);
       chipEl.appendChild(c);
     });
 
