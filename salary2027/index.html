@@ -311,7 +311,6 @@
     if (r === 0) return '0원';
     return (r > 0 ? '+' : '−') + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
   }
-  function floor10(v){ return Math.floor(v); }
 
   function incomeTax(taxable){
     if (taxable < 1000000) return 0;
@@ -324,16 +323,17 @@
   function calcYear(year, salary, meal, ei2){
     var taxable = Math.max(0, salary - meal);
     var pBase = Math.min(P_MAX, Math.max(P_MIN, taxable));
-    var pRate = (year === 2026) ? 0.0475 : 0.0500;
-    var pension = floor10(pBase * pRate);
-    var health = floor10(taxable * 0.03595);           // 7.19% 동결 (근로자 3.595%)
-    var ltcRate = (year === 2026) ? 0.1314 : 0.1390;    // 건보료(근로자분) 대비
-    var ltc = floor10(health * ltcRate);
-    var eiRate = (year === 2026) ? 0.0090 : (ei2 ? 0.0100 : 0.0090);
-    var ei = floor10(taxable * eiRate);
+    // 정수 비율로 계산해 부동소수점 오차(예: 300만×0.9%=26,999)를 피함
+    var pRate = (year === 2026) ? [475, 10000] : [500, 10000];
+    var pension = Math.floor(pBase * pRate[0] / pRate[1]);
+    var health = Math.floor(taxable * 3595 / 100000);        // 7.19% 동결 (근로자 3.595%)
+    var ltcRate = (year === 2026) ? [1314, 10000] : [1390, 10000];  // 건보료(근로자분) 대비
+    var ltc = Math.floor(health * ltcRate[0] / ltcRate[1]);
+    var eiRate = (year === 2026) ? [9, 1000] : (ei2 ? [10, 1000] : [9, 1000]);
+    var ei = Math.floor(taxable * eiRate[0] / eiRate[1]);
     var ins = pension + health + ltc + ei;
     var tax = incomeTax(taxable);
-    var local = floor10(tax * 0.1);
+    var local = Math.floor(tax / 10);
     var total = ins + tax + local;
     return {
       taxable: taxable, pBase: pBase, pension: pension, health: health, ltc: ltc, ei: ei,
