@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026년 귀속 연말정산 누락 영수증 &amp; 일괄제공 10초 체크기 (1/15 간소화 개통·1/19 동의 마감)</title>
+<meta name="description" content="해당되는 상황을 체크하면 2026년 귀속 연말정산 간소화에 안 뜨는 누락 영수증과 서류, 발급처, 마감일(1/14·1/15~17·1/19)을 바로 알려 드립니다.">
+<style>
+  :root{
+    --navy:#10203a; --navy2:#1e3a64; --red:#c82e2e; --ink:#202836;
+    --sub:#5b6b80; --line:#dde5ef; --bg:#f5f8fc; --card:#ffffff; --green:#186e4a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",
+      "Noto Sans KR",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 6px 20px rgba(16,32,58,.06);overflow:hidden}
+  .head{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:20px 18px 18px;position:relative}
+  .head .tag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.02em;padding:4px 10px;border-radius:999px}
+  .head h1{font-size:21px;line-height:1.35;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
+  .head p{margin:0;font-size:12.5px;color:#c9d6e8}
+  .head .openFull{display:inline-flex;align-items:center;gap:2px;margin-top:10px;
+    font-size:11px;font-weight:700;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:3px 9px}
+  .body{padding:18px 16px 22px}
+  .left,.right{min-width:0}
+  .hintline{font-size:12px;color:var(--sub);line-height:1.55;margin:0 0 10px;font-weight:700}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:5px;color:#243b5c}
+  .tog{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;background:#f7f9fc;border:1px solid #d5dfec;
+    border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13px;font-weight:800;color:#2d415d;cursor:pointer;margin-bottom:7px;line-height:1.4}
+  .tog .box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #9fb2c9;background:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:12px;color:#fff;line-height:1;margin-top:1px}
+  .tog.on{background:#eaf2fc;border-color:#9bbbe3}
+  .tog.on .box{background:var(--navy2);border-color:var(--navy2)}
+  .tog .sub{display:block;font-weight:400;font-size:11.5px;color:var(--sub);margin-top:2px}
+  .result{margin-top:4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block}
+  .total{background:#eef4fb;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .total .lab{font-size:12.5px;color:#3c5474;font-weight:700}
+  .total .num{font-size:27px;font-weight:900;color:var(--navy);letter-spacing:-.02em;margin:2px 0 0}
+  .total .num small{font-size:13px;font-weight:800;color:var(--sub);margin-left:4px}
+  .total .mon{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .total .mon b{color:var(--red)}
+  .pbar{height:9px;border-radius:999px;background:#d8e3f1;overflow:hidden;margin-top:8px}
+  .pbar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2f7d54,#186e4a);border-radius:999px;transition:width .25s}
+  .detail{padding:12px 14px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{font-size:11.5px;font-weight:700;color:#3c5474;background:#eef4fb;border:1px solid #cfdcec;
+    border-radius:999px;padding:3px 9px}
+  .chip.on{color:#7b2a2a;background:#fdecec;border-color:#f3c7c7}
+  .bcard{border:1px solid #e2e9f2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+  .bcard.done{background:#f2f9f5;border-color:#bfe3d0}
+  .bcard .bt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .bcard .bn{font-size:13.5px;font-weight:800;color:var(--navy)}
+  .bcard .bv{font-size:11.5px;font-weight:800;color:#7b2a2a;background:#fdecec;border:1px solid #f3c7c7;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .bcard .bd{font-size:12px;color:#46566c;line-height:1.6;margin-top:5px}
+  .bcard .bd b{color:#12335c}
+  .bcard .doc{display:block;margin:2px 0 0;padding-left:12px;position:relative}
+  .bcard .doc:before{content:"·";position:absolute;left:2px;color:#3c5474}
+  .bcard .meta{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
+  .bcard .doneBtn{margin-top:7px;background:#fff;border:1px solid #9bbbe3;color:#1e3a64;font-size:11px;font-weight:800;
+    border-radius:999px;padding:4px 10px;cursor:pointer;font-family:inherit}
+  .bcard.done .doneBtn{background:var(--green);border-color:var(--green);color:#fff}
+  .empty{font-size:12.5px;color:var(--sub);line-height:1.6;padding:12px;background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:10px}
+  .steps{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .steps h2{font-size:15px;margin:0 0 8px;color:var(--navy);letter-spacing:-.01em}
+  .step{display:flex;gap:9px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#2a3648}
+  .step .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step b{color:#12335c}
+  .step .st{display:block;font-size:11px;color:var(--sub);font-weight:700}
+  .note{font-size:11px;color:var(--sub);line-height:1.6;margin:12px 0 0;padding:10px 12px;
+    background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:10px}
+  .src{font-size:10.5px;color:#8a97a8;margin-top:8px;line-height:1.5}
+  .btm{display:none}
+  .sumline{display:none}
+
+  /* 티스토리 PC 스킨 iframe 16:9 대응: 넓고 낮은 화면에서는 2단 압축 배치 */
+  @media (max-height: 620px) and (min-width: 540px){
+    .wrap{max-width:100%;padding:8px}
+    .card{border-radius:12px}
+    .head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+    .head .tag{font-size:10px;padding:2px 8px;flex:none}
+    .head h1{font-size:15px;margin:0;line-height:1.25}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .head .openFull{display:inline-flex;margin:0 0 0 auto;flex:none;white-space:nowrap;font-size:10.5px;padding:3px 8px}
+    .body{display:grid;grid-template-columns:1fr 1.15fr;gap:10px 14px;padding:10px 12px 12px}
+    .left{grid-column:1}
+    .right{grid-column:2;max-height:400px;overflow-y:auto}
+    .hintline{font-size:10.5px;margin-bottom:5px}
+    .tog{font-size:11px;padding:5px 8px;margin-bottom:5px;border-radius:8px}
+    .tog .sub{display:none}
+    .tog .box{width:15px;height:15px;font-size:10px}
+    .result{margin-top:0}
+    .total{padding:9px 11px}
+    .total .lab{font-size:10.5px}
+    .total .num{font-size:21px}
+    .total .mon{font-size:10.5px}
+    .detail{padding:8px 10px 10px}
+    .chips{gap:4px;margin-bottom:6px}
+    .chip{font-size:10px;padding:2px 7px}
+    .bcard{padding:6px 8px;margin-bottom:5px;border-radius:9px}
+    .bcard .bn{font-size:11px}
+    .bcard .bv{font-size:10px;padding:1px 6px}
+    .bcard .bd{font-size:9.5px;line-height:1.45;margin-top:2px}
+    .bcard .meta{font-size:9px}
+    .bcard .doneBtn{font-size:9.5px;padding:2px 7px;margin-top:4px}
+    .steps{margin-top:6px;padding-top:8px}
+    .steps h2{font-size:12px}
+    .step{font-size:10px;margin-bottom:5px}
+    .step .no{width:16px;height:16px;font-size:9px}
+    .step .st{font-size:9px}
+    .note,.src{display:none}
+  }
+
+  /* 좁고 낮은 모바일 iframe 대응: 슬림 헤더 + 본문 스크롤 + 하단 고정 요약 */
+  @media (max-width: 539px) and (max-height: 620px){
+    html,body{height:100%;overflow:hidden}
+    .wrap{max-width:100%;height:100%;margin:0;padding:0;display:flex}
+    .card{flex:1;display:flex;flex-direction:column;min-height:0;border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+    .head{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px}
+    .head .tag{display:none}
+    .head h1{flex:1;min-width:0;font-size:13px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .head .openFull{flex:none;display:inline-flex;margin:0;align-items:center;gap:2px;white-space:nowrap;
+      font-size:10.5px;font-weight:700;line-height:1.3;color:#fff;text-decoration:none;
+      background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:3px 8px}
+    .body{flex:1;min-height:0;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 64px;background:var(--bg)}
+    .hintline{font-size:11px;margin-bottom:6px}
+    .tog{font-size:12px;padding:8px 10px}
+    .tog .sub{display:none}
+    .btm{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;
+      padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:#fff;
+      border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,32,58,.10)}
+    .sumline{display:flex;flex-direction:column;flex:1;min-width:0}
+    .sumlab{font-size:9.5px;line-height:1.2;color:var(--sub)}
+    .sumval{font-size:13px;font-weight:900;line-height:1.25;letter-spacing:-.02em;color:var(--navy);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .result{margin-top:8px}
+    .total{padding:10px 12px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:21px}
+    .total .mon{font-size:11px}
+    .detail{padding:10px 12px}
+    .bcard{padding:8px 10px}
+    .bcard .bn{font-size:12.5px}
+    .bcard .bd{font-size:11px}
+    .steps{margin-top:10px;padding-top:10px}
+    .steps h2{font-size:13px}
+    .step{font-size:11.5px;margin-bottom:8px}
+    .note{font-size:10.5px;line-height:1.5;margin-top:10px;padding:9px 10px}
+    .src{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <span class="tag">2026년 귀속 연말정산 · 2027.01.15 개통</span>
+      <h1>연말정산 누락 영수증 &amp; 일괄제공 <br>10초 체크기</h1>
+      <p>해당되는 상황만 체크하면 간소화에 안 뜨는 서류·발급처·마감일(1/14·1/15~17·1/19)을 바로 정리해 드립니다.</p>
+      <a class="openFull" href="https://morningstar-kr.github.io/chingu-halkka/taxprep2027/" target="_blank" rel="noopener noreferrer">↗ 크게 열기</a>
+    </div>
+    <div class="body">
+      <div class="left">
+        <p class="hintline">내 상황에 해당하는 것을 모두 체크하세요 (여러 개 가능)</p>
+        <button type="button" class="tog" data-id="rent"><span class="box">✓</span><span>자취 · 월세를 계좌이체로 냈다<span class="sub">일반 임대인 월세 — 간소화에 자동으로 안 뜸</span></span></button>
+        <button type="button" class="tog" data-id="glasses"><span class="box">✓</span><span>올해 안경·콘택트렌즈를 샀다<span class="sub">시력교정용 1인당 연 50만 원 — 영수증 직접 제출</span></span></button>
+        <button type="button" class="tog" data-id="job"><span class="box">✓</span><span>올해 이직했다 (전 직장 있음)<span class="sub">전 직장 원천징수영수증 + 새 회사에서 일괄제공 재동의</span></span></button>
+        <button type="button" class="tog" data-id="academy"><span class="box">✓</span><span>미취학 아동 · 초2 이하 예체능 학원<span class="sub">2026년 귀속 신규 — 학원비 납입증명서</span></span></button>
+        <button type="button" class="tog" data-id="school"><span class="box">✓</span><span>중·고생 교복·체험학습비를 냈다<span class="sub">교복·체육복 연 50만 · 현장체험학습비 연 30만 원</span></span></button>
+        <button type="button" class="tog" data-id="donation"><span class="box">✓</span><span>종교단체·복지단체 등에 기부했다<span class="sub">전자 외 일반 기부금 — 기부금영수증·명세서</span></span></button>
+        <button type="button" class="tog" data-id="medical"><span class="box">✓</span><span>난임시술·보청기·처방 의료기기<span class="sub">간소화에 일반 의료비와 구분 안 됨 — 처방전·진단서</span></span></button>
+        <button type="button" class="tog" data-id="family"><span class="box">✓</span><span>부모님 등을 부양가족으로 올린다<span class="sub">소득 100만 원 초과 시 자료 배제 · 1/19 동의 마감</span></span></button>
+        <button type="button" class="tog" data-id="lump"><span class="box">✓</span><span>회사 일괄제공을 쓴다<span class="sub">1/14 명단 등록 · 1/19 동의 마감 · 1/20~22 회사 전달</span></span></button>
+
+        <div class="btm">
+          <div class="sumline">
+            <span class="sumlab">직접 챙길 서류 · 준비 완료</span>
+            <span class="sumval">0개 · 완료 0/0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="result">
+          <div class="total">
+            <div class="lab">내가 직접 챙겨야 할 서류</div>
+            <div class="num">0<small>개</small></div>
+            <div class="mon">해당되는 상황을 체크하면 서류 목록이 여기에 나옵니다.</div>
+            <div class="pbar"><i></i></div>
+          </div>
+          <div class="detail">
+            <div class="chips"></div>
+            <div class="bcards"></div>
+          </div>
+        </div>
+
+        <div class="steps">
+          <h2>전체 일정 — 1/14 → 1/15 → 1/15~17 → 1/19 → 1/20~22 → 3/10</h2>
+          <div class="step"><span class="no">1</span><div><b>1/14(목) 회사 일괄제공 근로자 명단 등록 마감</b> — 회사가 근로자 명단을 국세청에 등록하는 마지막 날. 일용직 제외, 이후 등록·수정 불가. <span class="st">근로자가 회사에 내 이름이 들어갔는지 미리 확인</span></div></div>
+          <div class="step"><span class="no">2</span><div><b>1/15(금) 연말정산 간소화 서비스 개통</b> — 공제자료 46종 제공. 첫날 자료는 최종본이 아닐 수 있으니 며칠 뒤 다시 확인. <span class="st">PC·모바일 홈택스 → 연말정산 간소화 자료</span></div></div>
+          <div class="step"><span class="no">3</span><div><b>1/15(금)~1/17(일) 오후 8시 조회되지 않는 의료비 신고센터</b> — 간소화에 안 잡힌 의료비를 의료기관에 제출 요청하는 창구. <span class="st">PC·모바일 홈택스에서 운영</span></div></div>
+          <div class="step"><span class="no">4</span><div><b>1/19(화) 근로자·부양가족 일괄제공 동의 마감</b> — 계속 근무자는 최초 1회 동의로 유지, <b>이직자는 새 회사에서 재동의 필수</b>. 전자 인증이 어려운 고령자는 신청서+신분증으로 세무서 서면 동의 가능. <span class="st">부양가족도 각자 동의해야 자료가 넘어감</span></div></div>
+          <div class="step"><span class="no">5</span><div><b>1/20(수)~1/22(금) 국세청 → 회사 자료(PDF) 일괄제공</b> — 수정분이 반영된 확정자료가 회사로 넘어가는 시점. <span class="st">이후 수정 자료는 따로 챙겨야 함</span></div></div>
+          <div class="step"><span class="no">6</span><div><b>3/10(수) 회사 근로소득 지급명세서 제출 마감 · 4/9(금) 환급금 지급 법정 기한</b> <span class="st">회사가 2월 연말정산을 마치고 3/10까지 국세청에 제출</span></div></div>
+        </div>
+
+        <p class="note">
+          <b>참고용 체크리스트입니다.</b> 서류 제출 기한과 방법은 회사(원천징수의무자) 안내에 따라 다를 수 있으니,
+          각 서류는 회사 연말정산 일정에 맞춰 미리 발급받아 두세요.
+          의료비·교육비 등 세부 공제 한도와 요건은 국세청 연말정산신고안내와 회사 안내를 확인하세요.
+        </p>
+        <p class="src">출처: 국세청 2026.12.2 보도참고자료·연말정산신고안내, 국세청 연말정산 간소화 서비스(1/15 개통) 안내. 2026년 귀속 기준.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ITEMS = [
+    { id:'rent', title:'월세 — 일반 임대인 계좌이체', tag:'서류 3종',
+      docs:['주민등록등본','임대차계약서 사본','계좌이체 영수증 또는 무통장입금증'],
+      where:'정부24·주민센터(등본) / 임대차계약서·은행 거래내역',
+      note:'집주인이 사업자가 아닌 일반 임대인이면 간소화에 자동으로 안 뜹니다. 2026년 귀속 월세액 세액공제 한도는 연 1,000만 원(2027년 지급분부터 1,400만 원)입니다.',
+      dl:'submit' },
+    { id:'glasses', title:'안경·콘택트렌즈 — 시력교정용', tag:'연 50만 원',
+      docs:['사용자 성명과 시력교정용임이 표시된 영수증(신용카드 매출전표·현금영수증)'],
+      where:'안경원·콘택트렌즈 판매점(구매 시 요청)',
+      note:'1인당 연 50만 원 한도. 선글라스는 제외. 구매할 때 시력교정용이라고 말하고 성명이 찍힌 영수증을 받아 두세요.',
+      dl:'submit' },
+    { id:'job', title:'올해 이직 — 전 직장 근로소득', tag:'1/19 재동의',
+      docs:['전 직장 원천징수영수증(근로소득원천징수영수증)','새 회사에서 일괄제공 동의 재신청'],
+      where:'전 직장 급여 담당 / 홈택스·손택스 지급명세서 조회',
+      note:'이직자는 새 회사에서 일괄제공 동의를 다시 해야 합니다(1/19 마감). 전 직장 원천징수영수증은 직접 제출. 계속 근무자는 최초 1회 동의로 유지됩니다.',
+      dl:'consent' },
+    { id:'academy', title:'미취학 아동·초2 이하 예체능 학원', tag:'2026년 신규',
+      docs:['학원 교육비납입증명서'],
+      where:'다니는 학원(교육비납입증명서 발급 요청)',
+      note:'취학 전 아동 학원비에 이어, 2026년 귀속부터 9세 미만·초등 2학년 이하 자녀의 예체능 학원비도 공제 대상에 들어왔습니다. 학원에서 납입증명서를 받아 제출하세요.',
+      dl:'submit' },
+    { id:'school', title:'중·고생 교복·체육복 · 현장체험학습비', tag:'연 50만·30만',
+      docs:['교복·체육복 구입 영수증(1인당 연 50만 원)','현장체험학습비 영수증 또는 납입 확인서(1인당 연 30만 원)'],
+      where:'교복·체육복 판매점 / 학교(현장체험학습비)',
+      note:'교복·체육복은 1인당 연 50만 원, 현장체험학습비는 1인당 연 30만 원 한도입니다. 간소화에 자동으로 나오지 않으니 영수증을 챙겨 두세요.',
+      dl:'submit' },
+    { id:'donation', title:'전자 외 일반 기부금', tag:'영수증+명세서',
+      docs:['기부금영수증','기부금명세서'],
+      where:'기부받은 단체(종교단체·사회복지단체 등)',
+      note:'종교단체·복지단체 등에 낸 기부금은 기부금영수증과 기부금명세서를 직접 제출해야 합니다. 홈택스에 자동 등록된 기부금은 간소화에 뜹니다.',
+      dl:'submit' },
+    { id:'medical', title:'난임시술 · 보청기 · 처방 의료기기', tag:'1/15~17 신고센터',
+      docs:['처방전 또는 진단서','납입확인서(시술·구매 내역)'],
+      where:'의료기관 / 보청기·의료기기 판매점',
+      note:'난임시술비(30%)·미숙아·선천성이상아(20%)와 보청기·처방 의료기기는 간소화에 일반 의료비와 구분되지 않습니다. 1/15~17 오후 8시까지 홈택스 ‘조회되지 않는 의료비 신고센터’에서 의료기관에 제출을 요청할 수 있습니다.',
+      dl:'medical' },
+    { id:'family', title:'부모님 등 부양가족', tag:'1/19 동의',
+      docs:['부양가족 일괄제공 동의(부양가족 각자)','소득 초과 시 부양가족 본인이 홈택스에서 직접 조회·제출','회사 요구 시 가족관계 확인서류'],
+      where:'홈택스·손택스(부양가족 본인) / 회사 안내',
+      note:'연간 소득금액 100만 원(근로소득만 있으면 총급여 500만 원)을 넘는 부양가족은 근로자 화면에서 자료가 배제되고 ‘소득기준 초과자 Y’ 명단만 표시됩니다. 기준은 ’26년 6월까지 근로소득, ’26년 10월까지 사업·기타·퇴직·양도소득이므로 하반기 추가 소득은 직접 확인하세요.',
+      dl:'consent' },
+    { id:'lump', title:'회사 일괄제공 사용', tag:'1/14·1/19',
+      docs:['회사에 내 이름이 명단에 등록됐는지 확인(1/14 마감)','근로자·부양가족 일괄제공 동의(1/19 마감)','1/20~22 회사로 넘어온 확정자료 확인'],
+      where:'회사 급여·총무 담당 / 홈택스·손택스',
+      note:'회사가 1/14까지 근로자 명단을 등록하고, 근로자·부양가족이 1/19까지 동의하면 국세청이 1/20~22 회사로 자료(PDF)를 넘깁니다. 이후 수정된 자료는 회사에 따로 알려 주세요.',
+      dl:'lump' }
+  ];
+
+  var checked = {}, done = {};
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  function render(){
+    var ids = ITEMS.filter(function(it){ return checked[it.id]; }).map(function(it){ return it.id; });
+    var n = ids.length;
+    var d = ids.filter(function(id){ return done[id]; }).length;
+    var pct = n ? Math.round(d / n * 100) : 0;
+
+    document.querySelector('.total .num').innerHTML = n + '<small>개</small>';
+    var mon;
+    if (!n){
+      mon = '해당되는 상황을 체크하면 서류 목록이 여기에 나옵니다.';
+    } else {
+      mon = '직접 챙길 서류 <b>' + n + '개</b> · 준비 완료 <b>' + d + '/' + n + '</b>' + (d === n ? ' — 모두 준비 완료! 🎉' : ' (' + pct + '%)');
+    }
+    document.querySelector('.total .mon').innerHTML = mon;
+    document.querySelector('.pbar > i').style.width = pct + '%';
+
+    var sv = document.querySelector('.sumval');
+    if (sv) sv.textContent = n + '개 · 완료 ' + d + '/' + n;
+
+    var needConsent = checked.job || checked.family || checked.lump;
+    var needMedical = checked.medical;
+    var needLump = checked.lump;
+    var chips = '';
+    chips += '<span class="chip' + (needLump ? ' on' : '') + '">1/14 회사 명단 등록 마감</span>';
+    chips += '<span class="chip' + (needMedical ? ' on' : '') + '">1/15~17 오후 8시 의료비 신고센터</span>';
+    chips += '<span class="chip' + (needConsent ? ' on' : '') + '">1/19 일괄제공 동의 마감</span>';
+    document.querySelector('.chips').innerHTML = chips;
+
+    if (!n){
+      document.querySelector('.bcards').innerHTML =
+        '<div class="empty">체크된 항목이 없습니다. 왼쪽에서 내 상황을 고르면 <b>서류 이름·발급처·마감일</b>이 카드로 정리됩니다.<br>모르는 것은 일단 체크해 보고, 해당되지 않으면 다시 눌러 끄면 됩니다.</div>';
+      return;
+    }
+
+    var html = '';
+    ITEMS.forEach(function(it){
+      if (!checked[it.id]) return;
+      var isDone = !!done[it.id];
+      html += '<div class="bcard' + (isDone ? ' done' : '') + '">' +
+        '<div class="bt"><span class="bn">' + esc(it.title) + '</span><span class="bv">' + esc(it.tag) + '</span></div>' +
+        '<div class="bd">' + it.docs.map(function(x){ return '<span class="doc">' + esc(x) + '</span>'; }).join('') +
+        '<div class="meta"><b>발급처·확인:</b> ' + esc(it.where) + '</div>' +
+        '<div class="meta">' + esc(it.note) + '</div></div>' +
+        '<button type="button" class="doneBtn" data-done="' + it.id + '">' + (isDone ? '✓ 준비 완료' : '준비 완료로 표시') + '</button>' +
+        '</div>';
+    });
+    document.querySelector('.bcards').innerHTML = html;
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-done]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-done');
+        done[id] = !done[id];
+        render();
+      });
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tog'), function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-id');
+      checked[id] = !checked[id];
+      b.classList.toggle('on', !!checked[id]);
+      if (!checked[id]) delete done[id];
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
