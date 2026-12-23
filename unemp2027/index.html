@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 실업급여(구직급여) 10초 계산기 — 하한 68,480원·상한 68,100원 역전, 12/31 vs 1/1 퇴사</title>
+<meta name="description" content="이직일(2026.12.31 vs 2027.1.1), 1일 소정근로시간, 월 평균임금, 나이, 고용보험 가입기간을 넣으면 2027년 실업급여 1일 지급액·소정급여일수·총 수령액과 12월 31일 퇴사 대비 차액을 바로 계산합니다.">
+<style>
+  :root{
+    --navy:#10203a; --navy2:#1e3a64; --red:#c82e2e; --ink:#202836;
+    --sub:#5b6b80; --line:#dde5ef; --bg:#f5f8fc; --card:#ffffff; --green:#186e4a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",
+      "Noto Sans KR",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 6px 20px rgba(16,32,58,.06);overflow:hidden}
+  .head{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:20px 18px 18px;position:relative}
+  .head .tag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.02em;padding:4px 10px;border-radius:999px}
+  .head h1{font-size:21px;line-height:1.35;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
+  .head p{margin:0;font-size:12.5px;color:#c9d6e8}
+  .head .openFull{display:inline-flex;align-items:center;gap:2px;margin-top:10px;
+    font-size:11px;font-weight:700;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:3px 9px}
+  .body{padding:18px 16px 22px}
+  .left,.right{min-width:0}
+  .modes{display:flex;gap:6px;margin-bottom:0;background:#eef3f9;border:1px solid #d8e2ef;border-radius:10px;padding:4px}
+  .modes button{flex:1;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;
+    color:#4a5f7a;padding:8px 4px;border-radius:8px;cursor:pointer}
+  .modes button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(16,32,58,.14)}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:5px;color:#243b5c}
+  .field .hint{display:block;font-weight:400;font-size:11px;color:var(--sub);margin-top:3px;line-height:1.45}
+  input[type=number]{width:100%;padding:10px 12px;font-size:16px;font-weight:700;color:var(--ink);
+    border:1px solid #c9d5e4;border-radius:10px;background:#fff;font-family:inherit}
+  input[type=number]:focus{outline:none;border-color:#3f6ea8;box-shadow:0 0 0 3px rgba(63,110,168,.14)}
+  .unit{position:relative}
+  .unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--sub);font-weight:700}
+  .unit input{padding-right:42px}
+  .quizbtn{background:#fff;border:1px solid #c9d5e4;color:#3c5474;font-size:11.5px;font-weight:700;
+    border-radius:999px;padding:5px 10px;margin:0 6px 8px 0;cursor:pointer;font-family:inherit}
+  .quizbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .row2{display:flex;gap:8px}
+  .row2 > div{flex:1;min-width:0}
+  .result{margin-top:4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block}
+  .total{background:#eef4fb;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .total .lab{font-size:12.5px;color:#3c5474;font-weight:700}
+  .total .num{font-size:29px;font-weight:900;color:var(--navy);letter-spacing:-.02em;margin:2px 0 0}
+  .total .num small{font-size:13px;font-weight:800;color:var(--sub);margin-left:4px}
+  .total .mon{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.55}
+  .total .mon b{color:var(--red)}
+  .detail{padding:12px 14px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{font-size:11.5px;font-weight:700;color:#7b2a2a;background:#fdecec;border:1px solid #f3c7c7;
+    border-radius:999px;padding:3px 9px}
+  .chip.soft{color:#3c5474;background:#eef4fb;border-color:#cfdcec}
+  .chip.good{color:#185c3a;background:#e9f6ef;border-color:#bfe3d0}
+  .bcard{border:1px solid #e2e9f2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+  .bcard.hl{background:#fdf5f5;border-color:#f1c9c9}
+  .bcard.good{background:#f2f9f5;border-color:#bfe3d0}
+  .bcard .bt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .bcard .bn{font-size:13px;font-weight:800;color:var(--navy)}
+  .bcard .bv{font-size:17px;font-weight:900;color:var(--navy);white-space:nowrap;letter-spacing:-.02em}
+  .bcard.hl .bv{color:var(--red)}
+  .bcard.good .bv{color:var(--green)}
+  .bcard .bd{font-size:12px;color:#46566c;line-height:1.6;margin-top:5px}
+  .bcard .bd b{color:#12335c}
+  .bcard .tagline{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:middle}
+  .tagline.fix{color:#185c3a;background:#e9f6ef;border:1px solid #bfe3d0}
+  .tagline.plan{color:#8a5a00;background:#fff4dc;border:1px solid #efd59a}
+  .cmp{display:flex;gap:8px;margin-top:2px}
+  .cmp > div{flex:1;min-width:0;border:1px solid #e2e9f2;border-radius:12px;padding:9px 10px;background:#fff}
+  .cmp > div.win{background:#fdf5f5;border-color:#f1c9c9}
+  .cmp .cl{font-size:10.5px;font-weight:800;color:#4a5f7a}
+  .cmp .cv{font-size:16px;font-weight:900;color:var(--navy);margin-top:2px;letter-spacing:-.02em}
+  .cmp .cd{font-size:10.5px;color:var(--sub);line-height:1.45;margin-top:2px}
+  .cmp .cv b{color:var(--red)}
+  .steps{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .steps h2{font-size:15px;margin:0 0 8px;color:var(--navy);letter-spacing:-.01em}
+  .step{display:flex;gap:9px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#2a3648}
+  .step .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step b{color:#12335c}
+  .step .st{display:block;font-size:11px;color:var(--sub);font-weight:700}
+  .note{font-size:11px;color:var(--sub);line-height:1.6;margin:12px 0 0;padding:10px 12px;
+    background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:10px}
+  .src{font-size:10.5px;color:#8a97a8;margin-top:8px;line-height:1.5}
+  .btm{display:none}
+  .sumline{display:none}
+
+  /* 티스토리 PC 스킨 iframe 16:9 대응: 넓고 낮은 화면에서는 2단 압축 배치 */
+  @media (max-height: 620px) and (min-width: 540px){
+    .wrap{max-width:100%;padding:8px}
+    .card{border-radius:12px}
+    .head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+    .head .tag{font-size:10px;padding:2px 8px;flex:none}
+    .head h1{font-size:15px;margin:0;line-height:1.25}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .head .openFull{display:inline-flex;margin:0 0 0 auto;flex:none;white-space:nowrap;font-size:10.5px;padding:3px 8px}
+    .body{display:grid;grid-template-columns:1fr 1.15fr;gap:10px 14px;padding:10px 12px 12px}
+    .left{grid-column:1}
+    .right{grid-column:2;max-height:400px;overflow-y:auto}
+    .field{margin-bottom:5px}
+    .field label{font-size:11.5px;margin-bottom:2px}
+    .field .hint{display:none}
+    .modes{padding:3px}
+    .modes button{font-size:11px;padding:5px 2px}
+    input[type=number]{padding:6px 9px;font-size:13.5px}
+    .quizbtn{font-size:10.5px;padding:3px 8px;margin:0 4px 5px 0}
+    .result{margin-top:0}
+    .total{padding:9px 11px}
+    .total .lab{font-size:10.5px}
+    .total .num{font-size:22px}
+    .total .mon{font-size:10.5px}
+    .detail{padding:8px 10px 10px}
+    .chips{gap:4px;margin-bottom:6px}
+    .chip{font-size:10px;padding:2px 7px}
+    .bcard{padding:6px 8px;margin-bottom:5px;border-radius:9px}
+    .bcard .bn{font-size:11px}
+    .bcard .bv{font-size:13.5px}
+    .bcard .bd{font-size:9.5px;line-height:1.45;margin-top:2px}
+    .cmp{gap:5px}
+    .cmp > div{padding:6px 7px;border-radius:9px}
+    .cmp .cl{font-size:9px}
+    .cmp .cv{font-size:12.5px}
+    .cmp .cd{font-size:9px}
+    .steps{margin-top:6px;padding-top:8px}
+    .steps h2{font-size:12px}
+    .step{font-size:10px;margin-bottom:5px}
+    .step .no{width:16px;height:16px;font-size:9px}
+    .step .st{font-size:9px}
+    .note,.src{display:none}
+  }
+
+  /* 좁고 낮은 모바일 iframe 대응: 슬림 헤더 + 본문 스크롤 + 하단 고정 요약 */
+  @media (max-width: 539px) and (max-height: 620px){
+    html,body{height:100%;overflow:hidden}
+    .wrap{max-width:100%;height:100%;margin:0;padding:0;display:flex}
+    .card{flex:1;display:flex;flex-direction:column;min-height:0;border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+    .head{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px}
+    .head .tag{display:none}
+    .head h1{flex:1;min-width:0;font-size:13px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .head .openFull{flex:none;display:inline-flex;margin:0;align-items:center;gap:2px;white-space:nowrap;
+      font-size:10.5px;font-weight:700;line-height:1.3;color:#fff;text-decoration:none;
+      background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:3px 8px}
+    .body{flex:1;min-height:0;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 64px;background:var(--bg)}
+    .field{margin-bottom:7px}
+    .field label{font-size:11.5px;margin-bottom:3px}
+    .field .hint{display:none}
+    input[type=number]{padding:8px 10px;font-size:15px}
+    .modes button{font-size:12px;padding:7px 2px}
+    .quizbtn{font-size:11px;padding:4px 9px}
+    .btm{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;
+      padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:#fff;
+      border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,32,58,.10)}
+    .sumline{display:flex;flex-direction:column;flex:1;min-width:0}
+    .sumlab{font-size:9.5px;line-height:1.2;color:var(--sub)}
+    .sumval{font-size:13px;font-weight:900;line-height:1.25;letter-spacing:-.02em;color:var(--navy);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .result{margin-top:8px}
+    .total{padding:10px 12px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:23px}
+    .total .mon{font-size:11px}
+    .detail{padding:10px 12px}
+    .bcard{padding:8px 10px}
+    .bcard .bn{font-size:12px}
+    .bcard .bv{font-size:15px}
+    .bcard .bd{font-size:11px}
+    .cmp .cv{font-size:14px}
+    .steps{margin-top:10px;padding-top:10px}
+    .steps h2{font-size:13px}
+    .step{font-size:11.5px;margin-bottom:8px}
+    .note{font-size:10.5px;line-height:1.5;margin-top:10px;padding:9px 10px}
+    .src{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <span class="tag">2027년 실업급여 · 최저임금 10,700원</span>
+      <h1>2027년 실업급여 <br>10초 계산기</h1>
+      <p>이직일·근무시간·월 평균임금·나이·가입기간만 넣으면 1일 지급액, 받는 일수, 총 수령액과 12월 31일 퇴사 대비 차액을 계산합니다.</p>
+      <a class="openFull" href="https://morningstar-kr.github.io/chingu-halkka/unemp2027/" target="_blank" rel="noopener noreferrer">↗ 크게 열기</a>
+    </div>
+    <div class="body">
+      <div class="left">
+        <div class="field">
+          <label>이직일 (마지막 근무일·근로관계 종료일)</label>
+          <div class="modes" role="tablist">
+            <button type="button" data-when="2026">2026.12.31 이전</button>
+            <button type="button" class="on" data-when="2027">2027.1.1 이후</button>
+          </div>
+          <span class="hint">금액은 신청일이 아니라 이직일 당시 최저임금으로 정해집니다. 12/31 퇴사 → 2026년 기준(하한 66,048원)</span>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="hours">1일 소정근로시간</label>
+            <div class="modes" role="tablist" id="hourModes">
+              <button type="button" data-h="4">4h</button>
+              <button type="button" data-h="5">5h</button>
+              <button type="button" data-h="6">6h</button>
+              <button type="button" data-h="7">7h</button>
+              <button type="button" class="on" data-h="8">8h</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="monthly">이직 전 월 평균임금 (세전, 만 원)</label>
+          <div class="unit"><input id="monthly" type="number" inputmode="numeric" min="0" max="3000" step="10" value="300"><span>만 원</span></div>
+          <div style="margin-top:6px">
+            <button type="button" class="quizbtn" data-m="200">200만</button>
+            <button type="button" class="quizbtn" data-m="250">250만</button>
+            <button type="button" class="quizbtn on" data-m="300">300만</button>
+            <button type="button" class="quizbtn" data-m="400">400만</button>
+            <button type="button" class="quizbtn" data-m="500">500만</button>
+          </div>
+          <span class="hint">최근 3개월 임금총액 ÷ 그 일수로 본 일평균임금의 60%가 기준입니다(간이 계산: 월급 × 3 ÷ 92일).</span>
+        </div>
+
+        <div class="field">
+          <label>이직일 현재 나이</label>
+          <div class="modes" role="tablist">
+            <button type="button" class="on" data-age="u50">50세 미만</button>
+            <button type="button" data-age="o50">50세 이상 · 장애인</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="period">고용보험 가입기간</label>
+          <div class="modes" role="tablist" id="periodModes">
+            <button type="button" data-p="0">1년 미만</button>
+            <button type="button" data-p="1">1~3년</button>
+            <button type="button" class="on" data-p="2">3~5년</button>
+            <button type="button" data-p="3">5~10년</button>
+            <button type="button" data-p="4">10년+</button>
+          </div>
+        </div>
+
+        <div class="btm">
+          <div class="sumline">
+            <span class="sumlab">내 이직일 기준 · 1일 지급액</span>
+            <span class="sumval">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="result">
+          <div class="total">
+            <div class="lab">1일 구직급여 (내 이직일 기준 · 현행 법령)</div>
+            <div class="num">—</div>
+            <div class="mon">—</div>
+          </div>
+          <div class="detail">
+            <div class="chips"></div>
+            <div class="bcards"></div>
+            <div class="cmp"></div>
+          </div>
+        </div>
+
+        <div class="steps">
+          <h2>2027년 실업급여 핵심 숫자 — 확정 vs 개정안</h2>
+          <div class="step"><span class="no">1</span><div><b>최저임금 10,700원 (확정)</b> — 고용노동부 고시 제2026-60호(2026.8.5). 2026년 10,320원보다 380원(3.7%) 인상. <span class="st">월 209시간 환산 2,236,300원</span></div></div>
+          <div class="step"><span class="no">2</span><div><b>2027년 하한액 1일 68,480원 (확정)</b> — 10,700원 × 8시간 × 80%. 2026년 66,048원보다 <b>하루 +2,432원</b>. 30일 2,054,400원. <span class="st">단시간: 7h 59,920 · 6h 51,360 · 5h 42,800 · 4h 34,240원</span></div></div>
+          <div class="step"><span class="no">3</span><div><b>현행 상한액 1일 68,100원</b> — 시행령 제68조 기초일액 상한 113,500원 × 60%(대통령령 제35934호, 2026.1.1 시행). 별도 개정이 없으면 2027년에도 그대로. <span class="st">2027년 하한 68,480원보다 380원 낮아 '하한 &gt; 상한' 역전</span></div></div>
+          <div class="step"><span class="no">4</span><div><b>역전되면?</b> 고용보험법 제46조 제2항은 60% 금액이 하한액보다 낮으면 <b>하한액을 지급</b>. 현행 시행령이 그대로면 2027년 이직 8시간 근무자는 월급과 무관하게 하루 68,480원. <span class="st">단, 상한 연동 시행령이 공포되면 금액이 갈라짐</span></div></div>
+          <div class="step"><span class="no">5</span><div><b>개정안(미확정)</b> — 고용노동부 공고 제2026-446호(2026.9.22 입법예고) 기초일액 상한을 최저임금 × 8시간 × 1,374/1,000 → 117,614.4원, 1일 상한 약 <b>70,568원</b>. <span class="st">2026.12.24 현재 공포 전(입법예고 단계) — 확정 금액 아님</span></div></div>
+          <div class="step"><span class="no">6</span><div><b>주 6일 지급·보험료율 2.0%도 미확정</b> — 고용보험법 개정안(위원회 대안)은 본회의 표결 전, 보험료율 인상안(공고 제2026-450호)도 공포 전. 현행 보험료율 1.8%(노사 각 0.9%). <span class="st">주 6일은 통과 시 2027.4.1 이후 이직자부터, 총액은 같고 기간이 길어짐</span></div></div>
+        </div>
+
+        <p class="note">이 계산기는 2026년 12월 24일까지 확인한 고용보험법·시행령(대통령령 제36588호)·고용노동부 고시 제2026-60호와 입법예고안을 바탕으로 한 참고용입니다. 실제 지급액과 수급 자격은 이직 전 3개월 평균임금, 이직 사유, 피보험단위기간(180일 이상) 등을 따져 고용센터가 최종 결정합니다. 상한액 연동 시행령·보험료율·주 6일 지급은 공포·통과 여부를 고용24나 고용노동부 상담센터(1350)에서 다시 확인하세요.</p>
+        <p class="src">근거: 고용보험법 제45조·제46조·제50조(별표 1), 고용보험법 시행령 제68조, 고용노동부 고시 제2026-60호(2027년 최저임금 10,700원), 고용노동부 보도자료 「고용보험 제도개편 방안」(2026.9.1), 공고 제2026-446호·제2026-450호(2026.9.22 입법예고).</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var state = { when: 2027, hours: 8, monthly: 300, age: 'u50', period: 2 };
+
+  var MW = { 2026: 10320, 2027: 10700 };
+  var CAP_BASE = 113500;               // 현행 시행령 제68조
+  var CAP_BASE_PLAN = 10700 * 8 * 1.374; // 117,614.4 (입법예고안)
+  var DAYS = {
+    u50: [120, 150, 180, 210, 240],
+    o50: [120, 180, 210, 240, 270]
+  };
+  var PERIOD_LABEL = ['1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'];
+
+  function n(x){ return Math.round(x).toLocaleString('ko-KR'); }
+  function won(x){ return Math.floor(x).toLocaleString('ko-KR'); }
+
+  function floorOf(year, hours){ return Math.round(MW[year] * 0.8 * hours); }
+
+  // 일 구직급여: 기초일액(평균임금, 상한액 적용)의 60% → 하한액보다 낮으면 하한액
+  function daily(year, hours, monthly, plan){
+    var avg = monthly * 10000 * 3 / 92;           // 최근 3개월 ÷ 92일 (간이)
+    var capBase = (year === 2027 && plan) ? CAP_BASE_PLAN : CAP_BASE;
+    var used = Math.min(avg, capBase);
+    var gross = used * 0.6;
+    var fl = floorOf(year, hours);
+    var v = Math.max(gross, fl);
+    var basis;
+    if (Math.floor(v) === fl && gross <= fl + 0.999) basis = 'floor';
+    else if (avg > capBase) basis = 'cap';
+    else basis = 'wage';
+    return { amount: Math.floor(v), basis: basis, floor: fl, gross: Math.floor(gross), capped: avg > capBase, avg: avg };
+  }
+
+  function compute(){
+    var h = state.hours, m = Math.max(0, state.monthly || 0);
+    var days = DAYS[state.age][state.period];
+    var d26 = daily(2026, h, m, false);
+    var d27 = daily(2027, h, m, false);
+    var d27p = daily(2027, h, m, true);
+    var cur = state.when === 2027 ? d27 : d26;
+    var curYear = state.when;
+    var total = cur.amount * days;
+    var tot26 = d26.amount * days;
+    var tot27 = d27.amount * days;
+    var diff = tot27 - tot26;
+    var tot27p = d27p.amount * days;
+    return { h:h, m:m, days:days, d26:d26, d27:d27, d27p:d27p, cur:cur, curYear:curYear,
+             total:total, tot26:tot26, tot27:tot27, diff:diff, tot27p:tot27p };
+  }
+
+  function basisText(d, hours, year){
+    if (d.basis === 'floor') return '하한액 적용 — 1일 소정근로 ' + hours + '시간 기준 최저구직급여일액';
+    if (d.basis === 'cap') return '상한액 적용 — 기초일액 상한 ' + won(year===2027?CAP_BASE:CAP_BASE) + '원의 60% (평균임금이 상한 초과)';
+    return '평균임금 60% 적용 — 일평균 ' + n(d.avg) + '원 × 60%';
+  }
+
+  function render(){
+    var r = compute();
+    var label = r.curYear === 2027 ? '2027.1.1 이후 이직' : '2026.12.31 이전 이직';
+
+    document.querySelector('.total .num').innerHTML = won(r.cur.amount) + '<small>원 / 1일</small>';
+    document.querySelector('.total .mon').innerHTML =
+      label + ' 기준 · <b>' + r.days + '일</b> 수급 시 총 <b>' + n(r.total) + '원</b> (비과세)<br>' +
+      basisText(r.cur, r.h, r.curYear) +
+      (r.curYear === 2027 && r.h === 8 ? ' · 2027년은 하한(68,480원) &gt; 현행 상한(68,100원) 역전' : '');
+
+    var sv = document.querySelector('.sumval');
+    if (sv) sv.textContent = won(r.cur.amount) + '원 · ' + r.days + '일 ' + n(r.total) + '원';
+
+    var chips = '';
+    chips += '<span class="chip soft">' + r.h + '시간 근무</span>';
+    chips += '<span class="chip soft">' + (r.curYear === 2027 ? '2027년' : '2026년') + ' 기준</span>';
+    chips += '<span class="chip soft">' + (state.age === 'o50' ? '50세 이상·장애인' : '50세 미만') + '</span>';
+    chips += '<span class="chip soft">가입 ' + PERIOD_LABEL[state.period] + '</span>';
+    chips += '<span class="chip good">소정급여일수 ' + r.days + '일</span>';
+    if (r.curYear === 2027 && r.h === 8 && r.cur.basis === 'floor') chips += '<span class="chip">하한 &gt; 상한 역전</span>';
+    document.querySelector('.chips').innerHTML = chips;
+
+    var html = '';
+    html += '<div class="bcard hl"><div class="bt"><span class="bn">총 예상 수령액 (비과세)</span><span class="bv">' + n(r.total) + '원</span></div>' +
+            '<div class="bd">1일 <b>' + won(r.cur.amount) + '원</b> × <b>' + r.days + '일</b> (이직일 현재 ' + (state.age === 'o50' ? '50세 이상·장애인' : '50세 미만') + ' · 고용보험 ' + PERIOD_LABEL[state.period] + ')<br>' +
+            '30일 환산 약 <b>' + n(r.cur.amount * 30) + '원</b> · 구직급여는 <b>소득세가 매기지 않는 비과세 소득</b>입니다.</div></div>';
+
+    html += '<div class="bcard"><div class="bt"><span class="bn">내 1일 지급액 계산 근거</span><span class="bv">' + won(r.cur.amount) + '원</span></div>' +
+            '<div class="bd">' +
+            '· 하한액(최저임금 ' + n(MW[r.curYear]) + '원 × ' + r.h + '시간 × 80%) = <b>' + n(r.cur.floor) + '원</b><br>' +
+            '· 상한액(현행 기초일액 113,500원 × 60%) = <b>68,100원</b><br>' +
+            '· 내 평균임금 60% = <b>' + n(r.cur.gross) + '원</b>' + (r.cur.capped ? ' (상한 적용)' : '') + '<br>' +
+            '→ 셋 중 법이 정한 금액: <b>' + basisText(r.cur, r.h, r.curYear) + '</b></div></div>';
+
+    // 12/31 vs 1/1 비교
+    html += '<div class="bcard"><div class="bt"><span class="bn">12월 31일 퇴사 vs 1월 1일 이후 퇴사</span><span class="bv" style="color:' + (r.diff > 0 ? '#c82e2e' : '#5b6b80') + '">' + (r.diff > 0 ? '+' + n(r.diff) + '원' : (r.diff === 0 ? '차이 없음' : n(r.diff) + '원')) + '</span></div>' +
+            '<div class="cmp">' +
+            '<div class="' + (r.d27.amount > r.d26.amount ? '' : 'win') + '"><div class="cl">2026.12.31 이전 퇴사</div><div class="cv">1일 ' + won(r.d26.amount) + '원</div><div class="cd">' + r.days + '일 총 <b>' + n(r.tot26) + '원</b><br>2026년 최저임금 10,320원 기준</div></div>' +
+            '<div class="' + (r.d27.amount >= r.d26.amount ? 'win' : '') + '"><div class="cl">2027.1.1 이후 퇴사</div><div class="cv">1일 ' + won(r.d27.amount) + '원</div><div class="cd">' + r.days + '일 총 <b>' + n(r.tot27) + '원</b><br>2027년 최저임금 10,700원 기준</div></div>' +
+            '</div>' +
+            '<div class="bd">기준은 신청일·피보험자격 상실일이 아니라 <b>이직일(마지막 근무일)</b>입니다. 12월 31일에 일을 마치면 상실일이 1월 1일이어도 2026년 기준이 적용됩니다. ' +
+            (r.h === 8 ? '2027년 1월 1일 이후 퇴사는 현행 시행령 기준 1일 68,480원으로, 2026년 상한(68,100원)보다도 380원 많습니다.' : '') +
+            ' 퇴사일을 정하는 것은 회사와의 합의 사항이니 실제 근로관계 종료일과 이직확인서의 이직일을 확인하세요.</div></div>';
+
+    // 개정안 참고
+    if (r.d27p.amount > r.d27.amount){
+      html += '<div class="bcard"><div class="bt"><span class="bn">개정안 통과 시 참고값 <span class="tagline plan">미확정</span></span><span class="bv">1일 ' + won(r.d27p.amount) + '원</span></div>' +
+              '<div class="bd">고용노동부 공고 제2026-446호(2026.9.22 입법예고)대로 상한이 최저임금에 연동되면 기초일액 상한은 117,614.4원, 1일 상한은 약 <b>70,568원</b>이 됩니다. ' +
+              '내 경우 1일 <b>' + won(r.d27p.amount) + '원</b>(현행 68,480원 대비 <b>+' + n(r.d27p.amount - r.d27.amount) + '원</b>), ' + r.days + '일 총 <b>' + n(r.tot27p) + '원</b>(+' + n(r.tot27p - r.tot27) + '원).<br>' +
+              '<b>2026년 12월 24일 현재 공포 전(입법예고 단계)</b>이라 확정 금액이 아닙니다. 공포되면 2027년 1월 1일 이후 이직자부터 적용될 예정이고, 그 전에 이직하면 종전 규정(113,500원)이 적용됩니다.</div></div>';
+    } else {
+      html += '<div class="bcard"><div class="bt"><span class="bn">개정안 통과 시 참고값 <span class="tagline plan">미확정</span></span><span class="bv">변동 없음</span></div>' +
+              '<div class="bd">상한을 최저임금에 연동하는 시행령 개정안(공고 제2026-446호, <b>2026.12.24 현재 공포 전</b>)이 통과돼도, 내 경우 1일 금액은 하한액 ' + won(r.d27.floor) + '원으로 같습니다. 상한 연동은 상한이 걸리는 고소득 근로자에게만 영향을 줍니다.</div></div>';
+    }
+
+    document.querySelector('.bcards').innerHTML = html;
+    document.querySelector('.cmp').style.display = 'none';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-when]'), function(b){
+    b.addEventListener('click', function(){
+      state.when = parseInt(b.getAttribute('data-when'), 10);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-when]'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#hourModes [data-h]'), function(b){
+    b.addEventListener('click', function(){
+      state.hours = parseInt(b.getAttribute('data-h'), 10);
+      Array.prototype.forEach.call(document.querySelectorAll('#hourModes [data-h]'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(b){
+    b.addEventListener('click', function(){
+      state.monthly = parseInt(b.getAttribute('data-m'), 10);
+      document.getElementById('monthly').value = state.monthly;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-age]'), function(b){
+    b.addEventListener('click', function(){
+      state.age = b.getAttribute('data-age');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-age]'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#periodModes [data-p]'), function(b){
+    b.addEventListener('click', function(){
+      state.period = parseInt(b.getAttribute('data-p'), 10);
+      Array.prototype.forEach.call(document.querySelectorAll('#periodModes [data-p]'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  document.getElementById('monthly').addEventListener('input', function(e){
+    var v = parseFloat(e.target.value);
+    state.monthly = isNaN(v) ? 0 : v;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(x){ x.classList.toggle('on', parseFloat(x.getAttribute('data-m')) === v); });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
