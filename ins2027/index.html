@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 4대보험 공제액 10초 계산기 (국민연금 10%·건강보험 7.19% 동결·장기요양 0.9994%·고용보험 2.0% 개정안)</title>
+<meta name="description" content="세전 월급과 가입 유형(직장가입자·지역가입자·프리랜서)을 넣으면 2027년 4대보험 요율(국민연금 10%·건강보험 7.19% 동결·장기요양 0.9994%·고용보험 1.8%, 개정안 2.0%)로 2026년과 비교한 월·연 공제액 증감을 계산해 드립니다.">
+<style>
+  :root{
+    --navy:#10203a; --navy2:#1e3a64; --red:#c82e2e; --ink:#202836;
+    --sub:#5b6b80; --line:#dde5ef; --bg:#f5f8fc; --card:#ffffff; --green:#186e4a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",
+      "Noto Sans KR",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 6px 20px rgba(16,32,58,.06);overflow:hidden}
+  .head{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:20px 18px 18px;position:relative}
+  .head .tag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.02em;padding:4px 10px;border-radius:999px}
+  .head h1{font-size:21px;line-height:1.35;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
+  .head p{margin:0;font-size:12.5px;color:#c9d6e8}
+  .body{padding:18px 16px 22px}
+  .left,.right{min-width:0}
+  .modes{display:flex;gap:6px;margin-bottom:12px;background:#eef3f9;border:1px solid #d8e2ef;border-radius:10px;padding:4px}
+  .modes button{flex:1;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;
+    color:#4a5f7a;padding:8px 6px;border-radius:8px;cursor:pointer}
+  .modes button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(16,32,58,.14)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:#243b5c}
+  .field .hint{display:block;font-weight:400;font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.45}
+  input[type=number]{width:100%;padding:11px 12px;font-size:16px;font-weight:700;color:var(--ink);
+    border:1px solid #c9d5e4;border-radius:10px;background:#fff;font-family:inherit}
+  input[type=number]:focus{outline:none;border-color:#3f6ea8;box-shadow:0 0 0 3px rgba(63,110,168,.14)}
+  .unit{position:relative}
+  .unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--sub);font-weight:700}
+  .unit input{padding-right:42px}
+  .quizbtn{background:#fff;border:1px solid #c9d5e4;color:#3c5474;font-size:11.5px;font-weight:700;
+    border-radius:999px;padding:5px 10px;margin:0 6px 8px 0;cursor:pointer;font-family:inherit}
+  .quizbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .tog{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#f7f9fc;border:1px solid #d5dfec;
+    border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12.5px;font-weight:700;color:#2d415d;cursor:pointer;margin-bottom:8px;line-height:1.4}
+  .tog .box{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #9fb2c9;background:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:12px;color:#fff;line-height:1}
+  .tog.on{background:#eaf2fc;border-color:#9bbbe3}
+  .tog.on .box{background:var(--navy2);border-color:var(--navy2)}
+  .tog .sub{display:block;font-weight:400;font-size:11px;color:var(--sub);margin-top:2px}
+  button.go{width:100%;margin-top:4px;padding:15px 16px;font-size:16.5px;font-weight:800;color:#fff;
+    background:linear-gradient(180deg,#d8352f,#b81f1f);border:0;border-radius:12px;cursor:pointer;letter-spacing:-.01em;font-family:inherit}
+  button.go:active{transform:translateY(1px)}
+  .result{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block}
+  .total{background:#eef4fb;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .total .lab{font-size:12.5px;color:#3c5474;font-weight:700}
+  .total .num{font-size:27px;font-weight:900;color:var(--navy);letter-spacing:-.02em;margin:2px 0 0}
+  .total .num small{font-size:13px;font-weight:800;color:var(--sub);margin-left:4px}
+  .total .mon{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .total .mon b{color:var(--red)}
+  .detail{padding:12px 14px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{font-size:11.5px;font-weight:700;color:#7b2a2a;background:#fdecec;border:1px solid #f3c7c7;
+    border-radius:999px;padding:3px 9px}
+  .chip.soft{color:#3c5474;background:#eef4fb;border-color:#cfdcec}
+  .chip.good{color:#185c3a;background:#e9f6ef;border-color:#bfe3d0}
+  .cmp{width:100%;border-collapse:collapse;margin:2px 0 10px;font-size:12px}
+  .cmp th{font-size:11px;color:var(--sub);font-weight:700;text-align:left;padding:4px 3px;border-bottom:1px solid var(--line)}
+  .cmp td{padding:5px 3px;border-bottom:1px solid #eef2f7;color:#2a3648}
+  .cmp td.r,.cmp th.r{text-align:right;font-weight:800;white-space:nowrap}
+  .cmp tr.sum td{background:#f4f8fd;font-weight:800;color:#16355f}
+  .cmp td.r.plus{color:var(--red)}
+  .cmp td.r.minus{color:var(--green)}
+  .cmp td .rate{display:block;font-size:10px;color:var(--sub);font-weight:600}
+  .cmp tr.net td{font-weight:900;color:var(--navy);border-bottom:0}
+  .act{font-size:12.5px;line-height:1.65;margin:0;padding-left:18px}
+  .act li{margin-bottom:4px}
+  .act b{color:#12335c}
+  .steps{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .steps h2{font-size:15px;margin:0 0 8px;color:var(--navy);letter-spacing:-.01em}
+  .step{display:flex;gap:9px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#2a3648}
+  .step .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step b{color:#12335c}
+  .note{font-size:11px;color:var(--sub);line-height:1.6;margin:12px 0 0;padding:10px 12px;
+    background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:10px}
+  .srcline{font-size:10.5px;color:#8a97a8;margin-top:8px;line-height:1.5}
+  .src{margin-top:6px;font-size:10.5px;color:#8a97a8;line-height:1.5}
+  .openFull{display:none}
+  .btm{display:none}
+  .sumline{display:none}
+  .hourlyBox{display:none}
+  .hourlyBox.on{display:block}
+  .monthlyBox.off{display:none}
+  .calcLine{font-size:11.5px;color:#3c5474;font-weight:700;background:#eef4fb;border:1px solid #d5e2f1;border-radius:8px;padding:6px 9px;margin:-4px 0 10px}
+
+  /* 티스토리 PC 스킨 iframe 16:9(약 480px) 대응: 넓고 낮은 화면에서는 2단 압축 배치 */
+  @media (max-height: 620px) and (min-width: 540px){
+    .wrap{max-width:100%;padding:8px}
+    .card{border-radius:12px}
+    .head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+    .head .tag{font-size:10px;padding:2px 8px;flex:none}
+    .head h1{font-size:15px;margin:0;line-height:1.25}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .head .openFull{display:inline-flex;margin-left:auto;flex:none;align-items:center;gap:2px;white-space:nowrap;
+      font-size:10.5px;font-weight:700;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:3px 8px}
+    .body{display:grid;grid-template-columns:1fr 1.15fr;gap:10px 14px;padding:10px 12px 12px}
+    .left{grid-column:1}
+    .right{grid-column:2;max-height:380px;overflow-y:auto}
+    .modes{margin-bottom:8px}
+    .modes button{font-size:11.5px;padding:6px 4px}
+    .field{margin-bottom:6px}
+    .field label{font-size:11.5px;margin-bottom:2px}
+    .field .hint{display:none}
+    input[type=number]{padding:7px 36px 7px 8px;font-size:13px;border-radius:8px}
+    .unit span{right:9px;font-size:11px}
+    button.go{padding:9px;font-size:13.5px;margin-top:2px;border-radius:9px}
+    .quizbtn{font-size:10px;padding:3px 7px;margin:0 4px 5px 0}
+    .tog{font-size:11px;padding:6px 8px;margin-bottom:5px;border-radius:8px}
+    .tog .sub{display:none}
+    .tog .box{width:15px;height:15px;font-size:10px}
+    .result{margin-top:0}
+    .total{padding:9px 11px}
+    .total .lab{font-size:10.5px}
+    .total .num{font-size:21px}
+    .total .mon{font-size:10.5px}
+    .detail{padding:8px 10px 10px}
+    .act{font-size:11px}
+    .cmp{font-size:10px}
+    .chip{font-size:10px}
+    .steps{margin-top:6px;padding-top:8px}
+    .steps h2{font-size:12px}
+    .step{font-size:10px;margin-bottom:5px}
+    .step .no{width:16px;height:16px;font-size:9px}
+    .note,.srcline,.src{display:none}
+    .calcLine{font-size:10.5px;padding:4px 7px;margin:-2px 0 6px}
+  }
+
+  /* 좁고 낮은 모바일 iframe(티스토리 16:9, 약 390×220) 대응: 슬림 헤더 + 본문 스크롤 + 하단 고정 버튼 */
+  @media (max-width: 539px) and (max-height: 620px){
+    html,body{height:100%;overflow:hidden}
+    .wrap{max-width:100%;height:100%;margin:0;padding:0;display:flex}
+    .card{flex:1;display:flex;flex-direction:column;min-height:0;border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+    .head{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px}
+    .head .tag{display:none}
+    .head h1{flex:1;min-width:0;font-size:13px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .head h1 br{display:none}
+    .head p{display:none}
+    .head .openFull{flex:none;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;
+      font-size:10.5px;font-weight:700;line-height:1.3;color:#fff;text-decoration:none;
+      background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:3px 8px}
+    .body{flex:1;min-height:0;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 72px;background:var(--bg)}
+    .modes{margin-bottom:8px}
+    .modes button{font-size:12px;padding:6px 4px}
+    .field{margin-bottom:8px}
+    .field label{font-size:12px;line-height:1.35;margin-bottom:3px}
+    .field .hint{display:none}
+    input[type=number]{min-height:38px;padding:8px 36px 8px 10px;font-size:14px;border-radius:9px}
+    .unit span{font-size:12px}
+    .quizbtn{font-size:10px;padding:4px 8px;margin:0 4px 5px 0}
+    .tog{font-size:11.5px;padding:7px 9px}
+    .tog .sub{display:none}
+    .calcLine{font-size:10.5px;padding:4px 7px;margin:-2px 0 6px}
+    .btm{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;
+      padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#fff;
+      border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,32,58,.10)}
+    .sumline{display:flex;flex-direction:column;flex:1;min-width:0}
+    .sumlab{font-size:9px;line-height:1.2;color:var(--sub)}
+    .sumval{font-size:13px;font-weight:900;line-height:1.25;letter-spacing:-.02em;color:var(--navy);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    button.go{flex:none;width:auto;margin:0;padding:10px 13px;font-size:13px;border-radius:10px}
+    .result{margin-top:8px}
+    .total{padding:10px 12px}
+    .total .lab{font-size:11px}
+    .total .num{font-size:21px}
+    .total .mon{font-size:11px}
+    .detail{padding:10px 12px}
+    .act{font-size:12px}
+    .cmp{font-size:11px}
+    .chip{font-size:11px}
+    .steps{margin-top:10px;padding-top:10px}
+    .steps h2{font-size:13px}
+    .step{font-size:11.5px;margin-bottom:8px}
+    .note{font-size:10.5px;line-height:1.5;margin-top:10px;padding:9px 10px}
+    .srcline,.src{display:none}
+  }
+
+  .bplan{margin:2px 0 10px}
+  .bline{border:1px dashed #d9a5a5;background:#fdf5f5;border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.55;color:#5a2c2c}
+  .bline b{color:#a02424}
+  .bline .bnum{display:block;margin-top:3px;font-size:12px;color:#3a2a2a}
+  .bline .bsub{display:block;margin-top:2px;font-size:10.5px;color:#8a6a6a}
+  @media (max-height: 620px) and (min-width: 540px){
+    .bline{font-size:9.5px;padding:5px 7px;border-radius:7px}
+    .bline .bnum{font-size:10px;margin-top:1px}
+    .bline .bsub{display:none}
+  }
+  @media (max-width: 539px) and (max-height: 620px){
+    .bline{font-size:10.5px;padding:6px 8px}
+    .bline .bsub{font-size:9.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <span class="tag">2027 4대보험 · 2027.01 적용</span>
+      <h1>2027년 4대보험 <br>공제액 10초 계산기</h1>
+      <p>국민연금 10% · 건강보험 7.19% 동결 · 장기요양 0.9994%(건보료의 13.90%)가 반영된 2027년 4대보험 공제액을 2026년과 나란히 비교해 드립니다.</p>
+      <a class="openFull" href="https://morningstar-kr.github.io/chingu-halkka/ins2027/" target="_blank" rel="noopener noreferrer">↗ 크게 열기</a>
+    </div>
+    <div class="body">
+      <div class="left">
+        <div class="modes" role="tablist">
+          <button type="button" class="on" data-kind="employee">직장가입자</button>
+          <button type="button" data-kind="region">지역가입자·프리랜서</button>
+        </div>
+
+        <div class="field">
+          <label for="salary">세전 월급 (만 원)</label>
+          <div class="unit"><input id="salary" class="q1" type="number" inputmode="decimal" min="0" max="5000" step="1" value="300"><span>만원</span></div>
+        </div>
+        <div>
+          <button type="button" class="quizbtn" data-sal="200">200만</button>
+          <button type="button" class="quizbtn" data-sal="250">250만</button>
+          <button type="button" class="quizbtn on" data-sal="300">300만</button>
+          <button type="button" class="quizbtn" data-sal="400">400만</button>
+          <button type="button" class="quizbtn" data-sal="500">500만</button>
+          <button type="button" class="quizbtn" data-sal="659">659만</button>
+          <button type="button" class="quizbtn" data-sal="800">800만</button>
+        </div>
+        <div class="calcLine">세전 월급: <b>3,000,000원</b> · 과세 소득: <b>3,000,000원</b></div>
+
+        <div class="field">
+          <label for="meal">비과세 식대 (월급 안에 포함된 금액)</label>
+          <div class="unit"><input id="meal" class="q2" type="number" inputmode="numeric" min="0" max="200000" step="10000" value="0"><span>원</span></div>
+          <span class="hint">월 20만 원까지 소득세·4대보험 비과세(사내 식사 미제공 시). 초과분은 과세됩니다.</span>
+        </div>
+        <button type="button" class="tog" id="mealToggle"><span class="box">✓</span><span>식대 20만 원 비과세 넣기<span class="sub">월급 총액은 그대로, 과세 소득만 20만 원 줄어듭니다</span></span></button>
+
+        <div class="btm">
+          <div class="sumline">
+            <span class="sumlab">2027년 월 4대보험 공제액</span>
+            <span class="sumval">—</span>
+          </div>
+          <button class="go" type="button">10초 공제액 계산</button>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="result">
+          <div class="total">
+            <div class="lab">2027년 월 4대보험 공제액 <span class="who">(직장가입자 본인 부담 · 세전 <span class="gross">3,000,000</span>원)</span></div>
+            <div class="num">—</div>
+            <div class="mon">—</div>
+          </div>
+          <div class="detail">
+            <div class="chips"></div>
+            <table class="cmp">
+              <thead><tr><th>공제 항목</th><th class="r">2026년</th><th class="r">2027년 (A안)</th><th class="r">차이 (월)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="bplan"></div>
+            <ul class="act"></ul>
+          </div>
+        </div>
+
+        <div class="steps">
+          <h2>2027년 4대보험 요율 — 확정 vs 미확정</h2>
+          <div class="step"><span class="no">1</span><div><b>국민연금 10.0% (근로자 5.0%) — 확정</b> — 국민연금법 부칙. 2026년 9.5%(4.75%)에서 인상, 2033년 13%까지 매년 0.5%p 오릅니다. 지역가입자는 10% 전액 본인 부담.</div></div>
+          <div class="step"><span class="no">2</span><div><b>건강보험 7.19% (근로자 3.595%) — 동결 확정</b> — 2026년과 같은 요율(건강보험정책심의위원회 2026.9.8 의결). 지역가입자 부과점수당 211.5원 동결.</div></div>
+          <div class="step"><span class="no">3</span><div><b>장기요양 0.9994% (건보료의 13.90%) — 확정</b> — 2026년 0.9448%(건보료의 13.14%)에서 5.78% 인상. 2026.12.22 국무회의 의결, 2027.1.1 시행·1월분부터 적용. 근로자는 절반 부담.</div></div>
+          <div class="step"><span class="no">4</span><div><b>고용보험(실업급여) 1.8% (근로자 0.9%) — 현행 유지</b> — 2.0%(근로자 1.0%) 개정안은 입법예고(공고 제2026-450호) 후 시행령 공포 전이라 <b>미확정(B안)</b>으로 따로 표시합니다.</div></div>
+          <div class="step"><span class="no">5</span><div><b>산재보험 — 사업주 전액 부담</b> — 근로자 공제 0원. 2027년 고시안 평균 1.47%로 2026년과 같은 수준(12.18 행정예고, 고시 전).</div></div>
+        </div>
+
+        <p class="note">
+          <b>참고용 계산입니다.</b> 직장가입자는 근로자 본인 부담만 표시했고(사업주 부담 별도), 보험료는 원 단위 미만을 절사해 실제 고지서(10원 단위 절사)와 ±10원 차이가 날 수 있습니다.
+          국민연금 기준소득월액 하한 41만 원·상한 659만 원은 2026.7~2027.6 기준이라 2027년 7월에 바뀔 수 있습니다.
+          지역가입자·프리랜서는 사업주 부담분이 없어 건강보험료 7.19%·국민연금 10%를 전액 본인이 내며, 건강보험료는 실제로 소득뿐 아니라 재산·자동차 부과점수로 정해지므로 이 계산기는 <b>소득 기준</b>으로만 단순 계산했습니다. 고용보험은 가입 대상이 아니어서 0원입니다.
+        </p>
+        <p class="src">출처: 보건복지부 2026.12.22 보도자료(노인장기요양보험법 시행령 개정안 국무회의 의결), 국민연금법 부칙 제4조, 건강보험정책심의위원회 2026.9.8 의결, 장기요양위원회 2026.10.30 의결, 고용노동부 공고 제2026-450호·제2026-584호, 연합뉴스·이투데이·뉴시스 2026.12.22 보도.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var P_MIN = 410000, P_MAX = 6590000; // 국민연금 기준소득월액 하한·상한 (2026.7~2027.6)
+
+  function num(v){ v = parseFloat(String(v).replace(/,/g,'')); return isFinite(v) ? v : NaN; }
+  function won(v){
+    var r = Math.round(v);
+    return String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+  function wonSmall(v){
+    var r = Math.round(v);
+    if (r === 0) return '0원';
+    return (r > 0 ? '+' : '−') + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+
+  function calcYear(year, kind, salary, meal, ei2){
+    var taxable = Math.max(0, salary - meal);
+    var pBase = Math.min(P_MAX, Math.max(P_MIN, taxable));
+    var pension, health, ltc, ei;
+    if (kind === 'employee'){
+      var pRate = (year === 2026) ? [475, 10000] : [500, 10000];           // 근로자 4.75% → 5.0%
+      pension = Math.floor(pBase * pRate[0] / pRate[1]);
+      health = Math.floor(taxable * 3595 / 100000);                        // 7.19% 동결 (근로자 3.595%)
+      var ltcRate = (year === 2026) ? [1314, 10000] : [1390, 10000];      // 건보료(근로자분) 대비 13.14% → 13.90%
+      ltc = Math.floor(health * ltcRate[0] / ltcRate[1]);
+      var eiRate = (year === 2026) ? [9, 1000] : (ei2 ? [10, 1000] : [9, 1000]);
+      ei = Math.floor(taxable * eiRate[0] / eiRate[1]);
+    } else {
+      var rpRate = (year === 2026) ? [95, 1000] : [100, 1000];             // 지역가입자 국민연금 9.5% → 10.0% 전액
+      pension = Math.floor(pBase * rpRate[0] / rpRate[1]);
+      health = Math.floor(taxable * 719 / 10000);                          // 건강보험 7.19% 전액 (소득 기준 단순 계산)
+      var rltcRate = (year === 2026) ? [1314, 10000] : [1390, 10000];
+      ltc = Math.floor(health * rltcRate[0] / rltcRate[1]);
+      ei = 0;                                                              // 지역가입자·프리랜서는 고용보험 없음
+    }
+    var ins = pension + health + ltc + ei;
+    return { taxable: taxable, pBase: pBase, pension: pension, health: health, ltc: ltc, ei: ei, ins: ins,
+             capped: (taxable >= P_MAX), floored: (taxable > 0 && taxable < P_MIN) };
+  }
+
+  var state = { kind: 'employee', mealOn: false };
+
+  function run(){
+    var mw = num(document.querySelector('.q1').value);
+    if (!(mw > 0)) mw = 0;
+    var salary = Math.round(mw * 10000);
+    var meal = num(document.querySelector('.q2').value);
+    if (!(meal > 0)) meal = 0;
+    if (meal > 200000) meal = 200000;
+    if (meal > salary) meal = salary;
+
+    var kind = state.kind;
+    var a = calcYear(2026, kind, salary, meal, false);
+    var b = calcYear(2027, kind, salary, meal, false);
+    var b2 = calcYear(2027, kind, salary, meal, true);
+
+    document.querySelector('.who').innerHTML = (kind === 'employee' ? '(직장가입자 본인 부담' : '(지역가입자·프리랜서 전액 부담') +
+      ' · 세전 <span class="gross">' + Math.round(salary).toLocaleString('ko-KR') + '</span>원)';
+    document.querySelector('.calcLine').innerHTML = '세전 월급: <b>' + won(salary) + '</b> · 과세 소득: <b>' + won(a.taxable) + '</b>' +
+      (meal > 0 ? ' (비과세 식대 ' + won(meal) + ' 차감)' : '');
+
+    var numEl = document.querySelector('.total .num');
+    numEl.innerHTML = won(b.ins).replace('원', '') + '<small>원</small>';
+    var dMonth = b.ins - a.ins;
+    var mon = document.querySelector('.total .mon');
+    mon.innerHTML = '2026년 ' + won(a.ins) + ' → 2027년 ' + won(b.ins) +
+      ' · 월 <b>' + wonSmall(dMonth) + '</b> · 연 <b>' + wonSmall(dMonth * 12) + '</b>';
+
+    var chips = '';
+    chips += '<span class="chip soft">' + (kind === 'employee' ? '2027년 A안 = 확정 요율(고용보험 1.8% 유지)' : '2027년 A안 = 확정 요율(국민연금 10%·건강보험 7.19%·장기요양 0.9994%)') + '</span>';
+    if (kind === 'employee'){
+      chips += '<span class="chip' + (b2.ins > b.ins ? '' : ' soft') + '">고용보험 2.0% 개정안(B안·미확정) 반영 시 월 ' + won(b2.ins) +
+        ' · 2026년 대비 월 ' + wonSmall(b2.ins - a.ins) + ' · 연 ' + wonSmall((b2.ins - a.ins) * 12) + '</span>';
+    } else {
+      chips += '<span class="chip soft">지역가입자 — 사업주 부담 없음 · 고용보험 0원</span>';
+      chips += '<span class="chip soft">건강보험료는 재산·자동차 부과점수 미반영(소득 기준)</span>';
+    }
+    if (b.capped) chips += '<span class="chip">국민연금 상한 659만 원 적용 — 기준소득월액 최대 659만 원</span>';
+    if (b.floored) chips += '<span class="chip">국민연금 하한 41만 원 적용</span>';
+    if (meal > 0) chips += '<span class="chip good">식대 비과세 ' + won(meal) + ' 반영</span>';
+    if (salary === 0) chips += '<span class="chip">월급을 입력해 주세요</span>';
+    document.querySelector('.chips').innerHTML = chips;
+
+    function row(label, rateA, rateB, va, vb, cls){
+      var diff = vb - va;
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label +
+        (rateA || rateB ? '<span class="rate">' + (rateA || '') + (rateA && rateB ? ' → ' : '') + (rateB || '') + '</span>' : '') +
+        '</td><td class="r">' + va.toLocaleString('ko-KR') + '</td><td class="r">' + vb.toLocaleString('ko-KR') +
+        '</td><td class="r ' + (diff > 0 ? 'plus' : (diff < 0 ? 'minus' : '')) + '">' + wonSmall(diff) + '</td></tr>';
+    }
+    var rows = '';
+    if (kind === 'employee'){
+      rows += row('국민연금', '4.75%', '5.0%', a.pension, b.pension);
+      rows += row('건강보험', '3.595%', '3.595% 동결', a.health, b.health);
+      rows += row('장기요양보험', '13.14%', '13.90%', a.ltc, b.ltc);
+      rows += row('고용보험', '0.9%', '0.9% (확정)', a.ei, b.ei);
+    } else {
+      rows += row('국민연금 (전액 본인)', '9.5%', '10.0%', a.pension, b.pension);
+      rows += row('건강보험 (전액 본인·소득 기준)', '7.19%', '7.19% 동결', a.health, b.health);
+      rows += row('장기요양보험', '13.14%', '13.90%', a.ltc, b.ltc);
+      rows += row('고용보험', '—', '—', a.ei, b.ei);
+    }
+    rows += row('4대보험 합계', '', '', a.ins, b.ins, 'sum');
+    rows += '<tr><td>연간 환산<span class="rate">월 × 12</span></td><td class="r">' + (a.ins * 12).toLocaleString('ko-KR') + '</td><td class="r">' +
+      (b.ins * 12).toLocaleString('ko-KR') + '</td><td class="r ' + (dMonth > 0 ? 'plus' : (dMonth < 0 ? 'minus' : '')) + '">' + wonSmall(dMonth * 12) + '</td></tr>';
+    document.querySelector('.cmp tbody').innerHTML = rows;
+
+    var bp = document.querySelector('.bplan');
+    if (kind === 'employee'){
+      var dB = b2.ins - b.ins;
+      bp.innerHTML = '<div class="bline"><b>B안 — 고용보험 2.0% 개정안(근로자 1.0%) 반영 시</b>' +
+        '<span class="bnum">2027년 월 <b>' + won(b2.ins) + '</b> · 2026년 대비 월 <b>' + wonSmall(b2.ins - a.ins) + '</b> · 연 <b>' + wonSmall((b2.ins - a.ins) * 12) + '</b></span>' +
+        '<span class="bsub">A안보다 월 ' + wonSmall(dB) + ' · 연 ' + wonSmall(dB * 12) + ' 더 빠집니다 — 시행령 공포 전(미확정)이라 A안과 섞지 말고 확인하세요.</span></div>';
+    } else {
+      bp.innerHTML = '<div class="bline"><b>B안 — 고용보험 2.0% 개정안</b><span class="bnum">지역가입자·프리랜서는 고용보험이 없어 B안이 적용되지 않습니다(변화 0원).</span></div>';
+    }
+
+    var tips = [];
+    tips.push('<b>2027년 4대보험(확정 A안)은 ' + won(b.ins) + '</b> — 2026년 ' + won(a.ins) + '보다 월 <b>' + won(dMonth) +
+      '</b>, 1년이면 <b>' + won(dMonth * 12) + '</b> 더 빠집니다.');
+    if (kind === 'employee'){
+      tips.push('<b>늘어난 몫은 두 가지</b>: 국민연금 ' + wonSmall(b.pension - a.pension) + ' + 장기요양 ' + wonSmall(b.ltc - a.ltc) +
+        ' = ' + wonSmall(dMonth) + '. 건강보험료는 7.19% 동결로 그대로입니다.');
+      tips.push('<b>고용보험 2.0% 개정안(B안)까지 공포되면</b> 월 ' + won(b2.ins) + '으로 2026년보다 월 ' + won(b2.ins - a.ins) +
+        '·연 ' + won((b2.ins - a.ins) * 12) + ' 늘어납니다. 1월 급여명세서에 고용보험이 월급의 0.9%로 찍히면 종전 요율, 1.0%면 인상 반영입니다.');
+    } else {
+      tips.push('<b>지역가입자·프리랜서는 두 배로 체감</b>: 국민연금도 10% 전액 내고, 건강보험료도 7.19%를 혼자 냅니다. 300만 원 기준 국민연금만 월 ' +
+        wonSmall(b.pension - a.pension) + ' 늘어 직장가입자(300만 원 기준 월 ' + wonSmall(8320) + ' 전체)보다 체감이 큽니다.');
+      tips.push('<b>프리랜서라면</b> 고용보험은 없지만, 사업소득 3.3% 원천징수(소득세·지방세)와 다음 해 5월 종합소득세 신고는 별도입니다. 노무제공자·예술인은 별도 고용보험(1.6%)이 붙을 수 있습니다.');
+    }
+    if (b.capped) tips.push('<b>659만 원 상한</b>: 국민연금은 기준소득월액 상한 659만 원까지만 부과돼 월급이 그보다 높아도 본인 부담은 최대 ' + won(b.pension) + '(2027년 기준)입니다.');
+    if (meal > 0) {
+      var noMeal = calcYear(2027, kind, salary, 0, false);
+      tips.push('<b>식대 비과세 ' + won(meal) + '의 효과</b> — 같은 월급이라도 과세 소득이 줄어 2027년 4대보험이 ' + won(noMeal.ins - b.ins) +
+        ' 줄어듭니다(연 ' + won((noMeal.ins - b.ins) * 12) + ').');
+    } else if (salary > 0) {
+      var withMeal = calcYear(2027, kind, salary, Math.min(200000, salary), false);
+      tips.push('<b>식대 20만 원을 비과세로 받으면</b> 2027년 4대보험이 ' + won(b.ins - withMeal.ins) + ' 줄어 실수령액이 늘어납니다(연 ' + won((b.ins - withMeal.ins) * 12) + ').');
+    }
+    tips.push('<b>산재보험</b>은 사업주 전액 부담이라 월급에서 공제하지 않습니다(2027년 평균 1.47% 고시안).');
+    document.querySelector('.act').innerHTML = tips.map(function(t){ return '<li>' + t + '</li>'; }).join('');
+
+    var sv = document.querySelector('.sumval');
+    if (sv) sv.textContent = won(b.ins);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function(btn){
+    btn.addEventListener('click', function(){
+      state.kind = btn.getAttribute('data-kind');
+      Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function(x){ x.classList.toggle('on', x === btn); });
+      run();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.quizbtn[data-sal]'), function(b){
+    b.addEventListener('click', function(){
+      document.querySelector('.q1').value = b.getAttribute('data-sal');
+      Array.prototype.forEach.call(document.querySelectorAll('.quizbtn[data-sal]'), function(x){ x.classList.toggle('on', x === b); });
+      run();
+    });
+  });
+
+  var mt = document.getElementById('mealToggle');
+  mt.addEventListener('click', function(){
+    state.mealOn = !state.mealOn;
+    document.querySelector('.q2').value = state.mealOn ? 200000 : 0;
+    mt.classList.toggle('on', state.mealOn);
+    run();
+  });
+
+  document.querySelector('button.go').addEventListener('click', run);
+  ['.q1', '.q2'].forEach(function(sel){
+    var el = document.querySelector(sel);
+    if (el) el.addEventListener('input', function(){
+      if (sel === '.q1') Array.prototype.forEach.call(document.querySelectorAll('.quizbtn[data-sal]'), function(x){ x.classList.remove('on'); });
+      run();
+    });
+  });
+
+  run();
+})();
+</script>
+</body>
+</html>
