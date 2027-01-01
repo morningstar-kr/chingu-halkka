@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2027년 월급 실수령액 10초 계산기 (최저임금 10,700원·국민연금 10%·4대보험 요율)</title>
-<meta name="description" content="월급(세전) 또는 시급·주 근무시간을 넣으면 2027년 최저임금 10,700원과 2027년 4대보험 요율(국민연금 10%·건강보험 7.19% 동결·장기요양 13.90%)로 2026년과 나란히 비교한 예상 실수령액을 계산해 드립니다.">
+<title>2027년 월급 실수령액·사장님 인건비 10초 계산기 (최저임금 10,700원·4대보험 확정 요율)</title>
+<meta name="description" content="월급(세전) 또는 시급·주 근무시간을 넣으면 2027년 최저임금 10,700원과 2027년 확정 4대보험 요율(국민연금 10%·건강보험 7.19% 동결·장기요양 0.9994%·고용보험 2.0%)로 직원 실수령액과 사장님 총 인건비(사업주 부담금·산재보험 포함)를 2026년과 나란히 비교해 계산해 드립니다.">
 <style>
   :root{
     --navy:#10203a; --navy2:#1e3a64; --red:#c82e2e; --ink:#202836;
@@ -95,6 +95,9 @@
   .hourlyBox{display:none}
   .hourlyBox.on{display:block}
   .monthlyBox.off{display:none}
+  .bossBox{display:none}
+  .bossBox.on{display:block}
+  select{width:100%;padding:11px 12px;font-size:14px;font-weight:700;color:var(--ink);border:1px solid #c9d5e4;border-radius:10px;background:#fff;font-family:inherit}
   .calcLine{font-size:11.5px;color:#3c5474;font-weight:700;background:#eef4fb;border:1px solid #d5e2f1;border-radius:8px;padding:6px 9px;margin:-4px 0 10px}
 
   /* 티스토리 PC 스킨 iframe 16:9(약 480px) 대응: 넓고 낮은 화면에서는 2단 압축 배치 */
@@ -196,15 +199,16 @@
   <div class="card">
     <div class="head">
       <span class="tag">2027 최저임금 · 4대보험 · 2027.01</span>
-      <h1>2027년 월급 실수령액 <br>10초 계산기</h1>
-      <p>시급 10,700원 · 국민연금 10% · 장기요양 인상이 반영된 2027년 4대보험료를 2026년과 나란히 비교해 드립니다.</p>
+      <h1>2027년 월급 실수령액·사장님 인건비 <br>10초 계산기</h1>
+      <p>시급 10,700원 · 국민연금 10% · 건강보험 7.19% 동결 · 장기요양 0.9994% · 고용보험 2.0% — 확정된 2027년 요율로 직원 실수령액과 사장님 총 인건비를 계산합니다.</p>
       <a class="openFull" href="https://morningstar-kr.github.io/chingu-halkka/salary2027/" target="_blank" rel="noopener noreferrer">↗ 크게 열기</a>
     </div>
     <div class="body">
       <div class="left">
         <div class="modes" role="tablist">
-          <button type="button" class="on" data-mode="monthly">월급(세전)으로</button>
-          <button type="button" data-mode="hourly">시급·근무시간으로</button>
+          <button type="button" class="on" data-mode="monthly">직원 실수령액</button>
+          <button type="button" data-mode="hourly">시급·근무시간</button>
+          <button type="button" data-mode="boss">사장님 인건비</button>
         </div>
 
         <div class="monthlyBox">
@@ -239,14 +243,29 @@
           <div class="calcLine">월 환산 급여: <b>2,236,300원</b> (10,700원 × 209시간)</div>
         </div>
 
+        <div class="bossBox">
+          <div class="field">
+            <label for="bizType">업종 (산재보험료율 · 출퇴근재해 0.06% 포함)</label>
+            <select id="bizType" class="q5">
+              <option value="86" selected>도소매·음식·숙박업 — 0.86%</option>
+              <option value="66">전문·보건·교육·여가 관련 서비스업 — 0.66%</option>
+              <option value="86b">시설관리·사업지원 서비스업 — 0.86%</option>
+              <option value="86c">기타의 각종사업 — 0.86%</option>
+              <option value="166">식료품 제조업 — 1.66%</option>
+              <option value="356">건설업 — 3.56%</option>
+              <option value="56">금융 및 보험업 — 0.56%</option>
+            </select>
+            <span class="hint">직원 월급(세전)은 위 월급 칸에 입력한 금액을 그대로 씁니다. 상시 150명 미만 사업장 기준(고용안정·직업능력개발 0.25% 포함)입니다.</span>
+          </div>
+          <div class="calcLine">사장님 부담 = 국민연금 5% + 건강보험 3.595% + 장기요양 0.4997% + 고용보험 1.25% + 산재(업종별)</div>
+        </div>
+
         <div class="field">
           <label for="meal">비과세 식대 (월급 안에 포함된 금액)</label>
           <div class="unit"><input id="meal" class="q2" type="number" inputmode="numeric" min="0" max="200000" step="10000" value="0"><span>원</span></div>
           <span class="hint">월 20만 원까지 소득세·4대보험 비과세(사내 식사 미제공 시). 초과분은 과세됩니다.</span>
         </div>
         <button type="button" class="tog" id="mealToggle"><span class="box">✓</span><span>식대 20만 원 비과세 넣기<span class="sub">월급 총액은 그대로, 과세 소득만 20만 원 줄어듭니다</span></span></button>
-
-        <button type="button" class="tog" id="eiToggle"><span class="box">✓</span><span>고용보험 2.0% 개정안 반영 (근로자 1.0%)<span class="sub">정부안 · 시행령 공포 전이라 기본은 현행 0.9%로 계산합니다</span></span></button>
 
         <div class="btm">
           <div class="sumline">
@@ -276,19 +295,19 @@
 
         <div class="steps">
           <h2>2027년 4대보험 요율 한눈에</h2>
-          <div class="step"><span class="no">1</span><div><b>국민연금 10.0% (근로자 5.0%)</b> — 확정. 2026년 9.5%(4.75%)에서 인상, 2033년 13%까지 매년 0.5%p 오릅니다.</div></div>
-          <div class="step"><span class="no">2</span><div><b>건강보험 7.19% (근로자 3.595%)</b> — 2026년과 같은 요율로 동결(건정심 2026.9.8 의결).</div></div>
-          <div class="step"><span class="no">3</span><div><b>장기요양보험 건보료의 13.90%</b> — 2026년 13.14%에서 인상(소득 대비 0.9448%→0.9994%, 근로자 절반). 장기요양위 의결(2026.10.30), 시행령 공포 전.</div></div>
-          <div class="step"><span class="no">4</span><div><b>고용보험 1.8% (근로자 0.9%)</b> — 현행. 정부안 2.0%(근로자 1.0%)는 시행령 공포 전이라 위에서 선택할 때만 반영됩니다.</div></div>
-          <div class="step"><span class="no">5</span><div><b>산재보험</b> — 사업주 전액 부담이라 월급에서 공제하지 않습니다.</div></div>
+          <div class="step"><span class="no">1</span><div><b>국민연금 10.0% (근로자 5.0% · 사업주 5.0%)</b> — 확정. 2026년 9.5%(4.75%)에서 인상, 2033년 13%까지 매년 0.5%p 오릅니다(국민연금법 부칙 제4조).</div></div>
+          <div class="step"><span class="no">2</span><div><b>건강보험 7.19% (근로자 3.595% · 사업주 3.595%)</b> — 2026년과 같은 요율로 동결(건정심 2026.9.8. 의결).</div></div>
+          <div class="step"><span class="no">3</span><div><b>장기요양보험 0.9994% (건강보험료의 13.90%)</b> — 2026년 0.9448%(13.14%)에서 인상. 근로자·사업주 각 0.4997%. 대통령령 제37003호(2026.12.29. 공포, 2027.1.1. 시행).</div></div>
+          <div class="step"><span class="no">4</span><div><b>고용보험 2.0% (근로자 1.0% · 사업주 실업급여 1.0%)</b> — 2026년 1.8%에서 인상(대통령령 제37053호, 2026.12.31. 공포, 2027.1.1. 시행). 사업주는 고용안정·직업능력개발 0.25%를 더해 <b>150인 미만 사업장 1.25%</b>.</div></div>
+          <div class="step"><span class="no">5</span><div><b>산재보험</b> — 사업주 전액 부담이라 월급에서 공제하지 않습니다. 도소매·음식·숙박업 0.86%(출퇴근재해 0.06% 포함), 28개 업종 평균 1.47%(고용노동부고시 제2026-88호).</div></div>
         </div>
 
         <p class="note">
           <b>참고용 계산입니다.</b> 소득세는 2026년 근로소득 간이세액표(공제대상가족 1명·자녀 없음) 기준 참고치라 2027년 표가 나오면 달라질 수 있고, 부양가족·세액공제·상여금·연말정산은 반영하지 않았습니다.
-          보험료는 원 단위 미만을 절사했으며 실제 고지서는 10원 단위 절사라 ±10원 차이가 날 수 있습니다. 국민연금 기준소득월액 하한 41만 원·상한 659만 원은 2026.7~2027.6 기준이라 2027년 7월에 바뀔 수 있습니다.
-          장기요양보험료율과 고용보험 2.0%는 시행령 공포 전이므로 최종 고시·공포 내용을 확인하세요.
+          4대보험료는 10원 미만을 절사했습니다. 국민연금 기준소득월액 하한 41만 원·상한 659만 원은 2026.7~2027.6 기준이라 2027년 7월에 바뀔 수 있습니다.
+          2027년 요율은 모두 확정·시행 중입니다. 사장님 인건비의 산재보험료는 업종별 요율 기준이며 개별실적요율·산재예방요율에 따라 달라질 수 있고, 임금채권보장부담금(보수의 0.09%)은 포함하지 않았습니다.
         </p>
-        <p class="src">출처: 고용노동부 고시 제2026-60호(2027 최저임금), 국민연금법 부칙 제4조, 건강보험 정책심의위원회(2026.9.8)·장기요양위원회(2026.10.30) 의결, 소득세법 시행령 별표 2(2026.2.27 개정), 헤럴드경제·메가경제 2026.12 보도.</p>
+        <p class="src">출처: 고용노동부 고시 제2026-60호(2027 최저임금), 국민연금법 부칙 제4조(법률 제20903호), 건강보험정책심의위원회(2026.9.8.)·장기요양위원회(2026.10.30.) 의결, 대통령령 제37003호·제37053호, 고용노동부고시 제2026-88호(2027년 산재보험료율), 보건복지부고시 제2026-31호(기준소득월액 41만~659만 원), 소득세법 시행령 별표 2(2026.2.27. 개정).</p>
       </div>
     </div>
   </div>
@@ -320,20 +339,20 @@
     return TAX10[idx] * 10;
   }
 
-  function calcYear(year, salary, meal, ei2){
+  function tenFloor(v){ return Math.floor(v / 10) * 10; }
+
+  function calcYear(year, salary, meal){
     var taxable = Math.max(0, salary - meal);
     var pBase = Math.min(P_MAX, Math.max(P_MIN, taxable));
-    // 정수 비율로 계산해 부동소수점 오차(예: 300만×0.9%=26,999)를 피함
+    // 정수 비율로 계산해 부동소수점 오차를 피함 · 10원 미만 절사(공단 고지 방식)
     var pRate = (year === 2026) ? [475, 10000] : [500, 10000];
-    var pension = Math.floor(pBase * pRate[0] / pRate[1]);
-    var health = Math.floor(taxable * 3595 / 100000);        // 7.19% 동결 (근로자 3.595%)
-    var ltcRate = (year === 2026) ? [1314, 10000] : [1390, 10000];  // 건보료(근로자분) 대비
-    var ltc = Math.floor(health * ltcRate[0] / ltcRate[1]);
-    var eiRate = (year === 2026) ? [9, 1000] : (ei2 ? [10, 1000] : [9, 1000]);
-    var ei = Math.floor(taxable * eiRate[0] / eiRate[1]);
+    var pension = tenFloor(pBase * pRate[0] / pRate[1]);
+    var health = tenFloor(taxable * 3595 / 100000);        // 7.19% 동결 (근로자 3.595%)
+    var ltc = tenFloor(health * ((year === 2026) ? 9448 : 9994) / 71900);  // 건보료(근로자분) × 장기요양료율/건보료율
+    var ei = tenFloor(taxable * ((year === 2026) ? 9 : 10) / 1000);  // 실업급여 근로자 0.9% → 1.0%
     var ins = pension + health + ltc + ei;
     var tax = incomeTax(taxable);
-    var local = Math.floor(tax / 10);
+    var local = tenFloor(tax / 10);
     var total = ins + tax + local;
     return {
       taxable: taxable, pBase: pBase, pension: pension, health: health, ltc: ltc, ei: ei,
@@ -341,7 +360,25 @@
     };
   }
 
-  var state = { mode: 'monthly', mealOn: false, ei2: false };
+  // 사장님(사업주) 부담: 국민연금 5% · 건보 3.595% · 장기요양 0.4997% · 고용보험 1.25%(실업급여 1.0%+고용안정 0.25%, 150인 미만) · 산재 업종별
+  function calcBoss(year, salary, meal, sanjaeBp){
+    var taxable = Math.max(0, salary - meal);
+    var pBase = Math.min(P_MAX, Math.max(P_MIN, taxable));
+    var pRate = (year === 2026) ? [475, 10000] : [500, 10000];
+    var pension = tenFloor(pBase * pRate[0] / pRate[1]);
+    var health = tenFloor(taxable * 3595 / 100000);
+    var ltc = tenFloor(health * ((year === 2026) ? 9448 : 9994) / 71900);
+    var ei = tenFloor(taxable * ((year === 2026) ? 9 : 10) / 1000);       // 실업급여 사업주 몫
+    var stab = tenFloor(taxable * 25 / 10000);                              // 고용안정·직업능력개발 0.25%
+    var san = tenFloor(taxable * sanjaeBp / 10000);                          // 산재보험(업종별)
+    var ins = pension + health + ltc + ei + stab + san;
+    return {
+      taxable: taxable, pBase: pBase, pension: pension, health: health, ltc: ltc, ei: ei, stab: stab, san: san,
+      ins: ins, total: salary + ins, pct: salary > 0 ? ins / salary * 100 : 0
+    };
+  }
+
+  var state = { mode: 'monthly', mealOn: false };
 
   function getSalary(){
     if (state.mode === 'hourly'){
@@ -367,6 +404,7 @@
   }
 
   function run(){
+    if (state.mode === 'boss'){ runBoss(); return; }
     var g = getSalary();
     var salary = g.salary;
     var meal = num(document.querySelector('.q2').value);
@@ -374,26 +412,25 @@
     if (meal > 200000) meal = 200000;
     if (meal > salary) meal = salary;
 
+    document.querySelector('.total .lab').innerHTML = '2027년 예상 월 실수령액 (세전 <span class="gross">' + Math.round(salary).toLocaleString('ko-KR') + '</span>원 기준)';
     // 시급 모드 안내줄
-    var cl = document.querySelector('.calcLine');
+    var cl = document.querySelector('.hourlyBox .calcLine');
     if (cl && state.mode === 'hourly'){
       cl.innerHTML = '월 환산 급여: <b>' + won(salary) + '</b> (' +
         g.hr.toLocaleString('ko-KR') + '원 × ' + (Math.round(g.hours * 10) / 10).toLocaleString('ko-KR') + '시간' +
         (g.weekly >= 15 ? ', 주휴 포함' : ', 주휴수당 없음') + ')';
     }
 
-    var a = calcYear(2026, salary, meal, false);
-    var b = calcYear(2027, salary, meal, state.ei2);
+    var a = calcYear(2026, salary, meal);
+    var b = calcYear(2027, salary, meal);
     var d = function(x, y){ return y - x; };
 
-    document.querySelector('.gross').textContent = Math.round(salary).toLocaleString('ko-KR');
     var numEl = document.querySelector('.total .num');
     numEl.innerHTML = won(b.net).replace('원', '') + '<small>원</small>';
     var mon = document.querySelector('.total .mon');
     var diffMonth = b.net - a.net;
     mon.innerHTML = '2026년 ' + won(a.net) + ' → 2027년 ' + won(b.net) +
-      ' · 월 <b>' + wonSmall(diffMonth).replace('−', '−') + '</b> · 연 <b>' + wonSmall(diffMonth * 12).replace('−', '−') + '</b>' +
-      (state.ei2 ? ' (고용보험 2.0% 반영)' : '');
+      ' · 월 <b>' + wonSmall(diffMonth).replace('−', '−') + '</b> · 연 <b>' + wonSmall(diffMonth * 12).replace('−', '−') + '</b>';
 
     var chips = '';
     chips += '<span class="chip soft">4대보험 ' + won(b.ins) + '</span>';
@@ -416,7 +453,7 @@
     rows += row('국민연금', '4.75%', '5.0%', a.pension, b.pension);
     rows += row('건강보험', '3.595%', '3.595% 동결', a.health, b.health);
     rows += row('장기요양보험', '13.14%', '13.90%', a.ltc, b.ltc);
-    rows += row('고용보험', '0.9%', state.ei2 ? '1.0% (개정안)' : '0.9%', a.ei, b.ei);
+    rows += row('고용보험', '0.9%', '1.0%', a.ei, b.ei);
     rows += row('4대보험 합계', '', '', a.ins, b.ins, 'sum');
     rows += row('소득세 (참고)', '2026 간이세액표', '', a.tax, b.tax);
     rows += row('지방소득세', '소득세의 10%', '', a.local, b.local);
@@ -428,13 +465,12 @@
     // 팁
     var tips = [];
     tips.push('<b>2027년 4대보험은 ' + won(b.ins) + '</b> — 2026년 ' + won(a.ins) + '보다 월 <b>' + won(b.ins - a.ins) +
-      '</b>, 1년이면 <b>' + won((b.ins - a.ins) * 12) + '</b> 더 냅니다.' +
-      (state.ei2 ? ' (고용보험 2.0% 공포 시 기준, 현행이면 연 ' + won((calcYear(2027, salary, meal, false).ins - a.ins) * 12) + ')' : ' 고용보험 2.0% 개정안이 공포되면 연 ' + won((calcYear(2027, salary, meal, true).ins - a.ins) * 12) + '까지 늘어납니다.'));
-    var noMeal = calcYear(2027, salary, 0, state.ei2);
+      '</b>, 1년이면 <b>' + won((b.ins - a.ins) * 12) + '</b> 더 냅니다. 국민연금 10%·장기요양 0.9994%·고용보험 2.0%가 모두 반영된 확정 요율입니다.');
+    var noMeal = calcYear(2027, salary, 0);
     if (meal > 0){
       tips.push('<b>식대 비과세 ' + won(meal) + '의 효과</b> — 같은 월급이라도 과세 소득이 줄어 2027년 공제가 ' + won(noMeal.total - b.total) + ' 줄어듭니다(연 ' + won((noMeal.total - b.total) * 12) + ').');
     } else {
-      var withMeal = calcYear(2027, salary, Math.min(200000, salary), state.ei2);
+      var withMeal = calcYear(2027, salary, Math.min(200000, salary));
       tips.push('<b>식대 20만 원을 비과세로 받으면</b> 2027년 공제가 ' + won(b.total - withMeal.total) + ' 줄어 실수령액이 늘어납니다(연 ' + won((b.total - withMeal.total) * 12) + ').');
     }
     tips.push('<b>국민연금</b>은 2026년 4.75% → 2027년 5.0%로 오르고, 2033년 6.5%까지 매년 0.5%p 인상됩니다. 월급이 659만 원을 넘으면 국민연금은 상한액 기준으로만 냅니다.');
@@ -447,6 +483,72 @@
     if (sv) sv.textContent = won(b.net);
   }
 
+  // 사장님 인건비(사업주 부담 포함) 모드
+  function runBoss(){
+    var sal = num(document.querySelector('.q1').value);
+    if (!(sal > 0)) sal = 0;
+    var salary = Math.round(sal);
+    var meal = num(document.querySelector('.q2').value);
+    if (!(meal > 0)) meal = 0;
+    if (meal > 200000) meal = 200000;
+    if (meal > salary) meal = salary;
+    var sel = document.getElementById('bizType');
+    var bv = sel ? sel.value : '86';
+    var bp = parseInt(bv, 10) || 86;
+    var label = sel ? sel.options[sel.selectedIndex].textContent.split(' — ')[0] : '도소매·음식·숙박업';
+    var rateStr = (bp / 100).toFixed(2) + '%';
+
+    var a = calcBoss(2026, salary, meal, bp);
+    var b = calcBoss(2027, salary, meal, bp);
+    var diffIns = b.ins - a.ins;
+
+    document.querySelector('.total .lab').innerHTML = '2027년 사장님 총 인건비 (월급 포함 · 직원 1명) · 사업주 부담 ' + b.pct.toFixed(2) + '%';
+    document.querySelector('.total .num').innerHTML = won(b.total).replace('원', '') + '<small>원</small>';
+    document.querySelector('.total .mon').innerHTML = '직원 월급 <b>' + won(salary) + '</b> + 사장님 부담 <b>' + won(b.ins) + '</b> · 2026년보다 월 <b>' + wonSmall(diffIns) + '</b> · 연 <b>' + wonSmall(diffIns * 12) + '</b>';
+
+    var chips = '';
+    chips += '<span class="chip soft">사업주 부담 ' + won(b.ins) + '</span>';
+    chips += '<span class="chip soft">산재 ' + rateStr + ' (' + label + ')</span>';
+    chips += '<span class="chip">2026년보다 월 ' + won(diffIns) + ' 더 부담</span>';
+    chips += '<span class="chip good">상시 150인 미만 기준</span>';
+    if (meal > 0) chips += '<span class="chip good">식대 비과세 ' + won(meal) + ' 반영</span>';
+    if (b.pBase === P_MAX) chips += '<span class="chip">국민연금 상한 659만 원 적용</span>';
+    if (b.pBase === P_MIN) chips += '<span class="chip">국민연금 하한 41만 원 적용</span>';
+    document.querySelector('.chips').innerHTML = chips;
+
+    function row(label2, rateA, rateB, va, vb, cls){
+      var diff = vb - va;
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label2 +
+        (rateA || rateB ? '<span class="rate">' + (rateA || '') + (rateA && rateB ? ' → ' : '') + (rateB || '') + '</span>' : '') +
+        '</td><td class="r">' + va.toLocaleString('ko-KR') + '</td><td class="r">' + vb.toLocaleString('ko-KR') +
+        '</td><td class="r ' + (diff > 0 ? 'plus' : (diff < 0 ? 'minus' : '')) + '">' + wonSmall(diff) + '</td></tr>';
+    }
+    var rows = '';
+    rows += row('국민연금 (사업주 5%)', '4.75%', '5.0%', a.pension, b.pension);
+    rows += row('건강보험 (사업주 3.595%)', '3.595%', '3.595% 동결', a.health, b.health);
+    rows += row('장기요양 (건보료의 13.90%)', '13.14%', '13.90%', a.ltc, b.ltc);
+    rows += row('고용보험 실업급여 (사업주 1.0%)', '0.9%', '1.0%', a.ei, b.ei);
+    rows += row('고용안정·직업능력개발', '0.25%', '0.25%', a.stab, b.stab);
+    rows += row('산재보험 (' + label + ')', rateStr, rateStr, a.san, b.san);
+    rows += row('사업주 부담 합계', '', '', a.ins, b.ins, 'sum');
+    rows += '<tr class="net"><td>총 인건비 (월급 포함)</td><td class="r">' + a.total.toLocaleString('ko-KR') + '</td><td class="r">' + b.total.toLocaleString('ko-KR') +
+      '</td><td class="r ' + (diffIns > 0 ? 'plus' : '') + '">' + wonSmall(diffIns) + '</td></tr>';
+    document.querySelector('.cmp tbody').innerHTML = rows;
+
+    var tips = [];
+    tips.push('<b>월급 ' + won(salary) + ' 직원 1명</b>의 2027년 사장님 부담은 <b>' + won(b.ins) + '</b>(보수의 ' + b.pct.toFixed(2) + '%), 월급까지 합친 총 인건비는 <b>' + won(b.total) + '</b>입니다. 2026년 부담 ' + won(a.ins) + '보다 월 <b>' + won(diffIns) + '</b>, 연 <b>' + won(diffIns * 12) + '</b> 늘었습니다.');
+    tips.push('<b>고용보험 사업주 1.25%</b> = 실업급여 1.0% + 고용안정·직업능력개발 0.25%(상시 150인 미만). 150인 이상 우선지원대상기업은 1.45%, 150~1,000인 미만 1.65%, 1,000인 이상 1.85%입니다.');
+    tips.push('<b>산재보험</b>은 사업주 전액 부담이고 업종별 요율이 다릅니다. 도소매·음식·숙박업은 0.86%(출퇴근재해 0.06% 포함), 28개 업종 평균은 1.47%입니다. 사업장별 개별실적요율·산재예방요율에 따라 고지액이 달라질 수 있습니다.');
+    tips.push('<b>임금채권보장부담금</b>(보수의 0.09%, 사업주 전액)은 위 합계에 넣지 않았습니다. 월급 300만 원이면 월 2,700원입니다.');
+    tips.push('<b>주휴수당</b>은 월급에 이미 포함된 경우가 많습니다. 시급제 알바는 주 15시간 이상·소정근로일 개근 시 주휴수당(주 40시간 85,600원, 시급 10,700원 기준)이 따로 붙습니다.');
+    document.querySelector('.act').innerHTML = tips.map(function(t){ return '<li>' + t + '</li>'; }).join('');
+
+    var sv = document.querySelector('.sumval');
+    if (sv) sv.textContent = '총 ' + won(b.total);
+    var sl = document.querySelector('.sumlab');
+    if (sl) sl.textContent = '2027년 사장님 총 인건비';
+  }
+
   // 모드 전환
   Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function(btn){
     btn.addEventListener('click', function(){
@@ -454,10 +556,15 @@
       Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function(x){ x.classList.toggle('on', x === btn); });
       document.querySelector('.monthlyBox').classList.toggle('off', state.mode === 'hourly');
       document.querySelector('.hourlyBox').classList.toggle('on', state.mode === 'hourly');
+      document.querySelector('.bossBox').classList.toggle('on', state.mode === 'boss');
+      var sl2 = document.querySelector('.sumlab');
+      if (sl2) sl2.textContent = state.mode === 'boss' ? '2027년 사장님 총 인건비' : '2027년 예상 월 실수령액';
       if (state.mode === 'hourly'){ syncHourlyToSalary(); }
       run();
     });
   });
+  var bt = document.getElementById('bizType');
+  if (bt) bt.addEventListener('change', run);
 
   function syncHourlyToSalary(){
     var g = getSalary();
@@ -488,14 +595,6 @@
     mt.classList.toggle('on', state.mealOn);
     run();
   });
-  // 고용보험 2.0% 토글
-  var et = document.getElementById('eiToggle');
-  et.addEventListener('click', function(){
-    state.ei2 = !state.ei2;
-    et.classList.toggle('on', state.ei2);
-    run();
-  });
-
   document.querySelector('button.go').addEventListener('click', function(){
     if (state.mode === 'hourly') syncHourlyToSalary();
     run();
@@ -505,7 +604,6 @@
     var el = document.querySelector(sel);
     if (el) el.addEventListener('input', run);
   });
-
   // 초기 실행
   run();
 })();
